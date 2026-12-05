@@ -1,9 +1,19 @@
 // 環台賽車: stop on the chequered square by the start and the ride offers a race. Yes puts the bike
 // on the 環台公路 start line, counts down 3-2-1 and times one lap of the island. The five best times
-// are kept in this browser (localStorage) and shown on the board beside the start line.
+// go to the shared leaderboard API (server/, a Go service) with the rider's country, and the board
+// beside the start line shows the world's top five with flags. Offline, the board falls back to the
+// best five laps kept in this browser (localStorage).
 import * as T from 'three'
 
 const KEY='two-shores:race-top5',FILL=1.1,PAD=[-26,9] // pad centre [x, z]
+const API=new URLSearchParams(location.search).get('api')??'https://api.byhenrytsai.com' // ?api= for a local server
+const flagOf=cc=>/^[A-Z]{2}$/.test(cc)&&cc!=='XX'?String.fromCodePoint(...[...cc].map(c=>0x1f1e6+c.charCodeAt(0)-65)):'🏳'
+const place=cc=>{try{return new Intl.DisplayNames(['zh-Hant'],{type:'region'}).of(cc)}catch{return cc}}
+async function call(path,body){
+ const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(!r.ok)throw new Error(r.status+' '+await r.text())
+ return r.json()
+}
 
 // The same Catmull-Rom loop src/blender/islands.py paints: 12 samples per control point.
 function loop(ctrl){
@@ -41,30 +51,38 @@ export function createRace({scene,world,ground,host,say,moveTo}){
  const flag=new T.Mesh(new T.PlaneGeometry(.7,.46),new T.MeshStandardMaterial({map:chequer(64,4,'#1d1f22','#f1ece0'),side:T.DoubleSide}));flag.position.set(1.55,1.95,-1.2);pad.add(flag)
 
  // ---- leaderboard by the start line, on the inland side, facing the sea where the camera rides ----
- const board=document.createElement('canvas');board.width=512;board.height=400
+ const board=document.createElement('canvas');board.width=512;board.height=440
  const boardTex=new T.CanvasTexture(board);boardTex.colorSpace=T.SRGBColorSpace
  const sign=new T.Group()
  const [sx,sz]=P[S0],[ox,oz]=outward(S0),[tx,tz]=dir(S0),bx=sx-ox*5.4+tx*4,bz=sz-oz*5.4+tz*4
  sign.position.set(bx,ground.height(bx,bz),bz);sign.rotation.y=Math.atan2(ox,oz)
- const face=new T.Mesh(new T.PlaneGeometry(4.2,3.28),new T.MeshBasicMaterial({map:boardTex,toneMapped:false}));face.position.y=3.1;sign.add(face)
- const back=new T.Mesh(new T.BoxGeometry(4.4,3.48,.12),new T.MeshStandardMaterial({color:0x2c3a35}));back.position.set(0,3.1,-.07);back.castShadow=true;sign.add(back)
+ const face=new T.Mesh(new T.PlaneGeometry(4.2,3.61),new T.MeshBasicMaterial({map:boardTex,toneMapped:false}));face.position.y=3.25;sign.add(face)
+ const back=new T.Mesh(new T.BoxGeometry(4.4,3.81,.12),new T.MeshStandardMaterial({color:0x2c3a35}));back.position.set(0,3.25,-.07);back.castShadow=true;sign.add(back)
  for(const x of [-1.8,1.8]){const p=new T.Mesh(new T.BoxGeometry(.12,1.4,.12),new T.MeshStandardMaterial({color:0x6d706c}));p.position.set(x,.7,-.07);p.castShadow=true;sign.add(p)}
  scene.add(sign)
+ let shared=null // the last board the API sent: {top:[{t,cc}], country, best}
  function drawBoard(highlight=-1){
-  const g=board.getContext('2d'),top=load()
-  g.fillStyle='#183029';g.fillRect(0,0,512,400);g.strokeStyle='#e8c23a';g.lineWidth=8;g.strokeRect(8,8,496,384)
+  const g=board.getContext('2d'),top=shared?shared.top:load()
+  g.fillStyle='#183029';g.fillRect(0,0,512,440);g.strokeStyle='#e8c23a';g.lineWidth=8;g.strokeRect(8,8,496,424)
   g.fillStyle='#f3e9d6';g.textAlign='center';g.font='bold 44px "PingFang TC","Heiti TC",sans-serif';g.fillText('環台賽車 排行榜',256,68)
-  g.font='21px "Helvetica Neue",sans-serif';g.fillStyle='#c9bfa6';g.fillText('ROUND-TAIWAN · TOP 5 LAPS',256,102)
-  g.font='bold 38px ui-monospace,Menlo,monospace'
+  g.font='21px "Helvetica Neue",sans-serif';g.fillStyle='#c9bfa6';g.fillText(shared?'ROUND-TAIWAN · WORLD TOP 5':'ROUND-TAIWAN · TOP 5 ON THIS DEVICE',256,102)
   for(let i=0;i<5;i++){
    const y=158+i*48,e=top[i]
    if(i===highlight){g.fillStyle='#e8c23a40';g.fillRect(30,y-36,452,46)}
-   g.fillStyle=i===0&&e?'#e8c23a':'#f3e9d6'
+   g.fillStyle=i===0&&e?'#e8c23a':'#f3e9d6';g.font='bold 38px ui-monospace,Menlo,monospace'
    g.textAlign='left';g.fillText(`${i+1}.`,48,y)
-   g.textAlign='right';g.fillText(e?`${e.t.toFixed(2)} s`:'—',462,y)
+   if(e?.cc){g.font='34px "Apple Color Emoji","Segoe UI Emoji",sans-serif';g.fillText(flagOf(e.cc),112,y);g.font='bold 24px ui-monospace,Menlo,monospace';g.fillText(e.cc==='XX'?'':e.cc,160,y-4)}
+   g.font='bold 38px ui-monospace,Menlo,monospace';g.textAlign='right';g.fillText(e?`${e.t.toFixed(2)} s`:'—',462,y)
+  }
+  if(shared){
+   g.textAlign='center';g.fillStyle='#c9bfa6';g.font='22px "PingFang TC","Helvetica Neue",sans-serif'
+   const cc=shared.country,who=cc==='XX'?'你的國家 Your country':`${flagOf(cc)} ${place(cc)}`
+   g.fillText(shared.best?`${who} 最佳 best ${shared.best.t.toFixed(2)} s`:`${who}：還沒有紀錄 · no laps yet`,256,412)
   }
   boardTex.needsUpdate=true
  }
+ const refresh=()=>call('/api/leaderboard').then(b=>{shared=b;drawBoard()}).catch(e=>console.warn('leaderboard offline:',e.message))
+ refresh()
  drawBoard()
 
  // ---- on screen: the question, the countdown and the lap clock ----
@@ -80,7 +98,7 @@ export function createRace({scene,world,ground,host,say,moveTo}){
  let state='idle',level=0,armed=true,t=0,count=0,prog=0,run=0,hold=0
  const nearest=(x,z,from,span)=>{let best=from,bd=1e9;for(let k=-span;k<=span;k++){const i=(from+k+N)%N,d=(P[i][0]-x)**2+(P[i][1]-z)**2;if(d<bd){bd=d;best=i}}return [best,Math.sqrt(bd)]}
  function start(){
-  ask.hidden=true;state='count';count=3.4;t=0;run=0;prog=(S0-LEAD+N)%N
+  ask.hidden=true;state='count';count=3.4;t=0;run=0;prog=(S0-LEAD+N)%N;refresh()
   const [x,z]=P[prog],[dx,dz]=dir(prog);moveTo(x,z,Math.atan2(-dz,dx))
   big.style.fontSize='88px';big.hidden=false;clock.hidden=false;clock.textContent='⏱ 0:00.00'
  }
@@ -89,14 +107,21 @@ export function createRace({scene,world,ground,host,say,moveTo}){
  function finish(){
   const e={t:+t.toFixed(2),at:Date.now()},top=[...load(),e].sort((a,b)=>a.t-b.t),rank=top.indexOf(e)
   try{localStorage.setItem(KEY,JSON.stringify(top.slice(0,5)))}catch{}
-  drawBoard(rank<5?rank:-1);state='done';hold=4.5
+  if(!shared)drawBoard(rank<5?rank:-1)
+  state='done';hold=4.5
   big.style.fontSize='54px';big.textContent=`🏁 ${e.t.toFixed(2)} s`;big.hidden=false
-  say(rank===0?'🏆 新紀錄！New record!':rank<5?`第 ${rank+1} 名 · No. ${rank+1} on the board`:'完成！再試一次？ Finished — have another go',4200)
+  const offline=()=>{say(rank===0?'🏆 新紀錄！New record!':rank<5?`第 ${rank+1} 名 · No. ${rank+1} on the board`:'完成！再試一次？ Finished — have another go',4200)}
+  call('/api/times',{t:e.t}).then(r=>{
+   shared=r;drawBoard(r.rank<=5?r.rank-1:-1)
+   const cc=r.country,mine=cc==='XX'?'':` · ${flagOf(cc)} ${place(cc)}第 ${r.countryRank} 名`
+   say(r.rank===1?`🏆 世界第一！World record!${mine}`:`🌏 世界第 ${r.rank} 名 · World No. ${r.rank}${mine}`,5200)
+  }).catch(()=>{if(shared)drawBoard();offline()})
  }
  yes.onclick=start;no.onclick=decline
 
  return {
   rect:(()=>{const r=sign.rotation.y,hx=2.2*Math.abs(Math.cos(r))+.1,hz=2.2*Math.abs(Math.sin(r))+.1;return [bx-hx,bx+hx,bz-hz,bz+hz]})(), // the board's footprint
+  board, // the leaderboard canvas, for scripted checks
   get racing(){return state==='count'||state==='race'},
   get frozen(){return state==='count'||state==='ask'},
   key(k){ // true when the race used the key

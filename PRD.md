@@ -7,6 +7,7 @@ Henry Tsai's portfolio connects a rideable Taiwan-to-Brisbane world with English
 - 2D project index (`index.html`), generated from `src/projects.json`.
 - The ride (`ride.html`): two islands, a 1990s Taiwan street, Brisbane, a flight between them, project squares, stray animals and the 環台賽車 race.
 - Hosting on GitHub Pages at https://byhenrytsai.com.
+- A shared race leaderboard by country: a Go API on Vercel at https://api.byhenrytsai.com with Upstash Redis.
 
 ## Non-goals
 
@@ -21,8 +22,8 @@ Henry Tsai's portfolio connects a rideable Taiwan-to-Brisbane world with English
 | Rider rig and ride feel | Done |
 | Taiwan-shaped island, 環台公路, strays, camera climb | Done |
 | Race with a per-browser top-5 board | Done |
-| Shared leaderboard by country (needs a backend) | Proposed |
-| HTTPS on byhenrytsai.com | In progress |
+| Shared leaderboard by country (Go API, Upstash Redis) | Done |
+| HTTPS on byhenrytsai.com and api.byhenrytsai.com | Done |
 
 ## Acceptance
 
