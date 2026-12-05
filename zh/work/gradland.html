@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gradland · Henry Tsai</title><meta name="description" content="給在澳洲的國際 IT 畢業生的求職工具；AI 履歷分析每次改提示詞都會跑一組標註好的測試案例評分。">
+<link rel="canonical" href="https://byhenrytsai.com/zh/work/gradland.html"><link rel="alternate" hreflang="en" href="https://byhenrytsai.com/work/gradland.html"><link rel="alternate" hreflang="zh-Hant" href="https://byhenrytsai.com/zh/work/gradland.html">
+<meta property="og:title" content="Gradland · Henry Tsai"><meta property="og:description" content="給在澳洲的國際 IT 畢業生的求職工具；AI 履歷分析每次改提示詞都會跑一組標註好的測試案例評分。"><meta property="og:image" content="https://byhenrytsai.com/assets/hero.jpg">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="../../assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/site.css">
+<script>document.documentElement.classList.add('js')</script><script type="module" src="../../assets/site.js"></script></head>
+<body><a class="skip" href="#main">跳到內容</a>
+<header class="top"><a class="brand" href="../../zh/index.html"><img src="../../assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
+<nav aria-label="主選單"><a href="../../zh/index.html#work">作品</a><a href="../../zh/index.html#about">關於</a><a href="../../ride.html">3D 騎車</a><a href="../../zh/index.html#contact">聯絡</a>
+<a class="lang" href="../../work/gradland.html" hreflang="en" lang="en">EN</a></nav></header>
+<main id="main"><article class="case"><a class="back" href="../index.html#work">← 全部作品</a>
+<header class="case-head"><p class="meta"><span class="num">01</span><span class="kick">AI 工程 · 2026 年 3 月起獨立開發</span></p><h1>Gradland</h1>
+<p class="lead">給在澳洲的國際 IT 畢業生的求職工具；AI 履歷分析每次改提示詞都會跑一組標註好的測試案例評分。</p><p class="actions"><a class="btn primary" href="https://gradland.au/">線上網站 ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/gradland">原始碼 ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/gradland-showcase">證據 ↗</a></p></header>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>gradland.au</em></div><img src="../../assets/work/gradland.jpg" alt="Gradland 的首頁截圖" width="1200" height="750" decoding="async"></figure>
+<div class="rows"><section data-reveal><h2>問題</h2><div><p>在澳洲的國際 IT 畢業生需要履歷建議、面試練習、簽證追蹤和找工作，而且要有英文和繁體中文。每一次 AI 呼叫都要花錢，輸入可能被攻擊，輸出也可能格式錯誤。</p></div></section>
+<section data-reveal><h2>我做了什麼</h2><div><ol><li>AI 履歷分析、面試導師、簽證追蹤、即時澳洲職缺搜尋和市場分析，提供英文與繁體中文。</li><li>所有模型呼叫都走同一條防護路線：同源檢查、登入與方案檢查、每個端點在 Postgres 裡的每日上限、使用者文字當成資料包起來，輸出驗證過才送到瀏覽器。</li><li>訂閱狀態只由簽章驗證、可重放的 Stripe webhook 決定。</li><li>21 個 GitHub Actions 工作流程，包括每日職缺爬蟲，以及每週自動修相依套件、自己開測試過的 PR。每次部署前要過 80 個 Vitest 測試檔。</li></ol></div></section>
+<section data-reveal><h2>關鍵決定</h2><div><ul><li>每個動到提示詞的 PR 都用 12 個標註案例評分履歷分析。第一次跑就抓到一個 token 上限的 bug，36 次裡失敗 34 次；修好後通過率從 6% 升到 83%，成本少 95%。</li><li>每個任務交給做得好的最便宜模型，每個 AI 端點每天有上限。</li><li>把每次模型呼叫的輸入和輸出都當成不可信任。</li></ul></div></section>
+<section data-reveal><h2>技術</h2><div><ul class="chips"><li>Next.js 16</li><li>React 19</li><li>TypeScript</li><li>Supabase Postgres</li><li>Stripe</li><li>Claude and OpenAI models</li></ul></div></section></div>
+<nav class="pager" aria-label="精選作品"><a href="neoquest.nvim.html"><small>← 上一個</small>NeoQuest</a><a href="ann-hostel-ayutthaya.html"><small>下一個 →</small>UNIT 2 Hostel</a></nav></article></main>
+<footer class="foot"><span>由 Henry Tsai 設計與製作。</span><span>© 2026</span></footer></body></html>
