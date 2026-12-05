@@ -129,7 +129,7 @@ export function createGuide({world,pads,stops,markers,player,travel,options}){
   for(const m of markers){const [mx,my]=S(m.at[0],m.at[1]);g.fillStyle=m===hover?'#ffc98c':'#1c2124e0';g.beginPath();g.arc(mx,my,11,0,7);g.fill();g.fillStyle='#f3e9d6';g.fillText(m.icon,mx,my+1)}
   const tip=hover??hoverPad
   if(tip){
-   const label=tip.zh?tip.icon+' '+t(tip.en,tip.zh):'▦ '+tip.title,at=tip.at??[tip.x,tip.z],[ax,ay]=S(at[0],at[1])
+   const label=tip.zh?tip.icon+' '+tr(tip.en,tip.zh):'▦ '+tip.title,at=tip.at??[tip.x,tip.z],[ax,ay]=S(at[0],at[1])
    g.font='bold 13px "PingFang TC","Helvetica Neue",sans-serif';const w=g.measureText(label).width+16,tx=T.clamp(ax,w/2+4,r.width-w/2-4)
    g.fillStyle='#f3e9d6';g.fillRect(tx-w/2,ay-38,w,22);g.fillStyle='#1c2124';g.fillText(label,tx,ay-27)
   }
