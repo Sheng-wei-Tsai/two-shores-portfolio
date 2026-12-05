@@ -62,11 +62,33 @@ Nothing is cut away to show the rider. At load the world is rendered straight do
 2. 開始 (`E`) puts the bike on the 起點 line and counts down 3-2-1; 不要 (`Esc`) closes the question.
 3. Ride one lap. A timer shows seconds to two decimals. The camera swings round to the sea side and follows the rider side-on and low, so the mountains stay behind him.
 4. Progress only counts along the road, so a shortcut does not pay. Straying about 28 m from the road, `Esc`, Reset or boarding the plane ends the race.
-5. The five best times are kept in this browser (localStorage) and shown on the 排行榜 board beside the start line.
+5. Each finished lap goes to the leaderboard API, which tags it with the rider's country. The 排行榜 board beside the start line shows the world top 5 with flags and the best time from the visitor's country. If the API cannot be reached, the board falls back to the five best times kept in this browser (localStorage).
 
 ## Preview
 
 Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D index works without JavaScript.
+
+## Leaderboard API
+
+`server/` is a small Go service (standard library only) that stores race times:
+
+| Route | What |
+| --- | --- |
+| `GET /api/leaderboard` | World top 5, plus the best time from the caller's country |
+| `POST /api/times` `{"t": seconds}` | Saves a lap and returns the board with its world and country rank |
+
+- The country comes from Vercel's `X-Vercel-IP-Country` header. Apart from a 60 s rate-limit counter keyed by IP, nothing else about the rider is stored.
+- Laps under 40 s or over 30 min are refused, and each IP may post 5 times a minute.
+- Times live in Upstash Redis sorted sets (`race:times`, `race:cc:<CC>`), capped at 200 each.
+- CORS allows https://byhenrytsai.com, `www` and the local preview.
+
+Run it locally without Redis (in-memory store) and point the ride at it:
+
+```bash
+cd server && DEV_COUNTRY=TW PORT=3007 go run .
+```
+
+Then open http://127.0.0.1:4173/ride.html?api=http://127.0.0.1:3007. Tests: `cd server && go test ./...`.
 
 ## Edit and build
 
@@ -101,9 +123,12 @@ The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the origin
 | `src/fx.js` | Wind, water, grass and surf shaders |
 | `src/guide.js` | Opening screen, guide and map |
 | `src/engine-sound.js` | Synthesised engine sound |
+| `server/` | Go leaderboard API (`api.go` routes, `store.go` Redis and in-memory stores) |
 
 ## Hosting
 
 GitHub Pages serves the `main` branch at https://byhenrytsai.com (`CNAME`). DNS is at Porkbun: the apex has GitHub Pages' four A and AAAA records, and `www` is a CNAME to `sheng-wei-tsai.github.io`.
+
+The leaderboard API runs on Vercel as the `two-shores-leaderboard` project (root directory `server`, Go preset) at https://api.byhenrytsai.com, a Porkbun CNAME to Vercel. Its Upstash Redis database (free plan) is connected through the Vercel Marketplace, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Production refuses to start without them. Pushes to `main` redeploy it; to deploy by hand, run `vercel deploy --prod` from the repository root.
 
 Three.js licensing is in `assets/THREE-LICENSE.txt`.
