@@ -14,6 +14,7 @@ import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
 import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
+import { t as tr, onLang, setLang, lang } from './lang.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
 // The street file is one long strip; its Brisbane half (x >= SPLIT) sits on the Australian island.
@@ -240,11 +241,19 @@ function lighting(){
  const on=m>=1080||m<360 // street lamps from 18:00 to 06:00
  if(on!==lampOn){lampOn=on;lampClock=reduceMotion?.999:0}
  applyLights()
- el('time').value=m;el('clock').textContent=clock(m);el('live').setAttribute('aria-pressed',String(live));el('live').textContent=live?'● Live':'Live';dirty=true
+ el('time').value=m;el('clock').textContent=clock(m);el('live').setAttribute('aria-pressed',String(live));el('live').textContent=live?'● Live':'Live';el('livedot').classList.toggle('on',live);dirty=true
 }
 setInterval(()=>{if(live&&taipei()!==minutes){minutes=taipei();lighting()}},15000)
 el('time').oninput=e=>{live=false;minutes=+e.target.value;lighting()}
 el('live').onclick=()=>{live=true;minutes=taipei();lighting()}
+// The Taipei clock sits top right; clicking it opens the hour slider underneath.
+const dial=el('dial'),clockBtn=el('clockbtn')
+const showDial=on=>{dial.hidden=!on;clockBtn.setAttribute('aria-expanded',String(on))}
+clockBtn.onclick=()=>showDial(dial.hidden)
+document.addEventListener('pointerdown',e=>{if(!dial.hidden&&!e.target.closest('.clockwrap'))showDial(false)})
+el('time').addEventListener('change',()=>canvas.focus()) // arrows go back to the bike after a drag
+for(const b of document.querySelectorAll('[data-setlang]'))b.onclick=()=>{setLang(b.dataset.setlang);canvas.focus()}
+onLang(()=>{for(const b of document.querySelectorAll('[data-setlang]'))b.setAttribute('aria-pressed',String(b.dataset.setlang===lang))})
 function frame(){
  const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)
  camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix();dirty=true
@@ -254,8 +263,8 @@ function resize(){
  view={w,h};frame()
 }
 function applyQuality(){sun.castShadow=quality==='high';grass.visible=quality==='high';resize()}
-const zoomLabel=()=>el('zoom').textContent=zoom<1.2?'Zoom in +':'Wide view −'
-el('zoom').onclick=()=>{zoom=zoom<1.2?1.5:1;zoomLabel();frame()}
+const zoomLabel=()=>el('zoom').textContent=zoom<1.2?tr('Zoom in +','放大 +'):tr('Wide view −','廣角 −')
+el('zoom').onclick=()=>{zoom=zoom<1.2?1.5:1;zoomLabel();frame();canvas.focus()}
 // Mouse wheel or trackpad pinch: zoom smoothly between a wide look (0.55) and close up (2.6).
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),.55,2.6);zoomLabel();frame()},{passive:false})
 let drag=null
@@ -315,24 +324,25 @@ function moveTo(x,z,h=0){
 function reset(){race?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
 function travel(x,z,h=0){race?.cancel();if(flight)land();moveTo(x,z,h);canvas.focus()}
 const soundButton=el('sound')
-const soundLabel=()=>{soundButton.textContent=sound.muted?'Sound off':'Sound on';soundButton.setAttribute('aria-pressed',String(!sound.muted))}
+const soundLabel=()=>{soundButton.textContent=sound.muted?tr('Sound off','靜音'):tr('Sound on','聲音 開');soundButton.setAttribute('aria-pressed',String(!sound.muted))}
 const toggleSound=()=>{sound.toggle();soundLabel()}
-soundButton.onclick=()=>{toggleSound();canvas.focus()};soundLabel()
+soundButton.onclick=()=>{toggleSound();canvas.focus()}
+onLang(()=>{soundLabel();zoomLabel();nearBy=null})
 street.onHit(v=>{sound.thump(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
-el('reset').onclick=reset
+el('reset').onclick=()=>{reset();canvas.focus()}
 const stops=projects.filter(project=>project.stop).map(project=>{
  const [x,z]=place(project.x,0)
- return {x,z,name:project.stop,title:project.title,text:project.summary,link:'index.html#'+project.id,label:'Project details'}
+ return {x,z,name:project.stop,title:project.title,text:project.summary,link:'index.html#'+project.id,label:tr('Project details','作品介紹')}
 })
 const toast=el('toast');let toastTimer=0
 let yieldAt=-1e9
-function yieldNote(){const t=performance.now();if(t-yieldAt>5000){yieldAt=t;say('🐾 有貓狗，自動煞車 · Stopping for the strays',2000)}}
-function warnSteep(){const t=performance.now();if(t-steepAt>3500){steepAt=t;say('⛰ 太陡了，騎不上去 · Too steep to ride up here',2400)}}
+function yieldNote(){const t=performance.now();if(t-yieldAt>5000){yieldAt=t;say(tr('🐾 Stopping for the strays','🐾 有貓狗，自動煞車'),2000)}}
+function warnSteep(){const t=performance.now();if(t-steepAt>3500){steepAt=t;say(tr('⛰ Too steep to ride up here','⛰ 太陡了，騎不上去'),2400)}}
 function say(text,ms=2600){toast.textContent=text;toast.classList.remove('gone');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.add('gone'),ms)}
 // Open a project in a new tab; a popup blocker leaves the button on screen to open it with a click.
 function openPad(p){
  const w=window.open(p.url,'_blank')
- if(w){w.opener=null;say('↗ '+p.title+' opened in a new tab')}else say('Press E or tap the button to open '+p.title,4000)
+ if(w){w.opener=null;say(tr('↗ '+p.title+' opened in a new tab','↗ 已在新分頁打開 '+p.title))}else say(tr('Press E or tap the button to open '+p.title,'按 E 或點按鈕打開 '+p.title),4000)
 }
 const dialog=el('note')
 function visit(){
@@ -364,25 +374,28 @@ const markers=[
 const guide=createGuide({world,pads:world.pads,stops,markers,travel,
  player:()=>flight?{x:plane.position.x,z:plane.position.z,heading:flight.yaw}:{x:bike.position.x,z:bike.position.z,heading},
  options:{
-  sound:{label:()=>sound.muted?'Off 關':'On 開',run:toggleSound},
-  quality:{label:()=>quality==='high'?'High 高':'Low 低',run:()=>{quality=quality==='high'?'low':'high';localStorage.setItem('ride-quality',quality);applyQuality()}},
-  live:{label:()=>live?'Taipei time ● Live':'Manual · back to Live',run:()=>{live=true;minutes=taipei();lighting()}},
-  motion:{label:()=>motion?'Wind and water on':'Still',run:()=>{motion=!motion;localStorage.setItem('ride-motion',motion?'on':'off');dirty=true}},
+  sound:{label:()=>sound.muted?tr('Off','關'):tr('On','開'),run:toggleSound},
+  quality:{label:()=>quality==='high'?tr('High','高'):tr('Low','低'),run:()=>{quality=quality==='high'?'low':'high';localStorage.setItem('ride-quality',quality);applyQuality()}},
+  live:{label:()=>live?tr('Taipei time ● Live','台北時間 ● Live'):tr('Manual · back to Live','手動 · 回到 Live'),run:()=>{live=true;minutes=taipei();lighting()}},
+  motion:{label:()=>motion?tr('Wind and water on','風和水 開'):tr('Still','靜止'),run:()=>{motion=!motion;localStorage.setItem('ride-motion',motion?'on':'off');dirty=true}},
   respawn:{run:()=>travel(...world.start)},
   reset:{run:reset}
  }})
 el('guidebtn').onclick=()=>guide.toggle('home');el('mapbtn').onclick=()=>guide.toggle('map')
 
+const hint=el('drivehint')
 window.onkeydown=e=>{
- if(!started||dialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.target===el('time') && e.key.startsWith('Arrow')))return
+ if(!started||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return
  const k=key(e)
+ // Arrows always ride, even when a button or the hour slider kept focus after a click.
+ if(e.key.startsWith('Arrow')&&!guide.isOpen){e.preventDefault();if(e.target!==canvas)canvas.focus()}
  if(guide.isOpen){if(k==='escape'){e.preventDefault();guide.close()}else if(k==='m')guide.toggle('map');else if(k==='h'||k==='?')guide.toggle('home');return}
  if(k==='m'){guide.open('map');clear();return}
  if(k==='h'||k==='?'){guide.open('home');clear();return}
  if(k==='l'){toggleSound();return}
  if(flight){if(k==='escape'||k==='e')land();return}
  if(race.key(k)){e.preventDefault();return}
- if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start()}if(k==='e'&&!e.repeat)visit();if(k==='r')reset()
+ if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if(k==='e'&&!e.repeat)visit();if(k==='r')reset()
 }
 window.onkeyup=e=>keys.delete(key(e))
 for(const b of document.querySelectorAll('[data-drive]')){
@@ -542,10 +555,10 @@ function update(now){
  if(race.step(dt,{x,z,pace,gas}))dirty=true
  let s=pad?{pad,name:'↗ '+pad.title}:stops.find(s=>Math.abs(x-s.x)<2.25&&z-s.z<3.25&&z-s.z>-1)
  const [gx,gz]=parked(gateLocal)
- if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+world.islands[1-planeAt].name}
- if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?'↗ Open '+s.pad.title+' on GitHub (E)':'Explore '+s.name+'  ↗'}
+ if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+tr(['Fly to Taiwan','Fly to Brisbane'][1-planeAt]+' (E)','飛往'+world.islands[1-planeAt].name+'（E）')}
+ if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (E)','↗ 在 GitHub 打開 '+s.pad.title+'（E）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
  const isl=world.islands[islandAt(z)],xs=isl.land.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs)
- el('district').textContent=isl.name
+ el('district').textContent=tr(['Taiwan','Brisbane'][islandAt(z)],isl.name);el('district').lang=lang==='zh'?'zh-Hant':'en'
  el('meter').style.setProperty('--progress',T.MathUtils.clamp((x-x0)/(x1-x0)*100,0,100)+'%')
  const n=narrow()
  // The camera looks ahead of the bike and pulls back a little at speed.
@@ -600,7 +613,7 @@ startNow=async()=>{
  elev=Math.min(skyline.clearAngle(x,bike.position.y+.05,z,bearing,look,1.57),1.4)
  await intro3d.reveal({focus:focus.clone(),bearing,elev})
  document.body.classList.remove('intro')
- started=true;dirty=true;canvas.focus();say('按 H 打開說明書 · Press H for the guide · M for the map',4200)
+ started=true;dirty=true;canvas.focus();say(matchMedia('(pointer:coarse)').matches?tr('Tap Guide for help · Map to jump anywhere','點「說明」看操作 · 「地圖」快速移動'):tr('Press H for the guide · M for the map','按 H 打開說明書 · M 看地圖'),4200)
 }
 intro3d.progress(1);intro.ready()
 }
