@@ -15,12 +15,95 @@ An interactive software engineering portfolio connecting a Taiwan night market a
 
 Based in Brisbane, Australia. [Contact Henry](mailto:henrytsaiqut@gmail.com).
 
+## The ride
+
+Open [ride.html](ride.html) (or press the panorama on the index). A short opening screen loads the world behind a progress ring; click to start.
+
+### Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Ride · brake / reverse | `W` `S` or `↑` `↓` | ↑ ↓ |
+| Steer | `A` `D` or `←` `→` | ↶ ↷ |
+| Boost | `Shift` | — |
+| Visit a shop · board the plane · start a race | `E` | on-screen button |
+| Orbit · tilt the camera | drag sideways · up/down | drag |
+| Zoom | scroll or pinch | pinch |
+| Map · guide | `M` · `H` or `?` | Map · Guide |
+| Reset the street · quit a race or flight | `R` · `Esc` | Reset |
+
+Add `?debug` to the ride URL to expose `window.ride` for scripted checks.
+
+### The world
+
+Two islands in one sea, 台灣 and 澳洲. You ride freely round each, anywhere on land down to the beaches.
+
+- **台灣** has Taiwan's shape. Its north is at the fishing harbour (like 基隆), its south tip (恆春) lies beyond the paddies, and 中央山脈 runs down its east side; the guide's map turns so north is up. It has a 1990s block of arcaded apartments on 德行東路, a market, rice paddies, a neighbourhood temple and night market, the harbour and lighthouse, and a 1990s airport (runway and apron only, so nothing blocks the view). Shop names are fictional.
+- **環台公路**, about 470 m, follows the coast all the way round, with cliffs above the east-coast stretch: a double yellow line, red-and-white kerbs on the bends, 慢 painted before the sharpest bends, orange convex mirrors on those corners, a chequered 起點 line on the west coast and 台灣欒樹 in autumn yellow and pink.
+- **澳洲** has the Brisbane street, the river crossing, a single row of glass CBD towers, a big wheel, Queenslanders, a lagoon, a swimming beach and a modern airport.
+- **Flying:** ride to the stairs of the parked airliner and press `E` (or tap ✈) to fly to the other island; Skip or `Esc` lands at once.
+- **Projects:** project squares stand in a plaza on each island. Stop in one and it fills, then opens the project on GitHub in a new tab (`E` or the on-screen button does it at once, and is the fallback if a popup blocker stops the new tab).
+- **Strays:** street cats and 土狗 wander, sit and wash, scatter if you rev beside them, and dogs trot over when you stop. The bike always brakes for them by itself, so none ever gets hit.
+- **Hills:** climbing slows the bike, letting go rolls it back down, and only the steepest cliffs stop it (a toast says so).
+- **Props:** stools, tyres, cones, wheelie bins, the parked bikes and the big HENRY TSAI letters are physical and can be knocked over; `R` resets the street.
+- **Time and weather:** the light follows the time in Taipei round the full day, and street lamps are on from 18:00 to 06:00. Drag the time slider to pick another hour and press Live to go back. Leaves, rice and grass sway, water ripples, surf runs along the beaches, boats rock and the lighthouse sweeps after dark (switch Motion off in Options, or use reduced motion).
+
+### The rider
+
+Henry rides a 打檔車 like the real thing. His arms and legs are jointed and solved with IK: he pulls the clutch and toes the gear lever at each of five shifts (the engine note drops with every change), squeezes the front brake and presses the rear pedal when you brake (the fork dives, the tail lamp lights, and hard stops squeal and leave rubber on the road), leans into corners, puts his left foot down when he stops, and walks the bike backwards with both feet, since a 打檔車 has no reverse gear. The engine sound is synthesised in the browser and can be muted.
+
+### The camera
+
+Nothing is cut away to show the rider. At load the world is rendered straight down into a height map, and each frame the camera looks more steeply down whenever a roof, wall, tree or hill stands between it and him. In the few spots no angle can see into, he shows as a warm outline through whatever covers him.
+
+### 環台賽車 (race)
+
+1. Stop on the chequered square beside the start street. It fills, then asks 「要開始環台賽車嗎？」.
+2. 開始 (`E`) puts the bike on the 起點 line and counts down 3-2-1; 不要 (`Esc`) closes the question.
+3. Ride one lap. A timer shows seconds to two decimals. The camera swings round to the sea side and follows the rider side-on and low, so the mountains stay behind him.
+4. Progress only counts along the road, so a shortcut does not pay. Straying about 28 m from the road, `Esc`, Reset or boarding the plane ends the race.
+5. The five best times are kept in this browser (localStorage) and shown on the 排行榜 board beside the start line.
+
 ## Preview
 
 Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D index works without JavaScript.
 
-## Edit
+## Edit and build
 
-Update `src/projects.json` to change project information. Featured projects use a street coordinate and stop name. The ride and 2D index share this catalogue. Run `npm ci` and `npm run build` after editing the sources. Commit the generated index and ride bundle alongside their sources.
+- **Projects:** update `src/projects.json`. Featured projects use a street coordinate and stop name; the ride and the 2D index share this catalogue.
+- **World layout:** `src/world.json` holds both islands: the Taiwan outline (`land`), the central range (`spine`), areas kept flat (`flat`), the ring road (`track`), buildings, roads, the airports and the project squares (`pads`). The Blender scripts and the ride both read it.
+- **Build:** run `npm ci` once, then `npm run build`. It regenerates `index.html` from `src/index.template.html` and bundles `src/ride.js` into `assets/ride.js`. Commit the generated files alongside their sources.
 
-Use the arrow keys or WASD to ride, Shift to boost, E to visit, or the destination menu to jump. Touch controls are available on mobile. Stools, tyres, cones and wheelie bins are physical (cannon-es) and can be knocked over; R resets the street. The engine sound is synthesised in the browser and can be muted. The street uses a self-hosted GLB and Three.js. Henry's rider is built by `src/blender/rider.py` (run `blender -b --python src/blender/rider.py` from the repository root) and exported to `assets/rider-henry.glb`. Add `?debug` to the ride URL to expose `window.ride` for scripted checks. Three.js licensing is in `assets/THREE-LICENSE.txt`.
+### 3D assets
+
+Each model is built by a Blender script run from the repository root, and exported as a self-hosted GLB:
+
+| Script | Output | What |
+| --- | --- | --- |
+| `blender -b --python src/blender/rider.py` | `assets/rider-henry.glb` | Henry's rider |
+| `blender -b --python src/blender/dexing.py` | `assets/dexing-east-road.glb` | The 德行東路 block; signs and tiles painted by `src/blender/dexing_textures.py` (system `python3` with Pillow and macOS Traditional Chinese fonts) |
+| `blender -b --python src/blender/islands.py` | `assets/islands.glb` | Both islands, the central range, the ring road, airports, the airliner and the 坤鴻機車 lettering |
+
+The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the original street and bike.
+
+### Source map
+
+| File | Role |
+| --- | --- |
+| `src/ride.js` | Ride entry point: loading, bike physics, camera, input, flight, guide wiring |
+| `src/rider-rig.js` | Henry's IK rig and gear, brake and foot-down animation |
+| `src/ground.js` | Terrain height and where the bike may ride (mirrors `mountain_h` in `islands.py`) |
+| `src/skyline.js` | Height map and the camera's clear-view angle |
+| `src/race.js` | Race pad, countdown, lap timing, chase-camera bearing and leaderboard board |
+| `src/strays.js` | Cats and dogs |
+| `src/pads.js` | Project squares |
+| `src/props.js` | Knockable street props (cannon-es) |
+| `src/fx.js` | Wind, water, grass and surf shaders |
+| `src/guide.js` | Opening screen, guide and map |
+| `src/engine-sound.js` | Synthesised engine sound |
+
+## Hosting
+
+GitHub Pages serves the `main` branch at https://byhenrytsai.com (`CNAME`). DNS is at Porkbun: the apex has GitHub Pages' four A and AAAA records, and `www` is a CNAME to `sheng-wei-tsai.github.io`.
+
+Three.js licensing is in `assets/THREE-LICENSE.txt`.

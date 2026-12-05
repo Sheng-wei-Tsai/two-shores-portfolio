@@ -1,5 +1,29 @@
 # Two Shores portfolio
 
-Henry Tsai’s portfolio connects a rideable Taiwan-to-Brisbane Blender street with English project case studies for hiring teams. Visitors can open a live product, inspect engineering evidence, or contact Henry from the 2D index. The ride links directly to those same cases. The project index must work with JavaScript disabled and on mobile.
+Henry Tsai's portfolio connects a rideable Taiwan-to-Brisbane world with English project case studies for hiring teams. Visitors can open a live product, inspect engineering evidence, or contact Henry from the 2D index. The ride links directly to those same cases. The project index must work with JavaScript disabled and on mobile.
 
-Acceptance: load the index on desktop and mobile, follow each featured case from the ride, exercise the bike and lighting controls, and confirm the three featured live sites. Publishing the repository and running the site locally are in scope. Hosting is a separate release.
+## Scope
+
+- 2D project index (`index.html`), generated from `src/projects.json`.
+- The ride (`ride.html`): two islands, a 1990s Taiwan street, Brisbane, a flight between them, project squares, stray animals and the 環台賽車 race.
+- Hosting on GitHub Pages at https://byhenrytsai.com.
+
+## Non-goals
+
+- Real brand names or logos; shop names are fictional.
+- Personal photos or exact home addresses.
+
+## Status
+
+| Phase | State |
+| --- | --- |
+| 2D index and street ride | Done |
+| Rider rig and ride feel | Done |
+| Taiwan-shaped island, 環台公路, strays, camera climb | Done |
+| Race with a per-browser top-5 board | Done |
+| Shared leaderboard by country (needs a backend) | Proposed |
+| HTTPS on byhenrytsai.com | In progress |
+
+## Acceptance
+
+Load the index on desktop and mobile, follow each featured case from the ride, exercise the bike, camera and lighting controls, fly between the islands, run one race from the pad to the finish and see the time on the board, and confirm the featured live sites.
