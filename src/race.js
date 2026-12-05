@@ -3,12 +3,13 @@
 // go to the shared leaderboard API (server/, a Go service) with the rider's country, and the board
 // beside the start line shows the world's top five with flags. Offline, the board falls back to the
 // best five laps kept in this browser (localStorage).
+import { t as tr, onLang } from './lang.js'
 import * as T from 'three'
 
 const KEY='two-shores:race-top5',FILL=1.1,PAD=[-26,9] // pad centre [x, z]
 const API=new URLSearchParams(location.search).get('api')??'https://api.byhenrytsai.com' // ?api= for a local server
 const flagOf=cc=>/^[A-Z]{2}$/.test(cc)&&cc!=='XX'?String.fromCodePoint(...[...cc].map(c=>0x1f1e6+c.charCodeAt(0)-65)):'🏳'
-const place=cc=>{try{return new Intl.DisplayNames(['zh-Hant'],{type:'region'}).of(cc)}catch{return cc}}
+const place=cc=>{try{return new Intl.DisplayNames([tr('en','zh-Hant')],{type:'region'}).of(cc)}catch{return cc}}
 async function call(path,body){
  const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  if(!r.ok)throw new Error(r.status+' '+await r.text())
@@ -88,9 +89,10 @@ export function createRace({scene,world,ground,host,say,moveTo}){
  // ---- on screen: the question, the countdown and the lap clock ----
  const mid='position:absolute;left:50%;transform:translateX(-50%);z-index:5;font-family:"PingFang TC","Helvetica Neue",sans-serif'
  const ask=make('div',mid+';top:34%;background:#f8f4eb;border:1px solid #78786c;border-top:4px solid #e8c23a;border-radius:8px;padding:18px 22px;text-align:center;box-shadow:0 8px 30px #0005;color:#263830;min-width:280px')
- ask.setAttribute('role','dialog');ask.setAttribute('aria-label','環台賽車 Race');ask.hidden=true
- const yes=make('button','background:#25483e;color:#fff5dc;border-color:#557467;margin-right:8px','開始 Start (E)'),no=make('button','','不要 No (Esc)')
- ask.append(make('div','font-size:20px;font-weight:600;margin-bottom:6px','🏁 要開始環台賽車嗎？'),make('div','font-size:13px;margin-bottom:14px','Race one lap round Taiwan · the best 5 times go on the board'),yes,no)
+ ask.setAttribute('role','dialog');ask.hidden=true
+ const yes=make('button','background:#25483e;color:#fff5dc;border-color:#557467;margin-right:8px'),no=make('button',''),q=make('div','font-size:20px;font-weight:600;margin-bottom:6px'),sub=make('div','font-size:13px;margin-bottom:14px')
+ ask.append(q,sub,yes,no)
+ onLang(()=>{ask.setAttribute('aria-label',tr('Race','環台賽車'));yes.textContent=tr('Start (E)','開始 (E)');no.textContent=tr('No (Esc)','不要 (Esc)');q.textContent=tr('🏁 Race round Taiwan?','🏁 要開始環台賽車嗎？');sub.textContent=tr('One lap of the island · the best 5 times go on the board','繞島一圈 · 前 5 名上排行榜')})
  const big=make('div',mid+';top:28%;font-size:88px;font-weight:800;color:#fff5dc;text-shadow:0 4px 18px #000a;pointer-events:none;white-space:nowrap');big.hidden=true
  const clock=make('div',mid+';top:120px;background:#1c2124e6;color:#f3e9d6;padding:8px 16px;border-radius:20px;font:600 18px ui-monospace,Menlo,monospace;pointer-events:none');clock.hidden=true
  host.append(ask,big,clock)
@@ -110,11 +112,11 @@ export function createRace({scene,world,ground,host,say,moveTo}){
   if(!shared)drawBoard(rank<5?rank:-1)
   state='done';hold=4.5
   big.style.fontSize='54px';big.textContent=`🏁 ${e.t.toFixed(2)} s`;big.hidden=false
-  const offline=()=>{say(rank===0?'🏆 新紀錄！New record!':rank<5?`第 ${rank+1} 名 · No. ${rank+1} on the board`:'完成！再試一次？ Finished — have another go',4200)}
+  const offline=()=>{say(rank===0?tr('🏆 New record!','🏆 新紀錄！'):rank<5?tr(`No. ${rank+1} on the board`,`第 ${rank+1} 名`):tr('Finished. Have another go?','完成！再試一次？'),4200)}
   call('/api/times',{t:e.t}).then(r=>{
    shared=r;drawBoard(r.rank<=5?r.rank-1:-1)
-   const cc=r.country,mine=cc==='XX'?'':` · ${flagOf(cc)} ${place(cc)}第 ${r.countryRank} 名`
-   say(r.rank===1?`🏆 世界第一！World record!${mine}`:`🌏 世界第 ${r.rank} 名 · World No. ${r.rank}${mine}`,5200)
+   const cc=r.country,mine=cc==='XX'?'':' · '+tr(`${flagOf(cc)} No. ${r.countryRank} in ${place(cc)}`,`${flagOf(cc)} ${place(cc)}第 ${r.countryRank} 名`)
+   say(r.rank===1?tr('🏆 World record!','🏆 世界第一！')+mine:tr(`🌏 World No. ${r.rank}`,`🌏 世界第 ${r.rank} 名`)+mine,5200)
   }).catch(()=>{if(shared)drawBoard();offline()})
  }
  yes.onclick=start;no.onclick=decline
@@ -126,7 +128,7 @@ export function createRace({scene,world,ground,host,say,moveTo}){
   get frozen(){return state==='count'||state==='ask'},
   key(k){ // true when the race used the key
    if(state==='ask'){if(k==='e'||k==='enter'){start();return true}if(k==='escape'){decline();return true}return ['w','a','s','d'].includes(k)}
-   if(this.racing&&k==='escape'){stop('已離開賽車 · Race abandoned');return true}
+   if(this.racing&&k==='escape'){stop(tr('Race abandoned','已離開賽車'));return true}
    if(this.racing&&k==='r')return true // no respawning mid-race
    return false
   },
@@ -159,7 +161,7 @@ export function createRace({scene,world,ground,host,say,moveTo}){
    const [i,d]=nearest(x,z,prog,6)
    if(d<9){const s=(i-prog+N)%N;if(s>0&&s<N/2){run+=s;prog=i}}
    if(run>=N+LEAD)finish()
-   else if(d>28)stop('離開賽道太遠 · Too far off the course')
+   else if(d>28)stop(tr('Too far off the course','離開賽道太遠'))
    return true
   },
  }
