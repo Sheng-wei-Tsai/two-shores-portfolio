@@ -13,6 +13,7 @@ import { createRider } from './rider-rig.js'
 import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
 import { createRace } from './race.js'
+import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
 // The street file is one long strip; its Brisbane half (x >= SPLIT) sits on the Australian island.
@@ -39,9 +40,17 @@ sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.025;sun.shadow.bias=-.0
 const ocean=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshStandardMaterial({color:0x4f97a0,roughness:.22,metalness:.05}))
 ocean.rotation.x=-Math.PI/2;ocean.position.y=-.2;ocean.receiveShadow=true;scene.add(ocean)
 patch(ocean.material,{water:[0,0,.16]})
-const loader=new GLTFLoader(),files=['two-shores','rider-henry','dexing-east-road','islands'],loaded=new Map()
-const progress=f=>e=>{loaded.set(f,[e.loaded,e.total||e.loaded*1.2]);let a=0,b=0;for(const [l,t] of loaded.values()){a+=l;b+=t};intro.progress(loaded.size<files.length?a/b*loaded.size/files.length:a/b)}
-const [{scene:model},{scene:rider},{scene:dexing},{scene:islandFile}]=await Promise.all(files.map(f=>loader.loadAsync(`./assets/${f}.glb`,progress(f))))
+const loader=new GLTFLoader(),load=(f,on)=>loader.loadAsync(`./assets/${f}.glb`,on)
+const ground=createGround(world)
+// The bike and Henry come first, on their own: they drop into the empty void (src/intro3d.js)
+// while the world downloads behind them.
+const [{scene:bikeFile},{scene:rider}]=await Promise.all([load('bike'),load('rider-henry')])
+const bike=bikeFile.getObjectByName('Wolf125')
+bike.add(...rider.children);scene.add(bike)
+const intro3d=createIntro3d({renderer,scene,camera,sun,bike,at:[world.start[0],ground.height(...world.start)+.03,world.start[1]]})
+const files=['two-shores','dexing-east-road','islands'],loaded=new Map()
+const progress=f=>e=>{loaded.set(f,[e.loaded,e.total||e.loaded*1.2]);let a=0,b=0;for(const [l,t] of loaded.values()){a+=l;b+=t};const k=loaded.size<files.length?a/b*loaded.size/files.length:a/b;intro3d.progress(k);intro.progress(k)}
+const [{scene:model},{scene:dexing},{scene:islandFile}]=await Promise.all(files.map(f=>load(f,progress(f))))
 // The Dexing East Road block (src/blender/dexing.py) and the islands (src/blender/islands.py) reuse the
 // street's materials by name, so everything batches into the same draw calls.
 const mats=new Map()
@@ -57,10 +66,8 @@ const WATER={'Brisbane River glaze':[0,.45,.14],'Paddy water':[0,0,.05],'Lagoon 
 for(const [name,m] of mats)patch(m,{wind:WIND[name]??null,water:WATER[name]??null})
 // The market's motorbike shop is 坤鴻機車 now: drop the old lettering for the islands file's.
 const old=[];model.traverse(o=>{if(/^Hand-lettered.?trade.?sign.?0*02$|^Gable.?lettering/i.test(o.name))old.push(o)});old.forEach(o=>o.removeFromParent())
-const bike=model.getObjectByName('Wolf125')
-// Swap the placeholder rider baked into the street file for Henry (src/blender/rider.py).
-bike.children.find(o=>o.name.startsWith('Rider'))?.removeFromParent()
-bike.add(...rider.children)
+// The street file still holds its own copy of the bike; the ride uses assets/bike.glb.
+model.getObjectByName('Wolf125')?.removeFromParent()
 const riderRoot=bike.children.find(o=>o.name.startsWith('Rider'))
 const islandRoot=islandFile.getObjectByName('Islands'),extras=islandRoot.userData
 const regions=[islandRoot.getObjectByName('Taiwan'),islandRoot.getObjectByName('Australia')]
@@ -239,7 +246,7 @@ setInterval(()=>{if(live&&taipei()!==minutes){minutes=taipei();lighting()}},1500
 el('time').oninput=e=>{live=false;minutes=+e.target.value;lighting()}
 el('live').onclick=()=>{live=true;minutes=taipei();lighting()}
 function frame(){
- const {w,h}=view,span=Math.max(w<650?9.4:14.9,(w<650?12.4:21.5)*h/w)/zoom*(1+speedZoom+flightZoom)
+ const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)
  camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix();dirty=true
 }
 function resize(){
@@ -276,7 +283,6 @@ function planeRects(){
 }
 
 // ---------- where the bike may go ----------
-const ground=createGround(world)
 const henry=createRider({bike,root:riderRoot,batch,levers:mats.get('Satin nickel'),ground,bars});riderRoot.removeFromParent()
 // The tail lamp brightens when either brake is on.
 const ghostMaterial=new T.MeshBasicMaterial({color:0xffc98c,transparent:true,opacity:.55,depthFunc:T.GreaterDepth,depthWrite:false})
@@ -443,6 +449,7 @@ function stepFlight(dt){
 
 function update(now){
  raf=0;if(document.hidden)return
+ if(intro3d.active){last=now;raf=requestAnimationFrame(update);return} // the opening draws itself
  const dt=last?Math.min((now-last)/1000,.10):0;last=now
  if(stepLamps(dt))dirty=true
  // Wind, water, boats and the lighthouse keep the world moving even when the bike stands still.
@@ -582,9 +589,19 @@ park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lam
 const strays=createStrays({scene,ground,free})
 const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group])
 document.addEventListener('visibilitychange',()=>{clear();sound.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){dirty=true;raf=requestAnimationFrame(update)}})
+clipWorld(scene,bike)
 renderer.compile(scene,camera)
+intro3d.hold() // the world stays hidden until Start
 requestAnimationFrame(update)
-startNow=()=>{started=true;dirty=true;canvas.focus();say('按 H 打開說明書 · Press H for the guide · M for the map',4200)}
-intro.ready()
+startNow=async()=>{
+ // Sweep the world in, ending on the pose the ride's camera starts from.
+ reset();const {x,z}=bike.position
+ focus.set(x,(narrow()?.9:1.2)+ground.height(x,z),z-(narrow()?1.6:2))
+ elev=Math.min(skyline.clearAngle(x,bike.position.y+.05,z,bearing,look,1.57),1.4)
+ await intro3d.reveal({focus:focus.clone(),bearing,elev})
+ document.body.classList.remove('intro')
+ started=true;dirty=true;canvas.focus();say('按 H 打開說明書 · Press H for the guide · M for the map',4200)
+}
+intro3d.progress(1);intro.ready()
 }
 start().catch(e=>{console.error(e);intro.fail()})

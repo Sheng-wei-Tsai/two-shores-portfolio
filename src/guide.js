@@ -8,33 +8,28 @@ function h(tag,attrs={},...kids){
  n.append(...kids);return n
 }
 
-// ---------- opening screen: ring fills while the world downloads, click opens a circle onto it ----------
+// ---------- opening screen: the logo, name and Start over the void of src/intro3d.js ----------
 export function createIntro({onStart,sound}){
- const root=el('intro'),bar=el('ringbar'),go=el('begin'),mute=el('introsound')
- const L=2*Math.PI*52
- bar.style.strokeDasharray=L;bar.style.strokeDashoffset=L
+ const root=el('intro'),go=el('begin'),mute=el('introsound')
  const label=()=>{mute.textContent=sound.muted?'🔇':'🔊';mute.setAttribute('aria-label',sound.muted?'Sound off':'Sound on')}
  mute.onclick=()=>{sound.toggle();label()};label()
  let shown=0
  return {
-  progress(f){shown=Math.max(shown,Math.min(f,1));bar.style.strokeDashoffset=L*(1-shown)},
+  progress(f){
+   const p=Math.floor(Math.min(f,1)*100);if(p<=shown)return;shown=p
+   go.replaceChildren(`Loading ${p}% `,h('span',{lang:'zh-Hant'},'載入中'))
+  },
   ready(){
-   this.progress(1);root.classList.add('ready');go.disabled=false
-   go.replaceChildren(h('span',{lang:'zh-Hant'},'點擊開始'),' · Click to start');go.focus()
+   root.classList.add('ready');go.disabled=false
+   go.replaceChildren(h('span',{lang:'zh-Hant'},'開始'),' · Start');go.focus()
    const begin=()=>{
     go.onclick=null;window.removeEventListener('keydown',key);sound.start()
-    const t0=performance.now(),{width,height}=root.getBoundingClientRect(),R=Math.hypot(width,height)/2+20
-    const step=now=>{
-     const k=Math.min((now-t0)/900,1),r=(1-(1-k)**3)*R
-     root.style.maskImage=root.style.webkitMaskImage=`radial-gradient(circle at 50% 50%, transparent ${r}px, #000 ${r+2}px)`
-     if(k<1)requestAnimationFrame(step);else{root.hidden=true;onStart()}
-    }
-    requestAnimationFrame(step)
+    root.classList.add('leaving');setTimeout(()=>root.hidden=true,500);onStart()
    }
    const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}}
    go.onclick=begin;window.addEventListener('keydown',key)
   },
-  fail(){root.classList.add('ready');go.hidden=true;el('introfail').hidden=false}
+  fail(){root.classList.add('ready','failed');go.hidden=true;el('introfail').hidden=false}
  }
 }
 
