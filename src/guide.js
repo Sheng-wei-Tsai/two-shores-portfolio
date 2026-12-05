@@ -1,7 +1,9 @@
 // The opening screen and the guide: a dark tabbed panel (home, controls, map, projects, options,
 // how it's built), in the spirit of Bruno Simon's dashboard. The markup lives in ride.html; lists
 // that come from the world data are built here with DOM calls.
+import { t as tr } from './lang.js'
 const el=id=>document.getElementById(id)
+const pair=(en,zh)=>[h('span',{'data-l':'en'},en),h('span',{'data-l':'zh'},zh)]
 function h(tag,attrs={},...kids){
  const n=document.createElement(tag)
  for(const [k,v] of Object.entries(attrs))k==='style'?Object.assign(n.style,v):n.setAttribute(k,v)
@@ -17,11 +19,11 @@ export function createIntro({onStart,sound}){
  return {
   progress(f){
    const p=Math.floor(Math.min(f,1)*100);if(p<=shown)return;shown=p
-   go.replaceChildren(`Loading ${p}% `,h('span',{lang:'zh-Hant'},'載入中'))
+   go.replaceChildren(...pair(`Loading ${p}%`,`載入中 ${p}%`))
   },
   ready(){
    root.classList.add('ready');go.disabled=false
-   go.replaceChildren(h('span',{lang:'zh-Hant'},'開始'),' · Start');go.focus()
+   go.replaceChildren(...pair('Start','開始'));go.focus()
    const begin=()=>{
     go.onclick=null;window.removeEventListener('keydown',key);sound.start()
     root.classList.add('leaving');setTimeout(()=>root.hidden=true,500);onStart()
@@ -58,12 +60,12 @@ export function createGuide({world,pads,stops,markers,player,travel,options}){
  const list=wrap.querySelector('.projects')
  for(const p of pads)list.append(h('li',{},h('span',{class:'dot',style:{background:p.colour}}),
   h('div',{},h('b',{},p.title),h('small',{},p.blurb)),
-  Object.assign(h('button',{},'前往 Go'),{onclick:()=>go(p.x,p.z+2.6,Math.PI/2)}),
+  Object.assign(h('button',{},...pair('Go','前往')),{onclick:()=>go(p.x,p.z+2.6,Math.PI/2)}),
   h('a',{class:'btn',href:p.url,target:'_blank',rel:'noopener'},'GitHub ↗')))
  for(const s of stops)list.append(h('li',{},h('span',{class:'dot'}),
-  h('div',{},h('b',{},s.title),h('small',{},'On the street · ',h('span',{lang:'zh-Hant'},s.name))),
-  Object.assign(h('button',{},'前往 Go'),{onclick:()=>go(s.x,s.z+2.65,0)}),
-  h('a',{class:'btn',href:s.link},'Details ↗')))
+  h('div',{},h('b',{},s.title),h('small',{},...pair('On the street · ','街上的店 · '),h('span',{lang:'zh-Hant'},s.name))),
+  Object.assign(h('button',{},...pair('Go','前往')),{onclick:()=>go(s.x,s.z+2.65,0)}),
+  h('a',{class:'btn',href:s.link},...pair('Details','介紹'),' ↗')))
 
  // Options mirror the ride's settings.
  const opts=[...wrap.querySelectorAll('[data-opt]')]
@@ -72,7 +74,7 @@ export function createGuide({world,pads,stops,markers,player,travel,options}){
 
  // ---------- map ----------
  const places=wrap.querySelector('.places')
- for(const m of markers)places.append(Object.assign(h('button',{},m.icon+' ',h('span',{lang:'zh-Hant'},m.zh),' '+m.en),{onclick:()=>go(...m.at)}))
+ for(const m of markers)places.append(Object.assign(h('button',{},m.icon+' ',...pair(m.en,m.zh)),{onclick:()=>go(...m.at)}))
  // The map turns so Taiwan's north points up (the island lies tilted in the world; see world.json).
  const B={x0:-150,x1:166,z0:-82,z1:214},A=2.1,CA=Math.cos(A),SA=Math.sin(A),CX=(B.x0+B.x1)/2,CZ=(B.z0+B.z1)/2
  const turn=(x,z)=>[(x-CX)*CA-(z-CZ)*SA,(x-CX)*SA+(z-CZ)*CA]
@@ -120,16 +122,16 @@ export function createGuide({world,pads,stops,markers,player,travel,options}){
   g.strokeStyle='#f3e9d688';g.setLineDash([6,6]);g.lineWidth=1.5;g.beginPath()
   g.moveTo(...S(a.liftoff,a.z));g.bezierCurveTo(...S(a.liftoff-30,a.z),...S(b.touchdown-30,b.z),...S(b.touchdown,b.z));g.stroke();g.setLineDash([])
   g.textAlign='center';g.fillStyle='#f3e9d6';g.font='bold 15px "PingFang TC","Helvetica Neue",sans-serif'
-  g.fillText('台灣 Taiwan',...S(-130,48));g.fillText('澳洲 Brisbane',...S(108,74))
-  g.font='bold 12px "PingFang TC",sans-serif';g.fillText('▲ 北 N',r.width-30,22)
+  g.fillText(tr('Taiwan','台灣'),...S(-130,48));g.fillText(tr('Brisbane','澳洲'),...S(108,74))
+  g.font='bold 12px "PingFang TC",sans-serif';g.fillText(tr('▲ N','▲ 北'),r.width-30,22)
   for(const p of pads){g.save();g.translate(...S(p.x,p.z));g.rotate(Math.PI/4);g.fillStyle=p.colour;g.fillRect(-4,-4,8,8);g.strokeStyle='#f3e9d6';g.lineWidth=1;g.strokeRect(-4,-4,8,8);g.restore()}
   g.font='13px "Apple Color Emoji","PingFang TC",sans-serif';g.textBaseline='middle'
   for(const m of markers){const [mx,my]=S(m.at[0],m.at[1]);g.fillStyle=m===hover?'#ffc98c':'#1c2124e0';g.beginPath();g.arc(mx,my,11,0,7);g.fill();g.fillStyle='#f3e9d6';g.fillText(m.icon,mx,my+1)}
   const tip=hover??hoverPad
   if(tip){
-   const t=tip.zh?tip.icon+' '+tip.zh+' · '+tip.en:'▦ '+tip.title,at=tip.at??[tip.x,tip.z],[ax,ay]=S(at[0],at[1])
-   g.font='bold 13px "PingFang TC","Helvetica Neue",sans-serif';const w=g.measureText(t).width+16,tx=T.clamp(ax,w/2+4,r.width-w/2-4)
-   g.fillStyle='#f3e9d6';g.fillRect(tx-w/2,ay-38,w,22);g.fillStyle='#1c2124';g.fillText(t,tx,ay-27)
+   const label=tip.zh?tip.icon+' '+t(tip.en,tip.zh):'▦ '+tip.title,at=tip.at??[tip.x,tip.z],[ax,ay]=S(at[0],at[1])
+   g.font='bold 13px "PingFang TC","Helvetica Neue",sans-serif';const w=g.measureText(label).width+16,tx=T.clamp(ax,w/2+4,r.width-w/2-4)
+   g.fillStyle='#f3e9d6';g.fillRect(tx-w/2,ay-38,w,22);g.fillStyle='#1c2124';g.fillText(label,tx,ay-27)
   }
   g.textBaseline='alphabetic'
   const {x,z,heading}=player()
