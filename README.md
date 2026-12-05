@@ -17,7 +17,7 @@ Based in Brisbane, Australia. [Contact Henry](mailto:henrytsaiqut@gmail.com).
 
 ## The ride
 
-Open [ride.html](ride.html) (or press the panorama on the index). A short opening screen loads the world behind a progress ring; click to start.
+Open [ride.html](ride.html) (or press the panorama on the index). Henry and his scooter drop out of the sky into an empty dark space, and a ring on the floor fills while the world downloads. Start turns the camera to the ride's angle and sweeps the ring outward; the island appears inside it.
 
 ### Controls
 
@@ -103,10 +103,11 @@ Each model is built by a Blender script run from the repository root, and export
 | Script | Output | What |
 | --- | --- | --- |
 | `blender -b --python src/blender/rider.py` | `assets/rider-henry.glb` | Henry's rider |
+| `blender -b --python src/blender/bike.py` | `assets/bike.glb` | The Wolf125 on its own, so the opening can drop it before the world loads |
 | `blender -b --python src/blender/dexing.py` | `assets/dexing-east-road.glb` | The 德行東路 block; signs and tiles painted by `src/blender/dexing_textures.py` (system `python3` with Pillow and macOS Traditional Chinese fonts) |
 | `blender -b --python src/blender/islands.py` | `assets/islands.glb` | Both islands, the central range, the ring road, airports, the airliner and the 坤鴻機車 lettering |
 
-The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the original street and bike.
+The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the original street (its copy of the bike is removed at load). `python3 src/logo.py` draws `assets/logo.svg`, the Taiwan-with-an-H mark used as the logo and favicon.
 
 ### Source map
 
@@ -121,7 +122,8 @@ The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the origin
 | `src/pads.js` | Project squares |
 | `src/props.js` | Knockable street props (cannon-es) |
 | `src/fx.js` | Wind, water, grass and surf shaders |
-| `src/guide.js` | Opening screen, guide and map |
+| `src/intro3d.js` | Opening void: the drop, the loading ring and the reveal sweep (clips every world material to a growing circle) |
+| `src/guide.js` | Opening overlay (logo, name, Start), guide and map |
 | `src/engine-sound.js` | Synthesised engine sound |
 | `server/` | Go leaderboard API (`api.go` routes, `store.go` Redis and in-memory stores) |
 
