@@ -32,6 +32,10 @@ func storeFromEnv() Store {
 		url, token = os.Getenv("UPSTASH_REDIS_REST_URL"), os.Getenv("UPSTASH_REDIS_REST_TOKEN")
 	}
 	if url == "" || token == "" {
+		if os.Getenv("VERCEL_ENV") == "production" {
+			// In production an in-memory board would quietly lose every lap.
+			log.Fatal("leaderboard: KV_REST_API_URL and KV_REST_API_TOKEN are not set")
+		}
 		return newMemStore()
 	}
 	return newRedisStore(url, token)
