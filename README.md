@@ -46,7 +46,7 @@ Two islands in one sea, 台灣 and 澳洲. You ride freely round each, anywhere 
 - **Strays:** street cats and 土狗 wander, sit and wash, scatter if you rev beside them, and dogs trot over when you stop. The bike always brakes for them by itself, so none ever gets hit.
 - **Hills:** climbing slows the bike, letting go rolls it back down, and only the steepest cliffs stop it (a toast says so).
 - **Props:** stools, tyres, cones, wheelie bins, the parked bikes and the big HENRY TSAI letters are physical and can be knocked over; `R` resets the street.
-- **Time and weather:** the light follows the time in Taipei round the full day, and street lamps are on from 18:00 to 06:00. Drag the time slider to pick another hour and press Live to go back. Leaves, rice and grass sway, water ripples, surf runs along the beaches, boats rock and the lighthouse sweeps after dark (switch Motion off in Options, or use reduced motion).
+- **Time and weather:** the light follows the time in Taipei round the full day, and street lamps are on from 18:00 to 06:00. Click the Taipei clock at the top right to drag in another hour and press Live to go back. Leaves, rice and grass sway, water ripples, surf runs along the beaches, boats rock and the lighthouse sweeps after dark (switch Motion off in Options, or use reduced motion).
 
 ### The rider
 
@@ -124,6 +124,7 @@ The scripts share `src/blender/kit.py`. `assets/two-shores.glb` holds the origin
 | `src/fx.js` | Wind, water, grass and surf shaders |
 | `src/intro3d.js` | Opening void: the drop, the loading ring and the reveal sweep (clips every world material to a growing circle) |
 | `src/guide.js` | Opening overlay (logo, name, Start), guide and map |
+| `src/lang.js` | English / 繁體中文 switch: `t(en, zh)` for strings built in code; `data-l` pairs in `ride.html` |
 | `src/engine-sound.js` | Synthesised engine sound |
 | `server/` | Go leaderboard API (`api.go` routes, `store.go` Redis and in-memory stores) |
 
