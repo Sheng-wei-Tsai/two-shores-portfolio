@@ -1,0 +1,174 @@
+[
+  {
+    "id": "gradland",
+    "title": "Gradland",
+    "repository": "https://github.com/Sheng-wei-Tsai/gradland",
+    "question": "How can graduates get useful feedback on an Australian tech résumé?",
+    "evidence": "https://github.com/Sheng-wei-Tsai/gradland-showcase",
+    "domain": "AI engineering",
+    "summary": "Help international IT graduates turn a résumé into specific next steps. A repeatable evaluation caught incomplete model responses and made quality and cost comparable.",
+    "stack": "Next.js · PostgreSQL · LLM evaluations",
+    "live": "https://gradland.au/",
+    "x": -0.25,
+    "stop": "Ice shop"
+  },
+  {
+    "id": "ann-hostel-ayutthaya",
+    "title": "UNIT 2 Hostel",
+    "repository": "https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya",
+    "question": "What happens when two guests request the last bed for the same night?",
+    "evidence": "https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya/blob/3c8e2b8aa786861f42b8310940692afa32fe4b02/tests/integration/createPendingReservation.test.ts",
+    "domain": "Booking systems",
+    "summary": "Reserve a hostel bed across several nights. A database constraint and a concurrent booking test protect the last available bed when two guests request it together.",
+    "stack": "Next.js · PostgreSQL · Integration tests",
+    "live": "https://annhostelinayutthaya.vercel.app/en",
+    "x": 22,
+    "stop": "Queenslander"
+  },
+  {
+    "id": "neoquest.nvim",
+    "title": "NeoQuest",
+    "repository": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
+    "question": "How can learners practise an editing skill inside their own Neovim setup?",
+    "evidence": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua",
+    "domain": "Developer tools",
+    "summary": "Practise editing inside Neovim. Missions check the live buffer and save progress locally, so learners can use their own editor setup.",
+    "stack": "Lua · Neovim · Event-driven validation",
+    "live": null,
+    "x": 31,
+    "stop": "Milk bar"
+  },
+  {
+    "id": "rebuild_motor_studio_ecommerce",
+    "title": "Haofada Motor Studio",
+    "repository": "https://github.com/Sheng-wei-Tsai/rebuild_motor_studio_ecommerce",
+    "question": "How does a motorcycle shop track compatible parts and stock after a sale?",
+    "evidence": "https://github.com/Sheng-wei-Tsai/rebuild_motor_studio_ecommerce/blob/0fbc282dead63326a8588dbb9c0a6a0ecf2441a1/tests/unit/materials.test.ts",
+    "domain": "Retail operations",
+    "summary": "Explore a Taipei motorcycle shop’s services, used bikes and booking enquiries. Behind the counter, the inventory workflow connects parts, compatible bikes and stock movements.",
+    "stack": "TypeScript · Next.js · Supabase",
+    "live": "https://motor-studio-ecommerce.vercel.app/",
+    "x": 5.05,
+    "stop": "Motor studio"
+  },
+  {
+    "id": "agentic-frontend-dev-with-codex",
+    "title": "agentic-frontend-dev-with-codex",
+    "repository": "https://github.com/Sheng-wei-Tsai/agentic-frontend-dev-with-codex"
+  },
+  {
+    "id": "AI-powered-application-tracking-system",
+    "title": "AI-powered-application-tracking-system",
+    "repository": "https://github.com/Sheng-wei-Tsai/AI-powered-application-tracking-system"
+  },
+  {
+    "id": "bookbot",
+    "title": "bookbot",
+    "repository": "https://github.com/Sheng-wei-Tsai/bookbot"
+  },
+  {
+    "id": "bookthing_jetbrain",
+    "title": "bookthing_jetbrain",
+    "repository": "https://github.com/Sheng-wei-Tsai/bookthing_jetbrain"
+  },
+  {
+    "id": "build-an-ai-agent-in-python",
+    "title": "build-an-ai-agent-in-python",
+    "repository": "https://github.com/Sheng-wei-Tsai/build-an-ai-agent-in-python"
+  },
+  {
+    "id": "build-static-site-generator",
+    "title": "build-static-site-generator",
+    "repository": "https://github.com/Sheng-wei-Tsai/build-static-site-generator"
+  },
+  {
+    "id": "citr-v9-project",
+    "title": "citr-v9-project",
+    "repository": "https://github.com/Sheng-wei-Tsai/citr-v9-project"
+  },
+  {
+    "id": "devfolio-advisor",
+    "title": "devfolio-advisor",
+    "repository": "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+  },
+  {
+    "id": "filmpire_henry",
+    "title": "filmpire_henry",
+    "repository": "https://github.com/Sheng-wei-Tsai/filmpire_henry"
+  },
+  {
+    "id": "frontendmasters_c-_basics",
+    "title": "frontendmasters_c-_basics",
+    "repository": "https://github.com/Sheng-wei-Tsai/frontendmasters_c-_basics"
+  },
+  {
+    "id": "henryClaw",
+    "title": "henryClaw",
+    "repository": "https://github.com/Sheng-wei-Tsai/henryClaw"
+  },
+  {
+    "id": "learn-ai-coding-starter",
+    "title": "learn-ai-coding-starter",
+    "repository": "https://github.com/Sheng-wei-Tsai/learn-ai-coding-starter"
+  },
+  {
+    "id": "learnforge",
+    "title": "learnforge",
+    "repository": "https://github.com/Sheng-wei-Tsai/learnforge"
+  },
+  {
+    "id": "lunchbox",
+    "title": "lunchbox",
+    "repository": "https://github.com/Sheng-wei-Tsai/lunchbox"
+  },
+  {
+    "id": "mobile_movie_app",
+    "title": "mobile_movie_app",
+    "repository": "https://github.com/Sheng-wei-Tsai/mobile_movie_app"
+  },
+  {
+    "id": "my-irv6-project",
+    "title": "my-irv6-project",
+    "repository": "https://github.com/Sheng-wei-Tsai/my-irv6-project"
+  },
+  {
+    "id": "my-zmk-config-sofle",
+    "title": "my-zmk-config-sofle",
+    "repository": "https://github.com/Sheng-wei-Tsai/my-zmk-config-sofle"
+  },
+  {
+    "id": "obsidian-blogs",
+    "title": "obsidian-blogs",
+    "repository": "https://github.com/Sheng-wei-Tsai/obsidian-blogs"
+  },
+  {
+    "id": "ozexplore",
+    "title": "ozexplore",
+    "repository": "https://github.com/Sheng-wei-Tsai/ozexplore"
+  },
+  {
+    "id": "personal_blog_with_markdown",
+    "title": "personal_blog_with_markdown",
+    "repository": "https://github.com/Sheng-wei-Tsai/personal_blog_with_markdown"
+  },
+  {
+    "id": "practical-prompt-engineering-code-exercise",
+    "title": "practical-prompt-engineering-code-exercise",
+    "repository": "https://github.com/Sheng-wei-Tsai/practical-prompt-engineering-code-exercise"
+  },
+  {
+    "id": "python-asteroids-game",
+    "title": "python-asteroids-game",
+    "repository": "https://github.com/Sheng-wei-Tsai/python-asteroids-game"
+  },
+  {
+    "id": "todos",
+    "title": "todos",
+    "repository": "https://github.com/Sheng-wei-Tsai/todos"
+  },
+  {
+    "id": "webflyx",
+    "title": "webflyx",
+    "repository": "https://github.com/Sheng-wei-Tsai/webflyx"
+  }
+]

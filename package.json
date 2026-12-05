@@ -1,0 +1,10 @@
+{
+  "name": "two-shores-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "python3 src/build-index.py && esbuild src/ride.js --bundle --minify --format=esm --outfile=assets/ride.js",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "dependencies": { "three": "0.184.0" },
+  "devDependencies": { "esbuild": "0.27.7" }
+}
