@@ -1,11 +1,11 @@
 # Two Shores portfolio: agent notes
 
-Static site: `index.html` (2D project index) and `ride.html` (Three.js ride), plus a Go leaderboard API in `server/` (Vercel, Upstash Redis).
+Static site: the 2D pages (`index.html`, `zh/`, `work/`, generated from `src/projects.json` and `src/site.json`) and `ride.html` (Three.js ride), plus a Go leaderboard API in `server/` (Vercel, Upstash Redis).
 
 ## Commands
 
 - `npm ci`: install three, cannon-es and esbuild.
-- `npm run build`: regenerate `index.html` and bundle `src/ride.js` into `assets/ride.js`. Commit both.
+- `npm run build`: regenerate the 2D pages and bundle `src/ride.js`, `src/site.js` and `src/hero.js` into `assets/`. Commit the output.
 - `npm start`: serve on http://127.0.0.1:4173. Open `ride.html?debug` to get `window.ride`.
 - `cd server && go test ./...`: leaderboard API tests. `DEV_COUNTRY=TW PORT=3007 go run .` runs it in memory; open `ride.html?api=http://127.0.0.1:3007`.
 - `blender -b --python src/blender/<script>.py`: rebuild a GLB (see README). Run from the repository root.
