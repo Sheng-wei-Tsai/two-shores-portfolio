@@ -15,6 +15,8 @@ import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
 import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
+import { makeFlight } from './flight.js'
+import { createTimelapse } from './timelapse.js'
 import { t as tr, onLang, setLang, lang } from './lang.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
@@ -73,7 +75,7 @@ model.getObjectByName('Wolf125')?.removeFromParent()
 const riderRoot=bike.children.find(o=>o.name.startsWith('Rider'))
 const islandRoot=islandFile.getObjectByName('Islands'),extras=islandRoot.userData
 const regions=[islandRoot.getObjectByName('Taiwan'),islandRoot.getObjectByName('Australia')]
-const plane=islandRoot.getObjectByName('Airliner'),stairs=plane.getObjectByName('Airliner_stairs'),clouds=islandRoot.getObjectByName('Clouds')
+const plane=islandRoot.getObjectByName('Airliner'),stairs=plane.getObjectByName('Airliner_stairs'),gear=plane.getObjectByName('Airliner_gear'),clouds=islandRoot.getObjectByName('Clouds')
 const boats=islandRoot.getObjectByName('Boats'),letters=[...(islandRoot.getObjectByName('Name_letters')?.children??[])]
 model.add(...dexing.children)
 {
@@ -132,7 +134,9 @@ batch(bike,[riderRoot,bars]) // Henry and the front end stay apart so they can m
 batch(bars,null)
 for(const wheel of wheels){bike.add(wheel);batch(wheel,null)}
 bars.attach(wheels[1])
-batch(plane,stairs);batch(stairs,null);batch(clouds,null)
+batch(plane,[stairs,gear]);batch(stairs,null);if(gear)batch(gear,null);batch(clouds,null)
+// Gear: 1 down, 0 folded up into the belly. (A cached older islands.glb has no gear node.)
+const setGear=k=>{if(!gear)return;gear.visible=k>.01;gear.scale.y=Math.max(k,.01);gear.position.y=1.15*(1-k)}
 clouds.traverse(o=>{if(o.isMesh)o.castShadow=false})
 scene.add(model,plane,clouds);clouds.visible=false
 plane.rotation.order='YZX' // heading, then pitch, then bank
@@ -223,7 +227,11 @@ const DUSK=['#9d929b','#ff9c62','#e6c8e4','#787586',2.7,1.55,1.6,'#3c6f86',.55]
 const KEYS=[[0,NIGHT],[315,NIGHT],[375,DAWN],[450,DAY],[960,DAY],[1050,GOLD],[1110,DUSK],[1170,NIGHT],[1440,NIGHT]]
 const taipei=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return h*60+m}
 const caption=document.querySelector('.caption'),sunOffset=new T.Vector3(),moon=new T.Vector3(7,13,9)
-let minutes=taipei(),live=true
+// The world clock: real Taipei time plus what flights have added, in the zone of the island the bike is
+// on (0 Taipei UTC+8, 1 Brisbane UTC+10).
+let minutes=taipei(),live=true,offset=0,zone=0
+const wrap=m=>((Math.round(m)%1440)+1440)%1440,local=()=>wrap(taipei()+offset+zone*120)
+const PLACES=[['Taipei','台北'],['Brisbane','布里斯本']]
 let boardFit=1,tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
 let steer=0,lean=0,leanVel=0,susp=0,suspVel=0,lastGh=0,steepAt=-1e9,pitch=0,pitchVel=0,skidGap=0,henryOut={drive:1,lean:0,rpm:.08,brake:0},shake=0,speedZoom=0,flightZoom=0,view={w:1,h:1},flight=null,planeAt=0,started=false
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -242,11 +250,16 @@ function lighting(){
  const on=m>=1080||m<360 // street lamps from 18:00 to 06:00
  if(on!==lampOn){lampOn=on;lampClock=reduceMotion?.999:0}
  applyLights()
- el('time').value=m;el('clock').textContent=clock(m);el('live').setAttribute('aria-pressed',String(live));el('live').textContent=live?'● Live':'Live';el('livedot').classList.toggle('on',live);dirty=true
+ el('time').value=m;el('clock').textContent=clock(m);const now=live&&offset===0;el('live').setAttribute('aria-pressed',String(now));el('live').textContent=now?'● Live':'Live';el('livedot').classList.toggle('on',now);tzLabel();dirty=true
 }
-setInterval(()=>{if(live&&taipei()!==minutes){minutes=taipei();lighting()}},15000)
+function tzLabel(){const [en,zh]=PLACES[zone];document.querySelector('.tz').textContent=tr(en,zh);el('time').setAttribute('aria-label',tr('Time of day in '+en,zh+'時間'))}
+onLang(tzLabel)
+// A move to the other island turns the clock by the two hours between them.
+function setZone(i){if(!live)minutes=wrap(minutes+(i-zone)*120);zone=i;if(live)minutes=local();lighting()}
+setInterval(()=>{if(live&&!flight&&local()!==minutes){minutes=local();lighting()}},15000)
 el('time').oninput=e=>{live=false;minutes=+e.target.value;lighting()}
-el('live').onclick=()=>{live=true;minutes=taipei();lighting()}
+const goLive=()=>{live=true;offset=0;minutes=local();lighting()}
+el('live').onclick=goLive
 // The Taipei clock sits top right; clicking it opens the hour slider underneath.
 const dial=el('dial'),clockBtn=el('clockbtn')
 const showDial=on=>{dial.hidden=!on;clockBtn.setAttribute('aria-expanded',String(on))}
@@ -329,6 +342,7 @@ const narrow=()=>canvas.clientWidth<650
 function moveTo(x,z,h=0){
  keys.clear();touch.clear();bike.position.set(x,ground.height(x,z)+.03,z);heading=h;speed=0;steer=lean=leanVel=susp=suspVel=pitch=pitchVel=0;lastGh=ground.height(x,z);focus.x=x;focus.z=z-(narrow()?1.6:2);dirty=true
  if(planeAt!==islandAt(z))park(islandAt(z)) // the airliner waits wherever the ride starts
+ if(zone!==islandAt(z))setZone(islandAt(z))
 }
 function reset(){race?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
 function travel(x,z,h=0){race?.cancel();if(flight)land();moveTo(x,z,h);canvas.focus()}
@@ -385,7 +399,7 @@ const guide=createGuide({world,pads:world.pads,stops,markers,travel,
  options:{
   sound:{label:()=>sound.muted?tr('Off','關'):tr('On','開'),run:toggleSound},
   quality:{label:()=>quality==='high'?tr('High','高'):tr('Low','低'),run:()=>{quality=quality==='high'?'low':'high';localStorage.setItem('ride-quality',quality);applyQuality()}},
-  live:{label:()=>live?tr('Taipei time ● Live','台北時間 ● Live'):tr('Manual · back to Live','手動 · 回到 Live'),run:()=>{live=true;minutes=taipei();lighting()}},
+  live:{label:()=>live&&offset===0?tr(PLACES[zone][0]+' time ● Live',PLACES[zone][1]+'時間 ● Live'):tr('Manual · back to Live','手動 · 回到 Live'),run:goLive},
   motion:{label:()=>motion?tr('Wind and water on','風和水 開'):tr('Still','靜止'),run:()=>{motion=!motion;localStorage.setItem('ride-motion',motion?'on':'off');dirty=true}},
   respawn:{run:()=>travel(...world.start)},
   reset:{run:reset}
@@ -415,57 +429,83 @@ function clear(){keys.clear();touch.clear();speed=0;last=0}
 window.addEventListener('blur',clear)
 
 // ---------- the flight: board, take off west, cross the sea, land heading east, turn round at the gate ----------
-const BOARD=1,ROLL=2.6,FLY=8,LAND=2.6,TURN=1.4,ALT=9
-function bezier(P){
- const at=u=>{const v=1-u;return [0,1].map(k=>v*v*v*P[0][k]+3*v*v*u*P[1][k]+3*v*u*u*P[2][k]+u*u*u*P[3][k])}
- const lut=[[0,...at(0)]];let s=0
- for(let i=1;i<=240;i++){const p=at(i/240),q=lut[i-1];s+=Math.hypot(p[0]-q[1],p[1]-q[2]);lut.push([s,...p])}
- return {length:s,at:d=>{ // point at arc length d
-  d=T.MathUtils.clamp(d,0,s);let lo=0,hi=240
-  while(hi-lo>1){const m=(lo+hi)>>1;if(lut[m][0]<d)lo=m;else hi=m}
-  const a=lut[lo],b=lut[hi],f=(d-a[0])/Math.max(b[0]-a[0],1e-6);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]
- }}
-}
+// The timeline is src/flight.js; the cruise is drawn as a time-lapse (src/timelapse.js). The first flight
+// ever plays in full (about 31 s), later ones short (about 12 s); Skip, Esc or E lands at once.
+const lapse=createTimelapse(renderer,canvas.parentElement,tr);let lapseOn=false
+const FLIGHT=530 // TPE → BNE, 8 h 50 min
+const angleDamp=(a,b,k,dt)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*(1-Math.exp(-k*dt))
 function board(){
  race.cancel() // boarding the plane ends a race
- const from=world.islands[planeAt].runway,to=world.islands[1-planeAt].runway
- const path=bezier([[from.liftoff,from.z],[from.liftoff-30,from.z],[to.touchdown-30,to.z],[to.touchdown,to.z]])
- flight={t:0,from,to,path,v0:2*(from.park-from.liftoff)/ROLL,v1:2*(to.park-to.touchdown)/LAND,yaw:Math.PI,bank:0}
+ const fromI=planeAt,from=world.islands[fromI].runway,to=world.islands[1-fromI].runway
+ const full=localStorage.getItem('ride-flown')!=='1';localStorage.setItem('ride-flown','1')
+ const {x,z}=bike.position
+ flight={t:0,fromI,to,path:makeFlight(from,to,{full}),dep:minutes,yaw:Math.PI,bank:0,start:[x,z],h:heading,focus:new T.Vector3(),lapse:0,lapseU:0,arrived:false}
  nearBy=null;el('visit').hidden=true;skip.hidden=false
- bike.visible=false;speed=0;keys.clear();touch.clear();sound.update(0,0)
+ speed=0;keys.clear();touch.clear()
  if(reduceMotion)land()
 }
+// The clock moves on 8 h 50 min, once per flight, into the destination's zone.
+function arrive(f){
+ if(f.arrived)return;f.arrived=true
+ if(live)offset+=FLIGHT;else minutes=wrap(minutes+FLIGHT)
+ setZone(1-f.fromI)
+}
 function land(){ // also used to skip: put the bike at the far gate
- const to=flight?islandAt(flight.to.z):planeAt
- flight=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true
+ const f=flight,to=f?1-f.fromI:planeAt
+ if(f)arrive(f)
+ flight=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true;setGear(1);lapse.hide();lapseOn=false
  park(to);const [x,z]=parked(gateLocal);moveTo(x,z,0)
+ if(f)say(tr(`8 h 50 min later · ${PLACES[to][0]} ${clock(minutes)}`,`8 小時 50 分後 · ${PLACES[to][1]} ${clock(minutes)}`),3600)
+}
+// Boarding: ride to the foot of the stairs, up them a step at a time, and in through the door.
+const STAIR_RUN=2.56,STAIR_TOP=1.4
+function stepBoarding(f,u,dt){
+ const [fx,fz]=parked([plan.door[0],plan.door[1]+.9]),gy=ground.height(fx,fz)+.03
+ let x,y=gy,z,pitchB=0,v=0;bike.visible=true
+ if(u<.3){ // a curve that ends square to the stairs
+  const k=T.MathUtils.smoothstep(u/.3,0,1),[sx,sz]=f.start,cx=fx,cz=fz+1.6
+  const q=1-k;x=q*q*sx+2*q*k*cx+k*k*fx;z=q*q*sz+2*q*k*cz+k*k*fz
+  const tx=2*q*(cx-sx)+2*k*(fx-cx),tz=2*q*(cz-sz)+2*k*(fz-cz)
+  if(Math.hypot(tx,tz)>.01)f.h=angleDamp(f.h,Math.atan2(-tz,tx),10,dt)
+  v=Math.hypot(fx-f.start[0],fz-f.start[1])/(.3*f.path.phases.board)
+ }else if(u<.85){ // eight steps up
+  const k=(u-.3)/.55;f.h=angleDamp(f.h,Math.PI/2,10,dt)
+  x=fx;z=fz-STAIR_RUN*k;y=gy+STAIR_TOP*k+.04*Math.abs(Math.sin(k*8*Math.PI))
+  pitchB=Math.atan2(STAIR_TOP,STAIR_RUN)*T.MathUtils.smoothstep(k,0,.1)*(1-T.MathUtils.smoothstep(k,.9,1))
+  v=STAIR_RUN/(.55*f.path.phases.board)
+ }else{ // across the landing and in at the door
+  const k=(u-.85)/.15;x=fx;z=fz-STAIR_RUN-.8*k;y=gy+STAIR_TOP;f.h=Math.PI/2;v=.8/(.15*f.path.phases.board)
+  bike.visible=k<.6
+ }
+ bike.position.set(x,y,z);bike.rotation.set(0,f.h,pitchB);bike.updateMatrixWorld(true)
+ for(const wheel of wheels)wheel.rotation.z-=v*dt/.355
+ henryOut=henry.update(dt,{speed:v,gas:1,steer:0,lean:0,rise:0})
+ sound.update(v,1,.25+.15*(u>.3&&u<.85))
+ f.focus.set(x,y+1.2,z-2)
 }
 function stepFlight(dt){
- const f=flight;f.t+=dt;let t=f.t,x,y=0,z,yaw=Math.PI,climb=0,bank=0
- const {from,to,path}=f
- stairs.visible=t<BOARD*.5
- if((t-=BOARD)<0){x=from.park;z=from.z}
- else if((t-=ROLL)<0){const u=1+t/ROLL;x=from.park+(from.liftoff-from.park)*u*u;z=from.z}
- else if((t-=FLY)<0){
-  // Arc length as a Hermite curve in time: leaves at take-off speed, arrives at landing speed.
-  const u=1+t/FLY,u2=u*u,u3=u2*u,L=path.length
-  const d=(u3-2*u2+u)*FLY*f.v0+(-2*u3+3*u2)*L+(u3-u2)*FLY*f.v1
-  ;[x,z]=path.at(d);const [ax,az]=path.at(d+1.5)
-  const k=d/L;y=ALT*T.MathUtils.smoothstep(k,0,.24)*(1-T.MathUtils.smoothstep(k,.76,1))
-  const k2=(d+1.5)/L,y2=ALT*T.MathUtils.smoothstep(k2,0,.24)*(1-T.MathUtils.smoothstep(k2,.76,1))
-  yaw=Math.atan2(-(az-z),ax-x);climb=Math.atan2(y2-y,1.5)
-  let turn=yaw-f.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));bank=T.MathUtils.clamp(-turn/Math.max(dt,1e-3)*.35,-.55,.55)
+ const f=flight;f.t+=dt
+ if(f.t>=f.path.T){land();return false}
+ const s=f.path.at(f.t)
+ stairs.visible=s.stairs
+ if(s.phase==='board')stepBoarding(f,s.boardU,dt)
+ else{
+  bike.visible=false;sound.update(0,0)
+  f.focus.set(s.x,s.y+2.4,s.z-2)
  }
- else if((t-=LAND)<0){const u=1+t/LAND;x=to.touchdown+(to.park-to.touchdown)*(1-(1-u)*(1-u));z=to.z;yaw=0}
- else if((t-=TURN)<0){x=to.park;z=to.z;yaw=Math.PI*T.MathUtils.smoothstep(1+t/TURN,0,1)}
- else return land()
- f.yaw=yaw
- f.bank=T.MathUtils.damp(f.bank,bank,3,dt)
- plane.position.set(x,y,z);plane.rotation.set(f.bank,yaw,climb)
- const flying=f.t>BOARD+ROLL*.6&&f.t<BOARD+ROLL+FLY+LAND*.3
- clouds.visible=flying
- const zoomTo=f.t>BOARD+ROLL&&f.t<BOARD+ROLL+FLY?1.3:.35
+ // Bank into turns, only in the air.
+ let bank=0
+ if(s.phase==='climb'||s.phase==='cruise'||s.phase==='descent'){let turn=s.yaw-f.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));bank=T.MathUtils.clamp(-turn/Math.max(dt,1e-3)*.35,-.55,.55)}
+ f.yaw=s.yaw;f.bank=T.MathUtils.damp(f.bank,bank,3,dt)
+ plane.position.set(s.x,s.y,s.z);plane.rotation.set(f.bank,s.yaw,s.pitch);setGear(s.gear)
+ clouds.visible=s.y>3
+ const air=s.phase==='climb'||s.phase==='cruise'||s.phase==='descent'
+ const zoomTo=s.phase==='board'?0:air?1.3:.35
  if(Math.abs(flightZoom-zoomTo)>.002){flightZoom=T.MathUtils.damp(flightZoom,zoomTo,1.6,dt);frame()}
+ // The time-lapse and its clock; the world clock jumps once the cruise is over.
+ f.lapse=s.lapse;f.lapseU=s.lapseU
+ if(s.lapseU>0&&!f.arrived)el('clock').textContent=clock(wrap(f.dep+(FLIGHT+(1-2*f.fromI)*120)*s.lapseU))
+ if(s.lapseU>=1)arrive(f)
  return true
 }
 
@@ -483,8 +523,7 @@ function update(now){
  }
  let target
  if(flight&&stepFlight(dt)){
-  dirty=true;sound.update(0,0)
-  target=new T.Vector3(plane.position.x,plane.position.y+2.4,plane.position.z-2)
+  dirty=true;target=flight.focus
  }else{
  const held=k=>keys.has(k)||[...touch.values()].includes(k),turn=+held('a')-+held('d')
  let gas=+held('w')-+held('s');const boost=keys.has('shift')?1:0,top=7+2.6*boost
@@ -599,7 +638,10 @@ function update(now){
   camera.position.set(focus.x+Math.sin(bearing)*flat,focus.y+Math.sin(elev)*CAM,focus.z+Math.cos(bearing)*flat);camera.lookAt(focus)
   if(shake)camera.position.add(new T.Vector3(Math.random()-.5,Math.random()-.5,0).multiplyScalar(shake*.3))
   camera.updateMatrixWorld()
-  renderer.render(scene,camera);dirty=false;lastRender=now
+  if(!(flight?.lapse>=1))renderer.render(scene,camera) // the time-lapse covers the whole view
+  if(flight?.lapse>0){lapse.draw(flight.lapse,flight.lapseU,flight.dep,flight.fromI,1-flight.fromI,dt);lapseOn=true}else if(lapseOn){lapse.hide();lapseOn=false}
+  caption.style.opacity=String(1-(flight?.lapse??0))
+  dirty=false;lastRender=now
   // Where nothing can show him, draw his outline through whatever covers him (only the covered part).
   if(ghost&&!flight){
    const swap=[];bike.traverse(o=>{if(o.isMesh){swap.push([o,o.material]);o.material=ghostMaterial}})
