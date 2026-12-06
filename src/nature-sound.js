@@ -100,6 +100,14 @@ export function createNatureSound(ctx){
   kookaburra:(d,t)=>{const n=16+Math.floor(r(0,8));let s=t
    for(let i=0;i<n;i++){const k=i/n,up=Math.sin(k*Math.PI),f=700+700*up+(i%2?250:0);note(d,s,f,f*.85,.08,{type:'sawtooth',band:f*1.2,q:2.5,grit:.2,level:.25+.6*up});s+=.13-.05*up}},
   // 澳洲喜鵲: a fluting, warbled carol.
+  // A spring swoop going over: the rush of wings past the helmet, then two sharp bill clacks.
+  swoop:(d,t)=>{
+   const n=ctx.createBufferSource(),b=filter('bandpass',700,1.4),g=ctx.createGain();n.buffer=white
+   b.frequency.setValueAtTime(700,t);b.frequency.exponentialRampToValueAtTime(2300,t+.22);b.frequency.exponentialRampToValueAtTime(600,t+.55)
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.4,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+.6)
+   n.connect(b).connect(g).connect(d);n.start(t,Math.random()*3);n.stop(t+.62)
+   for(const s of [t+.12,t+.21])note(d,s,2600,1700,.03,{type:'square',band:2400,q:3,grit:.8,level:.9,attack:.002})
+  },
   magpie:(d,t)=>{let s=t;for(let i=0;i<5+Math.floor(r(0,4));i++){const f=r(700,1900),dur=r(.12,.28);note(d,s,f,f*r(.8,1.3),dur,{type:'triangle',level:.6,attack:.03});note(d,s,f*2,f*2*r(.8,1.2),dur,{level:.15,attack:.03});s+=dur*r(.8,1)}},
  }
  // The jet: a roar whose band rises with the spool, a low rumble and a faint turbine whine.

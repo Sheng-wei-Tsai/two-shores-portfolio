@@ -15,8 +15,12 @@ import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
 import { createBirds } from './birds.js'
 import { createTruck } from './truck.js'
+import { createVan } from './van.js'
+import { createFerry } from './ferry.js'
+import { createBats } from './bats.js'
 import { createTruckSound } from './truck-sound.js'
 import { musicLevel } from './truck-mix.js'
+import { GREENSLEEVES, SIXTEENTH as VAN_SIXTEENTH } from './van-mix.js'
 import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 import { makeFlight } from './flight.js'
@@ -123,7 +127,9 @@ function batch(root,skip){
   const mesh=new T.Mesh(mergeGeometries(items),m);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);items.forEach(g=>g.dispose())
  }
 }
-const street=createProps(scene,model,place,letters) // lifts the stools, parked bikes and letters out before batching
+// Brisbane's wheelie bins out on the kerb of the Queenslanders' street, in pairs: rubbish and recycling.
+const BINS=[[32,124,'red'],[32.7,124,'yellow'],[39.8,121.85,'red'],[40.5,121.85,'yellow'],[46.9,121.85,'red'],[47.6,121.85,'yellow']]
+const street=createProps(scene,model,place,letters,BINS) // lifts the stools, parked bikes and letters out before batching
 for(const region of regions)batch(region,null)
 const wheels=[-.74,.78].map(x=>{
  const pivot=new T.Group();pivot.position.set(x,.355,0);bike.add(pivot)
@@ -244,7 +250,7 @@ const taipei=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ta
 const caption=document.querySelector('.caption'),sunOffset=new T.Vector3(),moon=new T.Vector3(7,13,9)
 // The world clock: real Taipei time plus what flights have added, in the zone of the island the bike is
 // on (0 Taipei UTC+8, 1 Brisbane UTC+10).
-let minutes=taipei(),live=true,offset=0,zone=0
+let minutes=taipei(),live=true,offset=0,zone=0,swoopSaid=false // swoopSaid: the spring-magpie caption, once a visit
 // Season and weather. ?month=1..12 and ?weather=<state> pin them for checking.
 const query=new URLSearchParams(location.search),pinMonth=query.has('month')?((+query.get('month')-1)%12+12)%12:null
 let forcedSeason=null,wx={cover:0,rain:0,wind:.2,fog:0,flash:0,petals:0,state:'clear'},litWx=wx
@@ -299,7 +305,7 @@ onLang(seasonLabel)
 function tzLabel(){const [en,zh]=PLACES[zone];document.querySelector('.tz').textContent=tr(en,zh);el('time').setAttribute('aria-label',tr('Time of day in '+en,zh+'時間'))}
 onLang(tzLabel)
 // A move to the other island turns the clock by the two hours between them.
-function setZone(i){if(!live)minutes=wrap(minutes+(i-zone)*120);zone=i;if(live)minutes=local();lighting()}
+function setZone(i){if(i!==zone)swoopSaid=false;if(!live)minutes=wrap(minutes+(i-zone)*120);zone=i;if(live)minutes=local();lighting()}
 setInterval(()=>{if(live&&!flight&&local()!==minutes){minutes=local();lighting()}},15000)
 el('time').oninput=e=>{live=false;minutes=+e.target.value;lighting()}
 const goLive=()=>{live=true;offset=0;minutes=local();lighting()}
@@ -639,16 +645,28 @@ function update(now){
  bike.updateMatrixWorld(true)
  henryOut=henry.update(dt,{speed,gas,steer,lean,rise})
  if(started&&strays.step(dt,bike.position,speed,heading,gas,performance.now()/1000))dirty=true
- if(birds.step(dt,{bike:bike.position,speed,gas,hour:minutes/60,season:season(),rain:wx.rain,fog:wx.fog,island:zone,reduced:reduceMotion,still:!motion,started}))dirty=true
- // The garbage truck keeps Taipei time and runs only while Taiwan is in view.
- const lorry=zone===0?truck.step(dt,{hour:minutes/60,bike:bike.position,others:strays.list,scare:(x,z)=>strays.scare(x,z,3),reduced:reduceMotion}):null
- const lorryNear=lorry?Math.hypot(lorry.x-bike.position.x,lorry.z-bike.position.z):1e9
- if(lorry?.busy&&lorryNear<60)dirty=true
- if(!truckSound&&sound.ctx)truckSound=createTruckSound(sound.ctx)
- if(truckSound){
-  const pan=lorry?((lorry.x-focus.x)*Math.cos(bearing)-(lorry.z-focus.z)*Math.sin(bearing))/18:0
-  truckSound.update(started&&!!lorry?.playing,musicLevel(lorryNear),pan,sound.muted)
-  if(lorry?.honk&&started&&!sound.muted)truckSound.honk(Math.max(.2,musicLevel(lorryNear)),pan)
+ if(birds.step(dt,{bike:bike.position,speed,gas,hour:minutes/60,season:season(),rain:wx.rain,fog:wx.fog,island:zone,reduced:reduceMotion,still:!motion,started,month:month(zone),heading}))dirty=true
+ // An ibis at a bin tips its lid open.
+ if(zone===1){
+  const open=new Set()
+  for(const i of birds.where('ibis'))if(i.mode==='sit'){let best=null,bd=.75;for(const b of street.bins){const d=Math.hypot(i.x-b.x,i.z-b.z);if(d<bd){bd=d;best=b}}if(best)open.add(best)}
+  street.lids(dt,b=>open.has(b))
+ }
+ // Flying foxes cross Brisbane's sky at dusk.
+ if(bats.step(dt,{minutes,season:season(),visible:zone===1,reduced:reduceMotion}))dirty=true
+ // The river ferry runs on Brisbane time while Brisbane is in view.
+ if(ferry.step(dt,{hour:minutes/60,visible:zone===1,reduced:reduceMotion})&&Math.hypot(bike.position.x-53,bike.position.z-138)<90)dirty=true
+ // The garbage truck (Taipei time) and the ice-cream van (Brisbane time) run only while their island is in view.
+ for(const r of rounds){
+  const out=zone===r.zone?r.v.step(dt,{hour:minutes/60,bike:bike.position,others:strays.list,scare:(x,z)=>strays.scare(x,z,3),reduced:reduceMotion}):null
+  const near=out?Math.hypot(out.x-bike.position.x,out.z-bike.position.z):1e9
+  if(out?.busy&&near<60)dirty=true
+  if(!r.sound&&sound.ctx)r.sound=createTruckSound(sound.ctx,r.tune)
+  if(r.sound){
+   const pan=out?((out.x-focus.x)*Math.cos(bearing)-(out.z-focus.z)*Math.sin(bearing))/18:0
+   r.sound.update(started&&!!out?.playing,musicLevel(near),pan,sound.muted)
+   if(out?.honk&&started&&!sound.muted)r.sound.honk(Math.max(.2,musicLevel(near)),pan)
+  }
  }
  if(henryOut.busy)dirty=true
  if(henryOut.clunk)sound.clunk()
@@ -725,22 +743,27 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},race} // for manual and scripted checks
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},get van(){return van},get ferry(){return ferry},get bats(){return bats},race} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
 // Birds land on the trees Blender planted (their tops measured there) and on the street lamps.
 const perches=[...JSON.parse(extras.perches??'[]').map(([x,z,y,kind])=>({x,z,y,kind})),...JSON.parse(extras.lamps).filter(l=>l[3]!=='shop').map(([x,y,z])=>({x,z,y:y+.12,kind:'lamp'}))]
-const stand=(h,x,z)=>h==='mountain'?ground.height(x,z)>2:h==='shore'?(c=>c>.4&&c<3)(coastDist(shores,x,z))&&ground.height(x,z)<1:free(x,z)
-const birds=createBirds({scene,ground,perches,stand,onCall:(id,x,y,z,alarm)=>{
+// Ground birds keep off the lanes the garbage truck and the ice-cream van drive.
+const LANES=[[-110,47,1,6.1],[28,148,116.4,120.7]],onLane=(x,z)=>LANES.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)
+const stand=(h,x,z)=>h==='mountain'?ground.height(x,z)>2:h==='shore'?(c=>c>.4&&c<3)(coastDist(shores,x,z))&&ground.height(x,z)<1:free(x,z)&&!onLane(x,z)
+const birds=createBirds({scene,ground,perches,stand,lures:{ibis:BINS.map(([x,z])=>[x,z])},
+ onSwoop:()=>{if(!swoopSaid){swoopSaid=true;say(tr('🐦 Spring magpie defending its nest!','🐦 春天的澳洲喜鵲在護巢！'),3200)}},onCall:(id,x,y,z,alarm)=>{
  if(!nature||!started||sound.muted)return
  const d=Math.hypot(x-bike.position.x,z-bike.position.z),level=Math.max(0,1-d/45)**1.5
  nature.call(id,((x-focus.x)*Math.cos(bearing)-(z-focus.z)*Math.sin(bearing))/18,level,alarm) // pan: left or right of the screen
 }})
 const truck=createTruck({scene,ground,free,mover:street.mover(2.75,1.3,1.15)})
-let truckSound=null
-// The bike against the truck and the residents at its stops (it can always back out of them).
-const go=(x,z)=>free(x,z)&&!truck.blocks(x,z,.45,bike.position.x,bike.position.z)
-const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group,truck.group])
+const van=createVan({scene,ground,free,mover:street.mover(2.3,1.3,.95)})
+const ferry=createFerry({scene}),bats=createBats({scene})
+const rounds=[{v:truck,zone:0,tune:{},sound:null},{v:van,zone:1,tune:{melody:GREENSLEEVES,sixteenth:VAN_SIXTEENTH,horn:'chime'},sound:null}]
+// The bike against the truck, the van and the people at their stops (it can always back out of them).
+const go=(x,z)=>free(x,z)&&!truck.blocks(x,z,.45,bike.position.x,bike.position.z)&&!van.blocks(x,z,.45,bike.position.x,bike.position.z)
+const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group,truck.group,van.group,ferry.group,bats.mesh])
 document.addEventListener('visibilitychange',()=>{clear();sound.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){dirty=true;raf=requestAnimationFrame(update)}})
 clipWorld(scene,bike)
 renderer.compile(scene,camera)
