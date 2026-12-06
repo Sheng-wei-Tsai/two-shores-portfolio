@@ -30,9 +30,17 @@ func member(country string) string {
 	return country + ":" + hex.EncodeToString(b)
 }
 
-func entry(m string, ms float64) Entry {
+func entry(game, m string, v float64) Entry {
 	cc, _, _ := strings.Cut(m, ":")
-	return Entry{T: ms / 1000, Country: cc}
+	return entryOf(game, v, cc)
+}
+
+// Redis keys per game. The race keeps the keys it has always had.
+func keys(game, country string) (all, local string) {
+	if game == gameRace {
+		return "race:times", "race:cc:" + country
+	}
+	return game + ":scores", game + ":cc:" + country
 }
 
 // ---- Upstash Redis over its REST API (no client library needed) ----
@@ -87,14 +95,15 @@ func (s *redisStore) Allow(client string) (bool, error) {
 	return n <= perMinute, nil
 }
 
-func (s *redisStore) Submit(country string, ms int64) (int, int, error) {
-	m, local := member(country), "race:cc:"+country
+func (s *redisStore) Submit(game, country string, v int64) (int, int, error) {
+	m := member(country)
+	all, local := keys(game, country)
 	r, err := s.pipeline(
-		[]any{"ZADD", "race:times", ms, m},
-		[]any{"ZADD", local, ms, m},
-		[]any{"ZRANK", "race:times", m},
+		[]any{"ZADD", all, v, m},
+		[]any{"ZADD", local, v, m},
+		[]any{"ZRANK", all, m},
 		[]any{"ZRANK", local, m},
-		[]any{"ZREMRANGEBYRANK", "race:times", keep, -1},
+		[]any{"ZREMRANGEBYRANK", all, keep, -1},
 		[]any{"ZREMRANGEBYRANK", local, keep, -1},
 	)
 	if err != nil {
@@ -105,31 +114,32 @@ func (s *redisStore) Submit(country string, ms int64) (int, int, error) {
 	return int(world) + 1, int(inCountry) + 1, nil
 }
 
-func (s *redisStore) Board(country string) (Board, error) {
+func (s *redisStore) Board(game, country string) (Board, error) {
+	all, local := keys(game, country)
 	r, err := s.pipeline(
-		[]any{"ZRANGE", "race:times", 0, 4, "WITHSCORES"},
-		[]any{"ZRANGE", "race:cc:" + country, 0, 0, "WITHSCORES"},
+		[]any{"ZRANGE", all, 0, 4, "WITHSCORES"},
+		[]any{"ZRANGE", local, 0, 0, "WITHSCORES"},
 	)
 	if err != nil {
 		return Board{}, err
 	}
-	b := Board{Top: pairs(r[0]), Country: country}
-	if best := pairs(r[1]); len(best) > 0 {
+	b := Board{Top: pairs(game, r[0]), Country: country}
+	if best := pairs(game, r[1]); len(best) > 0 {
 		b.Best = &best[0]
 	}
 	return b, nil
 }
 
 // pairs turns ZRANGE ... WITHSCORES ([member, score, member, score, ...]) into entries.
-func pairs(v any) []Entry {
+func pairs(game string, v any) []Entry {
 	list, _ := v.([]any)
 	out := []Entry{}
 	for i := 0; i+1 < len(list); i += 2 {
 		m, _ := list[i].(string)
 		score, _ := list[i+1].(string)
-		ms, err := strconv.ParseFloat(score, 64)
+		f, err := strconv.ParseFloat(score, 64)
 		if err == nil {
-			out = append(out, entry(m, ms))
+			out = append(out, entry(game, m, f))
 		}
 	}
 	return out
@@ -137,15 +147,20 @@ func pairs(v any) []Entry {
 
 // ---- in memory, for local runs and tests ----
 
+type memEntry struct {
+	v  int64
+	cc string
+}
+
 type memStore struct {
-	mu    sync.Mutex
-	laps  []Entry // sorted, fastest first
-	posts map[string][]time.Time
-	now   func() time.Time
+	mu     sync.Mutex
+	boards map[string][]memEntry // per game, sorted lowest value first
+	posts  map[string][]time.Time
+	now    func() time.Time
 }
 
 func newMemStore() *memStore {
-	return &memStore{posts: map[string][]time.Time{}, now: time.Now}
+	return &memStore{boards: map[string][]memEntry{}, posts: map[string][]time.Time{}, now: time.Now}
 }
 
 func (s *memStore) Name() string { return "in memory" }
@@ -163,29 +178,34 @@ func (s *memStore) Allow(client string) (bool, error) {
 	return len(recent) < perMinute, nil
 }
 
-func (s *memStore) Submit(country string, ms int64) (int, int, error) {
+func (s *memStore) Submit(game, country string, v int64) (int, int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	e := Entry{T: float64(ms) / 1000, Country: country}
-	// Ties go after earlier laps, as in Redis's sorted sets (good enough here).
-	i := sort.Search(len(s.laps), func(i int) bool { return s.laps[i].T > e.T })
-	s.laps = append(s.laps[:i], append([]Entry{e}, s.laps[i:]...)...)
+	list := s.boards[game]
+	// Ties go after earlier entries, as in Redis's sorted sets (good enough here).
+	i := sort.Search(len(list), func(i int) bool { return list[i].v > v })
+	list = append(list[:i], append([]memEntry{{v, country}}, list[i:]...)...)
+	s.boards[game] = list
 	local := 1
-	for _, l := range s.laps[:i] {
-		if l.Country == country {
+	for _, l := range list[:i] {
+		if l.cc == country {
 			local++
 		}
 	}
 	return i + 1, local, nil
 }
 
-func (s *memStore) Board(country string) (Board, error) {
+func (s *memStore) Board(game, country string) (Board, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	b := Board{Top: append([]Entry{}, s.laps[:min(5, len(s.laps))]...), Country: country}
-	for _, l := range s.laps {
-		if l.Country == country {
-			best := l
+	list := s.boards[game]
+	b := Board{Top: []Entry{}, Country: country}
+	for _, l := range list[:min(5, len(list))] {
+		b.Top = append(b.Top, entryOf(game, float64(l.v), l.cc))
+	}
+	for _, l := range list {
+		if l.cc == country {
+			best := entryOf(game, float64(l.v), l.cc)
 			b.Best = &best
 			break
 		}
