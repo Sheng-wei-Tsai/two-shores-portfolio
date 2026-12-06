@@ -22,16 +22,16 @@ async function start(){
  const base=new URL('./',import.meta.url),loader=new GLTFLoader()
  const [{scene:bikeFile},{scene:rider}]=await Promise.all(['bike','rider-henry'].map(f=>loader.loadAsync(new URL(f+'.glb',base).href)))
  const bike=bikeFile.getObjectByName('Wolf125');bike.add(...rider.children);scene.add(bike)
- const floor=createVoidFloor();floor.uniforms.uProgress.value=1;scene.add(floor.mesh)
+ const floor=createVoidFloor();floor.uniforms.uProgress.value=1;floor.uniforms.uRing.value=2.1;scene.add(floor.mesh)
  const fall=createDrop({still,onLand:floor.ripple})
 
- const focus=new T.Vector3(0,.62,0),ELEV=.5,CAM=40
+ const focus=new T.Vector3(0,.45,0),ELEV=.5,CAM=40
  let bearing=2.6,spin=still?0:.18,drag=null,size=[0,0],visible=false,raf=0,last=0
  function fit(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(w===size[0]&&h===size[1])return
   size=[w,h];renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false)
-  const span=3.4;camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix()
+  const span=5;camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix()
  }
  function draw(dt){
   fit();fall.step(dt);floor.step(dt);fall.pose(bike,0,0,0)
