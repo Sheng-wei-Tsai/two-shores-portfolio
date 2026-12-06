@@ -63,6 +63,17 @@ for name, rgb, rough, emit in [
     ("Road yellow", (.93, .72, .13), .7, 0), ("Kerb red", (.78, .16, .12), .7, 0),
     ("Mirror orange", (.96, .46, .1), .5, 0), ("Golden rain leaf", (.33, .5, .2), .9, 0),
     ("Golden rain bloom", (.96, .79, .2), .8, 0), ("Golden rain capsule", (.88, .47, .38), .85, 0),
+    # Seasonal trees: the ride recolours or hides these by month (TREES in src/season.js).
+    ("Bare branch", (.3, .24, .18), .9, 0), ("Jacaranda crown", (.3, .16, .62), .85, 0),
+    ("Kapok leaf", (.22, .42, .15), .9, 0), ("Kapok bloom", (.7, .05, .03), .8, 0),
+    ("Cherry leaf", (.25, .45, .17), .9, 0), ("Cherry bloom", (.9, .3, .45), .8, 0),
+    ("Flame leaf", (.2, .45, .12), .9, 0), ("Flame bloom", (.75, .03, .02), .8, 0),
+    ("Poinciana leaf", (.2, .45, .12), .9, 0), ("Poinciana bloom", (.75, .03, .02), .8, 0),
+    ("Tung leaf", (.22, .43, .16), .9, 0), ("Tung bloom", (.95, .94, .9), .8, 0), ("Tung petals", (.95, .94, .9), .9, 0),
+    ("Sweetgum leaf", (.24, .44, .14), .9, 0), ("Frangipani bark", (.5, .47, .42), .9, 0),
+    ("Frangipani leaf", (.2, .4, .12), .85, 0), ("Frangipani bloom", (.98, .9, .65), .8, 0),
+    ("Bottlebrush leaf", (.16, .3, .12), .9, 0), ("Bottlebrush bloom", (.8, .06, .06), .8, 0),
+    ("Wattle leaf", (.3, .42, .25), .9, 0), ("Wattle bloom", (.9, .55, .02), .8, 0),
 ]:
     M[name] = mat(name, rgb, rough, emit=emit, metal=.3 if "glass" in name else 0)
 G = Geo(M)
@@ -781,8 +792,135 @@ def au_avoid(x, z):
                [(31, 125), (38.5, 125.5), (31.5, 133), (39, 134), (34, 142), (41.5, 143.5)])
 
 
+def speck(m, c, size, seed=0):
+    """A small flower cluster: an octahedron (8 faces, against a blob's 20), turned a little by seed."""
+    a = seed * 1.7
+    ax, ay = (math.cos(a) * size[0], math.sin(a) * size[0]), (-math.sin(a) * size[1], math.cos(a) * size[1])
+    x0, y0, z0 = c
+    pts = [(x0 + ax[0], y0 + ax[1], z0), (x0 + ay[0], y0 + ay[1], z0), (x0 - ax[0], y0 - ax[1], z0), (x0 - ay[0], y0 - ay[1], z0)]
+    top, bot = (x0, y0, z0 + size[2]), (x0, y0, z0 - size[2])
+    for i in range(4):
+        G.face(m, [pts[i], pts[(i + 1) % 4], top])
+        G.face(m, [pts[(i + 1) % 4], pts[i], bot])
+
+
+def branches(x, z, h0, h1, reach, n, r, seed, m="Bare branch"):
+    """Bare limbs inside a crown: they show when the leaves are off."""
+    for k in range(n):
+        a = k * 2 * math.pi / n + seed
+        G.rod(m, P(x, z, h0), P(x + math.cos(a) * reach, z + math.sin(a) * reach, h1), r)
+
+
 def jacaranda(x, z, s):
-    crown_tree(x, z, s, "Oiled cypress", "Jacaranda bloom", (1.5, 1.0))
+    """Brisbane's jacaranda: yellowing and bare in late winter, purple in October and November."""
+    crown_tree(x, z, s, "Oiled cypress", "Jacaranda crown", (1.5, 1.0))
+    branches(x, z, 1.7 * s, 3.0 * s, 1.1 * s, 4, .05 * s, x)
+
+
+def kapok(x, z, s):
+    """木棉: a tall straight trunk with tiers of level branches; red flowers on bare wood in spring."""
+    h = 4.4 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .16 * s, h, segs=6, r2=.09 * s)
+    rnd = random.Random(int(x * 29 + z * 11))
+    for tier, (hh, ln) in enumerate([(.6, 1.25), (.88, .8)]):
+        for k in range(3):
+            a = k * 2 * math.pi / 3 + tier * .9 + rnd.uniform(-.3, .3)
+            tx, tz, th = x + math.cos(a) * ln * s, z + math.sin(a) * ln * s, h * hh + .25 * s
+            G.rod("Bare branch", P(x, z, h * hh), P(tx, tz, th), .05 * s)
+            G.blob("Kapok leaf", P(tx, tz, th + .12 * s), (.5 * s, .5 * s, .3 * s), seed=tier * 3 + k)
+            speck("Kapok bloom", P(tx, tz, th + .14 * s), (.38 * s, .38 * s, .22 * s), seed=tier * 3 + k)
+    G.blob("Kapok leaf", P(x, z, h + .2 * s), (.5 * s, .5 * s, .35 * s), seed=20)
+    speck("Kapok bloom", P(x, z, h + .2 * s), (.4 * s, .4 * s, .25 * s), seed=7)
+
+
+def cherry(x, z, s):
+    """山櫻花: a small spreading tree, deep pink before the leaves in late winter."""
+    h = 1.5 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .1 * s, h, segs=6, r2=.07 * s)
+    branches(x, z, h, h + .7 * s, .9 * s, 4, .045 * s, s)
+    for dx, dz, dh, r in [(0, 0, .75, .9), (.6, -.3, .5, .7), (-.5, .4, .55, .7)]:
+        c = P(x + dx * s, z + dz * s, h + dh * s)
+        G.blob("Cherry leaf", c, (r * s, r * s, .6 * r * s), seed=int(x * 3 + r * 10))
+        G.blob("Cherry bloom", c, (r * 1.06 * s, r * 1.06 * s, .64 * r * s), seed=int(x * 3 + r * 10))
+
+
+def flame(x, z, s, leaf="Flame leaf", bloom="Flame bloom"):
+    """鳳凰木 / poinciana: a wide flat umbrella, scarlet across the top in early summer."""
+    h = 2.0 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .15 * s, h, segs=6, r2=.1 * s)
+    branches(x, z, h * .7, h + .4 * s, 1.4 * s, 4, .06 * s, x)
+    G.blob(leaf, P(x, z, h + .55 * s), (2.1 * s, 2.1 * s, .5 * s), seed=int(x * 13 + z))
+    rnd = random.Random(int(x * 17 + z * 23))
+    for k in range(6):
+        a, r = k * math.pi / 3 + rnd.uniform(-.3, .3), (.5 + .9 * (k % 2)) * s
+        top = h + .55 * s + .5 * s * math.sqrt(max(0, 1 - (r / (2.1 * s)) ** 2))
+        speck(bloom, P(x + math.cos(a) * r, z + math.sin(a) * r, top), (.75 * s, .75 * s, .2 * s), seed=k)
+    speck(bloom, P(x, z, h + 1.05 * s), (.7 * s, .7 * s, .2 * s), seed=9)
+
+
+def poinciana(x, z, s):
+    flame(x, z, s, "Poinciana leaf", "Poinciana bloom")
+
+
+def tung(x, z, s):
+    """油桐: a rounded crown dusted white in April and May, with fallen petals like snow beneath."""
+    h = 2.0 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .13 * s, h, segs=6, r2=.09 * s)
+    G.blob("Tung leaf", P(x, z, h + .8 * s), (1.3 * s, 1.3 * s, 1.0 * s), seed=int(x * 13 + z))
+    rnd = random.Random(int(x * 7 + z * 19))
+    for k in range(6):
+        a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(0, 1.0) * s
+        top = h + .8 * s + 1.0 * s * math.sqrt(max(0, 1 - (r / (1.3 * s)) ** 2))
+        speck("Tung bloom", P(x + math.cos(a) * r, z + math.sin(a) * r, top), (.5 * s, .5 * s, .22 * s), seed=k)
+    G.cylinder("Tung petals", P(x, z, .03), 1.5 * s, .02, segs=10)
+
+
+def sweetgum(x, z, s):
+    """楓香: a tall oval crown, red and orange in early winter, then bare."""
+    h = 1.8 * s
+    G.cylinder("Bare branch", P(x, z, h), .12 * s, h * 2, segs=6, r2=.05 * s)
+    branches(x, z, h * .8, h + 1.3 * s, .8 * s, 3, .045 * s, z)
+    G.blob("Sweetgum leaf", P(x, z, h + .8 * s), (1.0 * s, 1.0 * s, 1.0 * s), seed=int(x * 13 + z))
+    G.blob("Sweetgum leaf", P(x, z, h + 1.8 * s), (.7 * s, .7 * s, .8 * s), seed=int(x * 5 - z))
+
+
+def frangipani(x, z, s):
+    """Frangipani: a stubby candelabra; leaves only at the tips, and none in winter."""
+    h = 1.2 * s
+    G.cylinder("Frangipani bark", P(x, z, h / 2), .14 * s, h, segs=6, r2=.11 * s)
+    for k in range(4):
+        a = k * math.pi / 2 + .4 + s
+        mx, mz = x + math.cos(a) * .5 * s, z + math.sin(a) * .5 * s
+        tx, tz = x + math.cos(a) * .9 * s, z + math.sin(a) * .9 * s
+        G.rod("Frangipani bark", P(x, z, h), P(mx, mz, h + .5 * s), .08 * s)
+        G.rod("Frangipani bark", P(mx, mz, h + .5 * s), P(tx, tz, h + 1.1 * s), .07 * s)
+        G.blob("Frangipani leaf", P(tx, tz, h + 1.2 * s), (.4 * s, .4 * s, .2 * s), seed=k)
+        speck("Frangipani bloom", P(tx, tz, h + 1.36 * s), (.24 * s, .24 * s, .12 * s), seed=k)
+
+
+def bottlebrush(x, z, s):
+    """Bottlebrush: a small weeping tree hung with red spikes in spring."""
+    h = 1.4 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .1 * s, h, segs=6, r2=.07 * s)
+    G.blob("Bottlebrush leaf", P(x, z, h + .5 * s), (1.0 * s, 1.0 * s, .8 * s), seed=int(x * 13 + z))
+    rnd = random.Random(int(x * 11 + z * 5))
+    for k in range(7):
+        a, hh = k * 2 * math.pi / 7 + rnd.uniform(-.2, .2), h + .5 * s + rnd.uniform(-.25, .35) * s
+        px, pz = x + math.cos(a) * .95 * s, z + math.sin(a) * .95 * s
+        G.rod("Bottlebrush bloom", P(px, pz, hh), P(px + math.cos(a) * .12 * s, pz + math.sin(a) * .12 * s, hh - .35 * s), .07 * s)
+
+
+def wattle(x, z, s):
+    """Golden wattle: a small bushy tree covered in yellow in late winter."""
+    h = 1.0 * s
+    G.cylinder("Bare branch", P(x, z, h / 2), .09 * s, h, segs=6, r2=.06 * s)
+    G.blob("Wattle leaf", P(x, z, h + .6 * s), (1.1 * s, 1.1 * s, .8 * s), seed=int(x * 13 + z))
+    G.blob("Wattle leaf", P(x + .5 * s, z - .3 * s, h + .4 * s), (.7 * s, .7 * s, .55 * s), seed=int(x * 5 - z))
+    rnd = random.Random(int(x * 3 + z * 13))
+    for k in range(6):
+        a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(.2, .95) * s
+        top = h + .6 * s + .8 * s * math.sqrt(max(0, 1 - (r / (1.1 * s)) ** 2))
+        speck("Wattle bloom", P(x + math.cos(a) * r, z + math.sin(a) * r, top), (.45 * s, .45 * s, .25 * s), seed=k)
 
 
 def gum(x, z, s):
@@ -808,8 +946,11 @@ for i in range(0, NL, 7):
         _rows.append((x, z))
         luan(x, z, random.Random(i).uniform(.85, 1.1))
         COLLIDE["circles"].append([round(x, 2), round(z, 2), .3])
-plant(TW, "tw", [(betel, 3), (banana, 3), (banyan, 2), (luan, 3)], 150, 3, tw_avoid)
-plant(AU, "au", [(jacaranda, 4), (gum, 4), (palm, 2)], 150, 5, au_avoid)
+# Taiwan: 木棉, 山櫻花, 鳳凰木, 油桐 and 楓香 join the betel, banana, banyan and 欒樹; Brisbane: poinciana,
+# frangipani, bottlebrush and wattle join the jacaranda, gum and palms. plant() draws the same random
+# numbers whatever the mix, so the trees stand where they always did.
+plant(TW, "tw", [(betel, 2), (banana, 2), (banyan, 2), (luan, 2), (kapok, 1), (cherry, 2), (flame, 1), (tung, 2), (sweetgum, 1)], 150, 3, tw_avoid)
+plant(AU, "au", [(jacaranda, 3), (gum, 3), (palm, 1), (poinciana, 1), (frangipani, 1), (bottlebrush, 1), (wattle, 1)], 150, 5, au_avoid)
 # Jacarandas behind the CBD and along the river walk, palms by the big wheel.
 for x in range(60, 96, 5):
     jacaranda(x + 1.2, 107.4, .9)
