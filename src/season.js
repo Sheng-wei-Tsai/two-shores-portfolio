@@ -87,6 +87,7 @@ export const TREES={
  'Flame bloom':{island:0,rest:'-','6-7':''},
  'Tung bloom':{island:0,rest:'-','4-5':''}, // 油桐: "May snow", petals on the ground
  'Tung petals':{island:0,rest:'-','4-5':''},
+ 'Azalea bloom':{island:0,rest:'-','3-4':''}, // 杜鵑: the low bushes by the start flower in spring
  'Sweetgum leaf':{island:0,'11':'#d4702e','12':'#b83a2a','1-2':'-','3':'#8e8a5c'}, // 楓香: red, bare, new leaves
  // Brisbane
  'Jacaranda crown':{island:1,rest:'#5f8a3e','8':'#b4a64c','9':'-','10-11':''}, // yellowing, bare, purple

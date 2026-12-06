@@ -51,6 +51,7 @@ test('tree looks by month',()=>{
  assert.notEqual(treeLook('Jacaranda crown',1).color,null) // February: green leaves
  assert.equal(treeLook('Poinciana bloom',11).visible,true);assert.equal(treeLook('Poinciana bloom',0).visible,true)
  assert.equal(treeLook('Poinciana bloom',5).visible,false)
+ assert.equal(treeLook('Azalea bloom',2).visible,true);assert.equal(treeLook('Azalea bloom',6).visible,false) // 杜鵑: March, not July
  assert.equal(treeLook('Flame bloom',5).visible,true);assert.equal(treeLook('Flame bloom',11).visible,false)
  assert.equal(treeLook('Kapok leaf',2).visible,false);assert.equal(treeLook('Kapok bloom',2).visible,true)
  assert.deepEqual(treeLook('Gum leaf',4),{visible:true,color:null}) // not in the table: unchanged

@@ -2,7 +2,7 @@
   "note": "Shared by src/blender/islands.py and the ride. Three.js ground coordinates [x, z]; Blender uses (x, -z). Rects are [x0, x1, z0, z1]. The bike may go anywhere on land a little short of the water, plus the ride polygons (roads, pier and bridge that leave the land), but never inside noride rects (the street's own buildings). Pads are project squares: stop on one and the ride opens its link.",
   "split": 8.5,
   "australiaOffset": [40,115],
-  "start": [-36.5,2.65],
+  "start": [-29.8,9.4],
   "letters": {
     "text": "HENRY TSAI",
     "x": -38,
