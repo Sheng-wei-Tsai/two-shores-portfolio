@@ -973,12 +973,16 @@ for side in (-1, 1):
     G.cylinder("Brushed aluminium", (.7, side * 3.3, .82), .42, 2.0, axis="X", segs=14)
     G.cylinder("Dark enamel", (1.72, side * 3.3, .82), .34, .06, axis="X", segs=14)
     lb("Airliner white", -.2, 1.1, side * 3.3 - .05, side * 3.3 + .05, 1.0, 1.25)
+G.flush("Airliner", PLANE)
+# The gear is its own object so the ride can fold it into the belly after take-off.
+GEAR = empty("Airliner gear", PLANE)
+for side in (-1, 1):
     for dx in (-.55, -.05):  # main gear
         G.cylinder("Tyre rubber", (dx, side * 1.55, .28), .28, .22, axis="Y", segs=12)
     G.rod("Satin nickel", (-.3, side * 1.55, .28), (-.3, side * 1.2, 1.2), .05)
 G.cylinder("Tyre rubber", (5.2, 0, .2), .2, .18, axis="Y", segs=10)
 G.rod("Satin nickel", (5.2, 0, .2), (5.2, 0, 1.1), .045)
-G.flush("Airliner", PLANE)
+G.flush("Gear", GEAR)
 
 STAIRS = empty("Airliner stairs", PLANE)
 SX = 4.27
