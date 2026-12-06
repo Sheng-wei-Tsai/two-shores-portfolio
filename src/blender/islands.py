@@ -792,6 +792,21 @@ def shrub(x, z, s, azalea=False):
             speck("Azalea bloom", P(tx, tz, th), (.16 * s, .16 * s, .08 * s), seed=k)
 
 
+PERCHES = []  # [x, z, top, kind]: where birds can land (src/birds.js)
+
+
+def grow(fn, x, z, *a, **k):
+    """Build a tree or bush and record its top, measured from the vertices it added, as a perch."""
+    before = {m: len(b.verts) for m, b in G.meshes.items()}
+    fn(x, z, *a, **k)
+    top = 0
+    for m, b in G.meshes.items():
+        b.verts.ensure_lookup_table()
+        for i in range(before.get(m, 0), len(b.verts)):
+            top = max(top, b.verts[i].co.z)
+    PERCHES.append([round(x, 2), round(z, 2), round(top, 2), fn.__name__])
+
+
 def plant(island, key, kinds, n, seed, avoid):
     rnd = random.Random(seed)
     land = island["land"]
@@ -816,10 +831,10 @@ def plant(island, key, kinds, n, seed, avoid):
         kind = rnd.choices([k[0] for k in kinds], [k[1] for k in kinds])[0]
         s = rnd.uniform(.85, 1.2)
         if any(in_rect(r, x, z) for r in CLEAR[key]):
-            shrub(x, z, s, azalea=key == "tw")
+            grow(shrub, x, z, s, azalea=key == "tw")
             COLLIDE["circles"].append([round(x, 2), round(z, 2), .3])
             continue
-        kind(x, z, s * LOW)
+        grow(kind, x, z, s * LOW)
         COLLIDE["circles"].append([round(x, 2), round(z, 2), .35])
     G.flush("Trees", GROUPS[key])
 
@@ -991,9 +1006,9 @@ for i in range(0, NL, 7):
             continue
         _rows.append((x, z))
         if any(in_rect(r, x, z) for r in CLEAR["tw"]):
-            shrub(x, z, 1, azalea=True)
+            grow(shrub, x, z, 1, azalea=True)
         else:
-            luan(x, z, random.Random(i).uniform(.85, 1.1) * LOW)
+            grow(luan, x, z, random.Random(i).uniform(.85, 1.1) * LOW)
         COLLIDE["circles"].append([round(x, 2), round(z, 2), .3])
 # Taiwan: 木棉, 山櫻花, 鳳凰木, 油桐 and 楓香 join the betel, banana, banyan and 欒樹; Brisbane: poinciana,
 # frangipani, bottlebrush and wattle join the jacaranda, gum and palms. plant() draws the same random
@@ -1002,16 +1017,16 @@ plant(TW, "tw", [(betel, 2), (banana, 2), (banyan, 2), (luan, 2), (kapok, 1), (c
 plant(AU, "au", [(jacaranda, 3), (gum, 3), (palm, 1), (poinciana, 1), (frangipani, 1), (bottlebrush, 1), (wattle, 1)], 150, 5, au_avoid)
 # Jacarandas behind the CBD and along the river walk, palms by the big wheel.
 for x in range(60, 96, 5):
-    jacaranda(x + 1.2, 107.4, .9 * LOW)
+    grow(jacaranda, x + 1.2, 107.4, .9 * LOW)
     COLLIDE["circles"].append([x + 1.2, 107.4, .3])
 for k, x in enumerate(range(62, 132, 9)):  # where the back row of towers stood
-    jacaranda(x, 91 + 3 * (k % 2), LOW)
+    grow(jacaranda, x, 91 + 3 * (k % 2), LOW)
     COLLIDE["circles"].append([x, 91 + 3 * (k % 2), .3])
 for x in (92.5, 103.5):
-    palm(x, 109, LOW)
+    grow(palm, x, 109, LOW)
     COLLIDE["circles"].append([x, 109, .3])
 for x, z in [(116, 139), (116, 151), (136, 139), (136, 151), (126, 152.5)]:  # round the lagoon
-    palm(x, z, 1.05 * LOW)
+    grow(palm, x, z, 1.05 * LOW)
     COLLIDE["circles"].append([x + .5, z, .3])
 G.flush("Trees", GROUPS["au"])
 
@@ -1209,5 +1224,6 @@ G.flush("Clouds", CLOUDS)
 
 ROOT["colliders"] = json.dumps(COLLIDE)
 ROOT["lamps"] = json.dumps(LAMPS)
+ROOT["perches"] = json.dumps(PERCHES)
 export(ROOT, OUT, extras=True)
-print("COLLIDERS", len(COLLIDE["rects"]), len(COLLIDE["circles"]), "LAMPS", len(LAMPS))
+print("COLLIDERS", len(COLLIDE["rects"]), len(COLLIDE["circles"]), "LAMPS", len(LAMPS), "PERCHES", len(PERCHES))
