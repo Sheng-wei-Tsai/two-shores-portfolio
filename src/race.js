@@ -48,8 +48,25 @@ export function createRace({scene,world,ground,host,say,moveTo}){
  base.rotation.x=-Math.PI/2;base.receiveShadow=true;pad.add(base)
  const fill=new T.Mesh(new T.PlaneGeometry(2.6,2.6),new T.MeshBasicMaterial({color:0xe8c23a,transparent:true,opacity:.55,depthWrite:false}))
  fill.rotation.x=-Math.PI/2;fill.position.y=.006;fill.scale.set(1,1e-3,1);pad.add(fill)
- const pole=new T.Mesh(new T.CylinderGeometry(.035,.035,2.2,6),new T.MeshStandardMaterial({color:0x8d8f8c}));pole.position.set(1.2,1.1,-1.2);pole.castShadow=true;pad.add(pole)
- const flag=new T.Mesh(new T.PlaneGeometry(.7,.46),new T.MeshStandardMaterial({map:chequer(64,4,'#1d1f22','#f1ece0'),side:T.DoubleSide}));flag.position.set(1.55,1.95,-1.2);pad.add(flag)
+ const pole=new T.Mesh(new T.CylinderGeometry(.04,.04,3,6),new T.MeshStandardMaterial({color:0x8d8f8c}));pole.position.set(1.2,1.5,-1.2);pole.castShadow=true;pad.add(pole)
+ const flag=new T.Mesh(new T.PlaneGeometry(1.1,.72).translate(.55,0,0),new T.MeshStandardMaterial({map:chequer(64,4,'#1d1f22','#f1ece0'),side:T.DoubleSide}));flag.position.set(1.24,2.6,-1.2);pad.add(flag)
+ // A sign behind the square, so a first visit knows the race is there: it asks, and shows the record.
+ const invite=document.createElement('canvas');invite.width=512;invite.height=300
+ const inviteTex=new T.CanvasTexture(invite);inviteTex.colorSpace=T.SRGBColorSpace
+ const stand=new T.Group();stand.position.set(-.6,0,-2.1);pad.add(stand)
+ const card=new T.Mesh(new T.PlaneGeometry(3.4,2),new T.MeshBasicMaterial({map:inviteTex,toneMapped:false}));card.position.y=2.55;stand.add(card)
+ const cardBack=new T.Mesh(new T.BoxGeometry(3.58,2.18,.08),new T.MeshStandardMaterial({color:0x2c3a35}));cardBack.position.set(0,2.55,-.05);cardBack.castShadow=true;stand.add(cardBack)
+ for(const x of [-1.4,1.4]){const p=new T.Mesh(new T.BoxGeometry(.09,1.6,.09),new T.MeshStandardMaterial({color:0x6d706c}));p.position.set(x,.8,-.05);p.castShadow=true;stand.add(p)}
+ function drawInvite(){
+  const g=invite.getContext('2d'),best=(shared?shared.top:load())[0]
+  g.fillStyle='#183029';g.fillRect(0,0,512,300);g.strokeStyle='#e8c23a';g.lineWidth=8;g.strokeRect(6,6,500,288)
+  g.textAlign='center';g.fillStyle='#fff5dc';g.font='bold 72px "PingFang TC","Heiti TC",sans-serif';g.fillText('🏁 要比賽嗎？',256,88)
+  g.fillStyle='#e8c23a';g.font='bold 40px "Helvetica Neue",sans-serif';g.fillText('RACE ROUND TAIWAN?',256,142)
+  g.fillStyle='#f3e9d6';g.font='bold 30px "PingFang TC","Helvetica Neue",sans-serif';g.fillText('停在格子上 · Stop on the square',256,196)
+  g.fillStyle='#c9bfa6';g.font='26px "PingFang TC","Helvetica Neue",sans-serif'
+  g.fillText(best?`${shared?'世界紀錄 World record':'最佳 Best'} ${fmt(best.t)} ${best.cc?flagOf(best.cc):''}`:'繞島一圈 · One lap of the island',256,250)
+  inviteTex.needsUpdate=true
+ }
 
  // ---- leaderboard by the start line, on the inland side, facing the sea where the camera rides ----
  const board=document.createElement('canvas');board.width=512;board.height=440
@@ -80,7 +97,7 @@ export function createRace({scene,world,ground,host,say,moveTo}){
    const cc=shared.country,who=cc==='XX'?'你的國家 Your country':`${flagOf(cc)} ${place(cc)}`
    g.fillText(shared.best?`${who} 最佳 best ${shared.best.t.toFixed(2)} s`:`${who}：還沒有紀錄 · no laps yet`,256,412)
   }
-  boardTex.needsUpdate=true
+  boardTex.needsUpdate=true;drawInvite()
  }
  const refresh=()=>call('/api/leaderboard').then(b=>{shared=b;drawBoard()}).catch(e=>console.warn('leaderboard offline:',e.message))
  refresh()
@@ -136,6 +153,7 @@ export function createRace({scene,world,ground,host,say,moveTo}){
   // Camera azimuth for the chase: from the sea side of the road, square to the direction of travel.
   bearing(x,z){if(!this.racing)return null;const [vx,vz]=outward(nearest(x,z,prog,8)[0]);return Math.atan2(vx,vz)},
   step(dt,{x,z,pace,gas}){
+   flag.rotation.y=Math.sin(performance.now()/420)*.3 // the flag flutters; ambient frames show it
    if(state==='idle'){
     // The square fills while the bike stands on it, then asks.
     const on=Math.abs(x-PAD[0])<1.4&&Math.abs(z-PAD[1])<1.4
