@@ -74,6 +74,7 @@ for name, rgb, rough, emit in [
     ("Frangipani leaf", (.2, .4, .12), .85, 0), ("Frangipani bloom", (.98, .9, .65), .8, 0),
     ("Bottlebrush leaf", (.16, .3, .12), .9, 0), ("Bottlebrush bloom", (.8, .06, .06), .8, 0),
     ("Wattle leaf", (.3, .42, .25), .9, 0), ("Wattle bloom", (.9, .55, .02), .8, 0),
+    ("Shrub leaf", (.14, .33, .1), .9, 0), ("Azalea bloom", (.88, .22, .48), .8, 0),
 ]:
     M[name] = mat(name, rgb, rough, emit=emit, metal=.3 if "glass" in name else 0)
 G = Geo(M)
@@ -197,13 +198,31 @@ G.flush("Ground", GROUPS["au"])
 
 
 # ---------- roads, runways and aprons ----------
+# The street GLBs (two-shores.glb, dexing-east-road.glb) paint their lane line at 4.2..4.3 from the
+# street's edge, in ivory dashes 2 m apart. The island roads that carry the street on east and west use
+# the same line, dashes and phase, so the paint runs straight through the joins (measured in the ride).
+# Where the street's own dashes stop short of its end, the road's dashes run on over the street's asphalt.
+# Street z0: (line z0, line z1, x span of the street's own dashes, dash-end phase west of it, east of it).
+STREET_LINE = {0: (4.2, 4.3, (-40.41, 6.51), .5, .5), 115: (119.2, 119.3, (48.84, 76.07), 1.78, .07)}
+
+
 def road(r, lines=True, m="Asphalt aggregate"):
     x0, x1, z0, z1 = r
     up(m, [P(x0, z0, .012), P(x1, z0, .012), P(x1, z1, .012), P(x0, z1, .012)], scale=3)
     if not lines:
         return
     along_x = (x1 - x0) >= (z1 - z0)
-    if along_x:
+    street = next((v for k, v in STREET_LINE.items() if along_x and abs(z0 - k) < .5), None)
+    if street:
+        la, lb, (s0, s1), west, east = street
+        phase = west if x1 < s0 else east
+        e = phase + 2 * math.ceil((x0 - 1.3 - phase) / 2)
+        while e <= x1 + 1.3:
+            a = e - .9
+            if a >= x0 - 1.3 and (e < s0 or a > s1):  # .05 up: above the street's asphalt where it overhangs
+                up("Aged ivory", [P(a, la, .05), P(e, la, .05), P(e, lb, .05), P(a, lb, .05)])
+            e += 2
+    elif along_x:
         zc = (z0 + z1) / 2
         x = x0 + .6
         while x + 1.2 < x1:
@@ -751,6 +770,28 @@ def luan(x, z, s):
                (.55 * s, .55 * s, .28 * s), seed=k + int(x))
 
 
+# Trees stand a quarter lower than first built: the tall crowns hid the rider and the name letters.
+LOW = .75
+# Where the camera looks at the start and the HENRY TSAI letters (it sits south-east of the bike), only
+# knee-high bushes grow: the trees drawn there become shrubs, so every other tree keeps its place.
+CLEAR = {"tw": [(-50, -16, 7, 27)], "au": []}
+
+
+def shrub(x, z, s, azalea=False):
+    """A low bush, knee to waist high: small clumps at different heights. In Taiwan, half are 杜鵑
+    (azaleas) that flower in March and April (TREES in src/season.js)."""
+    rnd = random.Random(int(x * 17 + z * 29))
+    tops = []
+    for k in range(5):
+        a, r, w = rnd.uniform(0, 2 * math.pi), rnd.uniform(.1, .55) * s, rnd.uniform(.26, .4) * s
+        c = (x + math.cos(a) * r, z + math.sin(a) * r, w * rnd.uniform(.7, 1.5))
+        G.blob("Shrub leaf", P(*c), (w, w, w * .8), seed=k + int(x * 3))
+        tops.append((c[0], c[1], c[2] + w * .7))
+    if azalea and rnd.random() < .5:
+        for k, (tx, tz, th) in enumerate(tops):
+            speck("Azalea bloom", P(tx, tz, th), (.16 * s, .16 * s, .08 * s), seed=k)
+
+
 def plant(island, key, kinds, n, seed, avoid):
     rnd = random.Random(seed)
     land = island["land"]
@@ -773,7 +814,12 @@ def plant(island, key, kinds, n, seed, avoid):
             continue
         placed.append((x, z))
         kind = rnd.choices([k[0] for k in kinds], [k[1] for k in kinds])[0]
-        kind(x, z, rnd.uniform(.85, 1.2))
+        s = rnd.uniform(.85, 1.2)
+        if any(in_rect(r, x, z) for r in CLEAR[key]):
+            shrub(x, z, s, azalea=key == "tw")
+            COLLIDE["circles"].append([round(x, 2), round(z, 2), .3])
+            continue
+        kind(x, z, s * LOW)
         COLLIDE["circles"].append([round(x, 2), round(z, 2), .35])
     G.flush("Trees", GROUPS[key])
 
@@ -944,7 +990,10 @@ for i in range(0, NL, 7):
                 or any(math.hypot(x - a, z - b) < 4 for a, b in _rows + START_POSTS):
             continue
         _rows.append((x, z))
-        luan(x, z, random.Random(i).uniform(.85, 1.1))
+        if any(in_rect(r, x, z) for r in CLEAR["tw"]):
+            shrub(x, z, 1, azalea=True)
+        else:
+            luan(x, z, random.Random(i).uniform(.85, 1.1) * LOW)
         COLLIDE["circles"].append([round(x, 2), round(z, 2), .3])
 # Taiwan: 木棉, 山櫻花, 鳳凰木, 油桐 and 楓香 join the betel, banana, banyan and 欒樹; Brisbane: poinciana,
 # frangipani, bottlebrush and wattle join the jacaranda, gum and palms. plant() draws the same random
@@ -953,16 +1002,16 @@ plant(TW, "tw", [(betel, 2), (banana, 2), (banyan, 2), (luan, 2), (kapok, 1), (c
 plant(AU, "au", [(jacaranda, 3), (gum, 3), (palm, 1), (poinciana, 1), (frangipani, 1), (bottlebrush, 1), (wattle, 1)], 150, 5, au_avoid)
 # Jacarandas behind the CBD and along the river walk, palms by the big wheel.
 for x in range(60, 96, 5):
-    jacaranda(x + 1.2, 107.4, .9)
+    jacaranda(x + 1.2, 107.4, .9 * LOW)
     COLLIDE["circles"].append([x + 1.2, 107.4, .3])
 for k, x in enumerate(range(62, 132, 9)):  # where the back row of towers stood
-    jacaranda(x, 91 + 3 * (k % 2), 1.0)
+    jacaranda(x, 91 + 3 * (k % 2), LOW)
     COLLIDE["circles"].append([x, 91 + 3 * (k % 2), .3])
 for x in (92.5, 103.5):
-    palm(x, 109, 1.0)
+    palm(x, 109, LOW)
     COLLIDE["circles"].append([x, 109, .3])
 for x, z in [(116, 139), (116, 151), (136, 139), (136, 151), (126, 152.5)]:  # round the lagoon
-    palm(x, z, 1.05)
+    palm(x, z, 1.05 * LOW)
     COLLIDE["circles"].append([x + .5, z, .3])
 G.flush("Trees", GROUPS["au"])
 
