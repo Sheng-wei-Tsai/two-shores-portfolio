@@ -1,4 +1,4 @@
-# Ride: birds, the garbage truck and Brisbane's street life (Parts 5B–5D)
+# Ride: birds, the garbage truck, Brisbane's street life and a delivery game (Parts 5B–6)
 
 Part 5A (start beside HENRY TSAI, aligned lane lines, lower trees) is PR #13. This spec covers the rest of
 Henry's request of 2026-12-06: 「台灣特有的鳥類、澳洲特有的鳥類……具有像真性的動物……讓它自然活躍起來」,
@@ -20,8 +20,11 @@ rider in spring, or flying foxes crossing a Brisbane sunset.
   lane is clear.
 - **Australia, all four:** a river ferry, magpie swooping in spring, bin day with flying foxes at dusk, and
   an ice-cream van.
-- **Order:** 5A first, then birds (5B), then the truck (5C), then Australia (5D). Each part is its own
-  stacked PR.
+- **Order:** 5A first, then birds (5B), then the truck (5C), then Australia (5D), then the delivery game
+  (Part 6). Each part is its own stacked PR.
+- **Paddies → delivery game** (later the same day): the rice-paddy block by the start reads as a big
+  green blank from the camera. It becomes the hub of a delivery challenge with a world leaderboard
+  (score and country code, like the race).
 
 ## Goals
 
@@ -60,7 +63,7 @@ rider in spring, or flying foxes crossing a Brisbane sunset.
 | 五色鳥 Taiwan barbet | Green, with a blue, yellow, red and black head | Alone on a high branch in town and park trees | Sits still for long stretches. Hollow "kok-kok-kok". |
 | 帝雉 Mikado pheasant | Male deep blue-black with white wing bars, red face, long barred tail | Mountain slopes (`mountain_h` > 2) | Walks and pecks, runs uphill rather than flies. Mostly at dawn and dusk, and in mist. |
 | 烏頭翁 Styan's bulbul | Olive-green body, black crown, white cheek, red-orange spot by the bill | Bushes (the new 5A shrubs), lamps, wires | Pairs or threes. Bright chattering song. |
-| 小白鷺 Little egret (common, not endemic) | All white, black bill and legs, yellow feet | Paddy fields and the harbour | Wades and stabs at the water. Slow, deep wingbeats. |
+| 小白鷺 Little egret (common, not endemic) | All white, black bill and legs, yellow feet | The harbour shallows and the beach (the paddies become the delivery hub, Part 6) | Wades and stabs at the water. Slow, deep wingbeats. |
 
 **Brisbane**:
 
@@ -235,3 +238,54 @@ time. My call:
 - Route coordinates and stop positions, from `world.json` roads.
 - Whether the truck model is built in JS or in Blender.
 - The exact melody voicing, as long as it is recognisable.
+
+## Part 6: 外送挑戰, the delivery challenge
+
+Henry: 「我不知道這一大塊是什麼……用什麼小遊戲來增加遊戲體驗讓人會更想要待在這個網站，也可以用排行的方式來記錄資料」.
+He chose the delivery challenge and a world leaderboard with flags.
+
+### The hub (replaces the rice paddies, Taiwan `blocks[1]`, x −6…18, z 11…26)
+
+- A paved yard, open to the road, so the bike rides in.
+- A row of small food kiosks with invented names, a canopy, and four parked delivery scooters with
+  thermal boxes. The colours are this site's own: no pink panda, no green "Eats".
+- A dispatch board shows the world top five, like the race board.
+- A start square, like the race's: 「🛵 接單嗎？ Take orders?」.
+- The brick shed stays.
+- The egret moves to the harbour (5B).
+
+### Play
+
+- Stopping on the square asks 「開始外送？ Start a 3-minute shift?」. Yes starts a 3:00 clock.
+- Each order:
+  1. **Pick-up:** a shop or stall somewhere on Taiwan (the street shops, the night market, the kiosks)
+     is marked by a light column and an edge-of-screen arrow. Stop there 1 s to collect, and a box
+     appears on the bike.
+  2. **Drop-off:** an address (a 透天厝 door, the temple, the harbour office, the lighthouse, the
+     project plaza…) is marked the same way. Stop there to deliver.
+- **Pay per order:** NT$ base by distance, a speed tip by time against an estimate, minus 「湯灑了」
+  (soup spilt) for every hard knock (props, letters, scooters, walls). The amount pops up over the bike.
+- Orders come one at a time, and the next is dispatched as the last is delivered.
+- At 0:00 the shift ends with a summary: orders, NT$, tips, spills. The total goes on the leaderboard.
+- Esc or flying away abandons the shift.
+- A race and a shift can't run at once.
+
+### Leaderboard
+
+- The same Go API as the race (`server/`), keyed by game:
+  - `POST /api/scores {game:"delivery", score}`
+  - `GET /api/leaderboard?game=delivery`
+- Higher is better.
+- It stores the score and the country code only, with the same 60 s IP rate-limit key and no names.
+- The server rejects impossible totals, above what a perfect 3-minute shift could earn.
+- The race keeps its endpoints unchanged.
+- Offline, the best five stay in the browser, as the race does.
+
+### Tests
+
+- Pure order logic in `src/delivery-mix.js`:
+  - pay by distance and time;
+  - spill penalty;
+  - no repeat pick-up and drop-off pair in a row;
+  - every address is reachable on land.
+- Go tests for the new game key, the bounds and the rate limit.
