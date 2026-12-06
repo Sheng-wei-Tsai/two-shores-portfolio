@@ -1,20 +1,19 @@
-// Taiwan's yellow garbage truck (垃圾車): it drives the main road through the street playing Für Elise,
-// stops three times for residents carrying out their bags, and is solid: it stops and honks for the
-// rider, and nothing pushes it off its route. The rules and the tune are in src/truck-mix.js.
+// Vehicles on a round: Taiwan's yellow garbage truck (垃圾車) here, Brisbane's ice-cream van in
+// src/van.js. Each drives a closed loop of road playing its tune, stops for people who walk out to it
+// (with a bag to throw in, or to buy a cone), and is solid: it stops and honks for the rider, and
+// nothing pushes it off its route. The driving rules and the truck's tune are in src/truck-mix.js.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ROUTE, STOPS, DEPOT, inService, control, blockAhead } from './truck-mix.js'
 
-const LEN=5.4,WIDTH=2.3,CRUISE=4.2
-
-// Vertex-coloured boxes in the truck's own frame: +x forward, +y up, +z to its right.
-function box(w,h,d,x,y,z,color){
+// Vertex-coloured boxes in the vehicle's own frame: +x forward, +y up, +z to its right.
+export function box(w,h,d,x,y,z,color){
  const g=new T.BoxGeometry(w,h,d).toNonIndexed(),c=new T.Color(color),n=g.attributes.position.count,a=new Float32Array(n*3)
  for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3)
  g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');g.translate(x,y,z);return g
 }
 // [x0, x1] along, [y0, y1] up, half width
-const slab=([x0,x1],[y0,y1],hw,c)=>box(x1-x0,y1-y0,hw*2,(x0+x1)/2,(y0+y1)/2,0,c)
+export const slab=([x0,x1],[y0,y1],hw,c)=>box(x1-x0,y1-y0,hw*2,(x0+x1)/2,(y0+y1)/2,0,c)
 
 const YELLOW='#f2c21b',DARK='#2b2d30',GLASS='#3d5866',WHITE='#f3f1ea',STEEL='#8d9296'
 function truckGeometry(){
@@ -63,21 +62,36 @@ function residentParts(){
 }
 const SHIRTS=['#3d7fb8','#c9503c','#e6dcc4','#5d8a4e','#8a5aa0','#d98a2b']
 
+// The garbage truck: Taiwan keeps right, so its kerb is on its right (+1); the residents throw their
+// bags into the hopper at the back.
+const TRUCK={name:'Garbage truck',route:ROUTE,stops:STOPS,depot:DEPOT,start:[-62,4.9],len:5.4,width:2.3,cruise:4.2,
+ axles:[1.95,-1.05,-1.9],track:.93,wheel:.46,kerb:1,errand:'bag',pickup:[-3.25,0],
+ build(mat){
+  const body=new T.Mesh(truckGeometry(),mat),[sg,sm]=signGeometry()
+  const beacon=new T.MeshStandardMaterial({color:'#ff9a1a',emissive:'#ff8a00',emissiveIntensity:0,roughness:.4})
+  const lamp=new T.Mesh(new T.CylinderGeometry(.12,.14,.2,8),beacon);lamp.position.set(1.75,2.47,0)
+  return {meshes:[body,new T.Mesh(sg,sm),lamp],beacon}
+ }}
+
 // ground: height(); free(x, z): where a person may stand; mover: a kinematic body in the props world.
-export function createTruck({scene,ground,free,mover}){
- const group=new T.Group();group.name='Garbage truck';scene.add(group)
+export const createTruck=opts=>createRounds(TRUCK,opts)
+
+// cfg: name, route [[x, z]], stops, depot, start, len, width, cruise, axles, track, wheel radius,
+// kerb (+1 right, -1 left), errand ('bag' thrown in or 'cone' bought), pickup [along, out to the kerb]
+// where people come to, build(mat) -> {meshes, beacon?}, item(mat)? -> what they carry home, hold [x, y, z].
+export function createRounds(cfg,{scene,ground,free,mover}){
+ const LEN=cfg.len,WIDTH=cfg.width,CRUISE=cfg.cruise,AXLES=cfg.axles,bag=cfg.errand==='bag'
+ const group=new T.Group();group.name=cfg.name;scene.add(group)
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,flatShading:true})
- const truck=new T.Group(),body=new T.Mesh(truckGeometry(),mat);body.castShadow=body.receiveShadow=true;truck.add(body)
- const [sg,sm]=signGeometry(),sign=new T.Mesh(sg,sm);truck.add(sign)
- const beaconMat=new T.MeshStandardMaterial({color:'#ff9a1a',emissive:'#ff8a00',emissiveIntensity:0,roughness:.4})
- const beacon=new T.Mesh(new T.CylinderGeometry(.12,.14,.2,8),beaconMat);beacon.position.set(1.75,2.47,0);truck.add(beacon)
- const wheelGeo=new T.CylinderGeometry(.46,.46,.32,12).rotateX(Math.PI/2),AXLES=[1.95,-1.05,-1.9]
- const wheels=new T.InstancedMesh(wheelGeo,new T.MeshStandardMaterial({color:'#202122',roughness:.9,flatShading:true}),6)
+ const truck=new T.Group(),built=cfg.build(mat),beaconMat=built.beacon
+ for(const m of built.meshes){m.castShadow=m.receiveShadow=true;truck.add(m)}
+ const wheelGeo=new T.CylinderGeometry(cfg.wheel,cfg.wheel,.3,12).rotateX(Math.PI/2)
+ const wheels=new T.InstancedMesh(wheelGeo,new T.MeshStandardMaterial({color:'#202122',roughness:.9,flatShading:true}),AXLES.length*2)
  wheels.castShadow=true;wheels.frustumCulled=false;truck.add(wheels)
  group.add(truck)
 
  // The route: a closed curve sampled every metre, with the speed each bend allows.
- const curve=new T.CatmullRomCurve3(ROUTE.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal')
+ const curve=new T.CatmullRomCurve3(cfg.route.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal')
  const L=curve.getLength(),N=Math.ceil(L),pts=[],yaw=[]
  for(let i=0;i<N;i++){const p=curve.getPointAt(i/N),t=curve.getTangentAt(i/N);pts.push(p);yaw.push(Math.atan2(-t.z,t.x))}
  const at=s=>{s=((s%L)+L)%L;const f=s/L*N,i=Math.floor(f)%N,j=(i+1)%N,u=f-Math.floor(f);return {x:pts[i].x+(pts[j].x-pts[i].x)*u,z:pts[i].z+(pts[j].z-pts[i].z)*u,h:yaw[i]+Math.atan2(Math.sin(yaw[j]-yaw[i]),Math.cos(yaw[j]-yaw[i]))*u}}
@@ -85,14 +99,14 @@ export function createTruck({scene,ground,free,mover}){
  const limitAt=new Float32Array(N)
  for(let i=0;i<N;i++){let worst=0;for(let k=1;k<=8;k++)worst=Math.max(worst,turn(yaw[(i+k)%N],yaw[(i+k+3)%N]));limitAt[i]=T.MathUtils.clamp(CRUISE*(1-worst/1.1),1.5,CRUISE)}
  const nearest=([x,z])=>{let b=0,d=1e9;for(let i=0;i<N;i++){const e=Math.hypot(pts[i].x-x,pts[i].z-z);if(e<d){d=e;b=i}}return b/N*L}
- const stopS=STOPS.map(nearest),depotS=nearest(DEPOT)
+ const stopS=cfg.stops.map(nearest),depotS=nearest(cfg.depot)
  const ahead=(from,to)=>((to-from)%L+L)%L
 
  // Residents and their bags (up to three at a stop).
  const parts=residentParts(),MAX=3
  const inst=(g,m,n)=>{const im=new T.InstancedMesh(g,m,n);im.frustumCulled=false;im.castShadow=true;group.add(im);return im}
  const pBody=inst(parts.body,mat,MAX),pShirt=inst(parts.shirt,new T.MeshStandardMaterial({roughness:.8,flatShading:true}),MAX)
- const pLeg=inst(parts.leg,mat,MAX*2),pBag=inst(parts.bag,mat,MAX)
+ const pLeg=inst(parts.leg,mat,MAX*2),pBag=inst(cfg.item?.(mat)??parts.bag,mat,MAX),HOLD=cfg.hold??[0,.62,.3]
  const people=Array.from({length:MAX},(_,i)=>({i,on:false}))
  SHIRTS.slice(0,MAX).forEach((c,i)=>pShirt.setColorAt(i,new T.Color(c)))
 
@@ -100,15 +114,15 @@ export function createTruck({scene,ground,free,mover}){
  let honk=0,beat=0,first=true
 
  function spawnResidents(p){
-  const fx=Math.cos(p.h),fz=-Math.sin(p.h),rx=-fz,rz=fx // forward and the truck's right (the kerb side)
-  const hop=[p.x-fx*(LEN/2+.55),p.z-fz*(LEN/2+.55)],n=2+Math.floor(Math.random()*2)
+  const fx=Math.cos(p.h),fz=-Math.sin(p.h),rx=-fz*cfg.kerb,rz=fx*cfg.kerb // forward, and out to the kerb
+  const [pa,po]=cfg.pickup,hop=[p.x+fx*pa+rx*po,p.z+fz*pa+rz*po],n=(bag?2:1)+Math.floor(Math.random()*2)
   let made=0
   for(const m of people){
    if(made>=n)break
    for(let k=0;k<20;k++){ // the kerb side first; where shops front it, from across the street
     const side=k<10?1:-1,out=side*(3.2+Math.random()*3),along=-3+Math.random()*5,x=p.x+rx*out+fx*along,z=p.z+rz*out+fz*along
     if(!free(x,z))continue
-    Object.assign(m,{on:true,home:[x,z],x,z,to:hop,phase:'out',wait:made*1.6+Math.random(),gait:0,toss:0,yaw:0,bag:true})
+    Object.assign(m,{on:true,home:[x,z],x,z,to:hop,phase:'out',wait:made*(bag?1.6:2.4)+Math.random(),gait:0,toss:0,yaw:0,bag})
     pShirt.setColorAt(m.i,new T.Color(SHIRTS[Math.floor(Math.random()*SHIRTS.length)]))
     made++;break
    }
@@ -122,24 +136,24 @@ export function createTruck({scene,ground,free,mover}){
    if(!m.on){pBody.setMatrixAt(m.i,Z);pShirt.setMatrixAt(m.i,Z);pLeg.setMatrixAt(m.i*2,Z);pLeg.setMatrixAt(m.i*2+1,Z);pBag.setMatrixAt(m.i,Z);continue}
    busy=true
    if(m.wait>0){m.wait-=dt}
-   else if(m.phase==='toss'){m.toss+=dt/.6;if(m.toss>=1){m.phase='home';m.bag=false;m.to=m.home}}
+   else if(m.phase==='toss'){m.toss+=dt/(bag?.6:2.6);if(m.toss>=1){m.phase='home';m.bag=!bag;m.to=m.home}} // thrown in, or a cone bought
    else{
     const dx=m.to[0]-m.x,dz=m.to[1]-m.z,d=Math.hypot(dx,dz)
     const waitForBike=Math.hypot(bike.x-m.x-dx/d*.6,bike.z-m.z-dz/d*.6)<1 // let the rider pass
     if(d<.15){if(m.phase==='out'){m.phase='toss';m.toss=0}else m.on=false}
     else if(!waitForBike){const v=Math.min(d,1.15*dt);m.x+=dx/d*v;m.z+=dz/d*v;m.gait+=dt*7;m.yaw=Math.atan2(-dz,dx)}
    }
-   if(m.phase==='toss')m.yaw=Math.atan2(-(p.z-m.z),p.x-m.x)
+   if(m.phase==='toss')m.yaw=bag?Math.atan2(-(p.z-m.z),p.x-m.x):Math.atan2(-(m.to[1]-m.home[1]),m.to[0]-m.home[0])
    const y=ground.height(m.x,m.z),swing=Math.sin(m.gait)*.45*(m.phase==='toss'||m.wait>0?0:1)
    Q.setFromAxisAngle(Y,m.yaw);V.set(m.x,y,m.z);M.compose(V,Q,ONE)
    pBody.setMatrixAt(m.i,M);pShirt.setMatrixAt(m.i,M)
    for(const [k,side] of [[0,-.09],[1,.09]]){A.makeTranslation(0,.7,side).multiply(new T.Matrix4().makeRotationZ(k?swing:-swing));pLeg.setMatrixAt(m.i*2+k,A.premultiply(M))}
    // The bag hangs at the side, then flies in an arc into the hopper.
    if(!m.bag)pBag.setMatrixAt(m.i,Z)
-   else if(m.phase==='toss'){
+   else if(m.phase==='toss'&&bag){
     const t=m.toss,hx=m.to[0]+(p.x-m.to[0])*.12,hz=m.to[1]+(p.z-m.to[1])*.12
     V.set(m.x+(hx-m.x)*t,y+.9+1.1*Math.sin(t*Math.PI)+.2*t,m.z+(hz-m.z)*t);A.compose(V,Q,ONE);pBag.setMatrixAt(m.i,A)
-   }else{A.makeTranslation(0,.62,.3).premultiply(M);pBag.setMatrixAt(m.i,A)}
+   }else{A.makeTranslation(...HOLD).premultiply(M);pBag.setMatrixAt(m.i,A)}
   }
   for(const im of [pBody,pShirt,pLeg,pBag])im.instanceMatrix.needsUpdate=true
   return busy
@@ -155,7 +169,7 @@ export function createTruck({scene,ground,free,mover}){
  function step(dt,{hour,bike,others=[],scare=null,reduced=false,visible=true}){
   const service=inService(hour)
   if(first){ // place it: in service just short of the start, out of service at the depot
-   first=false;state.s=service?nearest([-62,4.9]):depotS
+   first=false;state.s=service?nearest(cfg.start):depotS
    if(!service){s.mode='park';state.parked=true}
   }
   if(!service&&state.parked)s.mode='park'
@@ -187,10 +201,10 @@ export function createTruck({scene,ground,free,mover}){
   truck.position.set(p.x,ground.height(p.x,p.z),p.z);truck.rotation.y=p.h
   // Wheels roll with the distance driven; the beacon flashes while it is on its round.
   beat+=dt
-  const spin=state.s/.46
-  for(let i=0;i<6;i++){const x=AXLES[i>>1],z=i&1?.93:-.93;A.makeRotationZ(-spin).setPosition(x,.46,z);wheels.setMatrixAt(i,A)}
+  const spin=state.s/cfg.wheel
+  for(let i=0;i<AXLES.length*2;i++){const x=AXLES[i>>1],z=i&1?cfg.track:-cfg.track;A.makeRotationZ(-spin).setPosition(x,cfg.wheel,z);wheels.setMatrixAt(i,A)}
   wheels.instanceMatrix.needsUpdate=true
-  beaconMat.emissiveIntensity=state.parked?0:(Math.sin(beat*9)>0?2.4:.2)
+  if(beaconMat)beaconMat.emissiveIntensity=state.parked?0:(Math.sin(beat*9)>0?2.4:.2)
   mover?.set(p.x,p.z,p.h,s.speed)
   const people_=stepPeople(dt,p,bike)
   if(honked)honk++

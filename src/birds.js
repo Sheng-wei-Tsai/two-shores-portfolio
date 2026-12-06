@@ -4,7 +4,7 @@
 // comes down to feed, how close the bike may come) is in src/bird-mix.js; this file draws and moves them.
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { SPECIES, FLOCKS, activity, grounded, flushes, callRate, pickPerch } from './bird-mix.js'
+import { SPECIES, FLOCKS, activity, grounded, flushes, callRate, pickPerch, NESTS, nesting, swoops, swoopPath } from './bird-mix.js'
 
 // ---------- parts, in the bird's own frame: +x forward, +y up, +z to its right; metres, life size ----------
 const COL=new Map(),col=c=>{if(!COL.has(c))COL.set(c,new T.Color(c));return COL.get(c)}
@@ -163,14 +163,16 @@ const crown=k=>CROWN[k]??1
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a))
 
 // perches: [{x, z, y: top, kind}]; stand(habitat, x, z): may a bird of that habitat stand there;
-// onCall(id, x, y, z, alarm): a bird calls (src/nature-sound.js plays it).
-export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
+// onCall(id, x, y, z, alarm): a bird calls (src/nature-sound.js plays it); lures: {species: [[x, z]]}
+// places a species is drawn to on the ground (the ibises to the wheelie bins); onSwoop(): a nesting
+// magpie has started on the bike (src/ride.js says so).
+export function createBirds({scene,ground,perches,stand,onCall=()=>{},lures={},onSwoop=()=>{}}){
  const group=new T.Group();group.name='Birds';scene.add(group)
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,flatShading:true})
  const wingMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,flatShading:true,side:T.DoubleSide})
  const species={}
  for(const id of Object.keys(SPECIES)){
-  const flocks=FLOCKS.filter(f=>f[0]===id),n=flocks.reduce((s,f)=>s+SPECIES[id].flock[1],0),m=MODELS[id]()
+  const flocks=FLOCKS.filter(f=>f[0]===id),n=flocks.reduce((s,f)=>s+SPECIES[id].flock[1],0)+(id==='magpie'?NESTS.length:0),m=MODELS[id]()
   // Folded, a wing reaches from the shoulder to just short of the body's rear end.
   const box3=g=>new T.Box3().setFromBufferAttribute(g.attributes.position),span=box3(m.wing).max.z
   m.foldK=T.MathUtils.clamp((m.shoulder[0]-box3(m.body[0]).min.x*.9)/span,.25,.55)
@@ -190,8 +192,21 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
   flocks.push({id,sp,S:species[id],home:[hx,hz],r,members,spot:null,timer:0,ready:false})
  }
 
+ // The spring nest guards: a magpie in each nest tree, drawn with the magpies' meshes after the flocks.
+ const guards=NESTS.map(([x,z])=>{
+  const p=perches.reduce((b,q)=>Math.hypot(q.x-x,q.z-z)<Math.hypot(b.x-x,b.z-z)?q:b),slot=[p.x,p.y-.08,p.z]
+  const m={idx:slotOf.magpie++,mode:'off',x:p.x,y:p.y,z:p.z,yaw:Math.random()*TAU,want:0,pitch:0,peck:0,open:0,flick:0,flap:0,phase:0,act:1,walk:null,fl:null,seed:Math.random()*100,slot,leaving:false,sw:null}
+  return {id:'magpie',sp:SPECIES.magpie,S:species.magpie,home:[x,z],r:0,members:[m],spot:{x:p.x,y:p.y,z:p.z,perch:p},m}
+ })
+
  // ---------- where a flock can be ----------
  function groundSpot(f,bike,away=0){
+  // Most visits to a lure: one bird right beside it, the rest about.
+  const near=(lures[f.id]??[]).filter(([x,z])=>Math.hypot(x-f.home[0],z-f.home[1])<f.r+4&&(!away||Math.hypot(x-bike.x,z-bike.z)>=away))
+  if(near.length&&Math.random()<.6){
+   const [lx,lz]=near[Math.floor(Math.random()*near.length)],side=Math.random()<.5?-1:1
+   if(stand(f.sp.habitat,lx+side*.6,lz))return {x:lx+side*.6,z:lz,y:ground.height(lx+side*.6,lz),perch:null,lure:[lx,lz],side}
+  }
   for(let k=0;k<30;k++){
    const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(f.r+(away?10:0)),x=f.home[0]+Math.cos(a)*d,z=f.home[1]+Math.sin(a)*d
    if(away&&Math.hypot(x-bike.x,z-bike.z)<away)continue
@@ -218,6 +233,7 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
    if(s.perch.kind==='lamp')return [s.x+(i%2?.12:-.12),s.y,s.z]
    return [s.x+Math.cos(a)*rr,s.y-.08-(rr/R)**2*R*.45,s.z+Math.sin(a)*rr]
   }
+  if(s.lure&&i===0)return [s.x,ground.height(s.x,s.z),s.z] // the one at the bin
   for(let k=0;k<8;k++){
    const a=Math.random()*TAU,d=(big?.5:.25)+Math.random()*(big?1.6:.8),x=s.x+Math.cos(a)*d,z=s.z+Math.sin(a)*d
    if(stand(f.sp.habitat,x,z))return [x,ground.height(x,z),z]
@@ -258,7 +274,7 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
   // Body: pitched about the hip (pecking, climbing, flaring to land).
   A.makeTranslation(hx,hy,0).multiply(B.makeRotationZ(m.pitch)).multiply(M.makeTranslation(-hx,-hy,0));A.premultiply(R)
   sp.body.setMatrixAt(i,A)
-  const tucked=m.mode==='fly'&&m.fl.t>.06&&m.fl.t<.94
+  const tucked=m.mode==='swoop'||m.mode==='fly'&&m.fl.t>.06&&m.fl.t<.94
   if(tucked)sp.leg.setMatrixAt(i,Z);else sp.leg.setMatrixAt(i,R)
   // Wings: folded along the back (open 0) or spread and beating (open 1).
   const [sx,sy,sz]=mod.shoulder,open=m.open,fold=-Math.PI/2*(1-open)*.97,scale=mod.foldK+(1-mod.foldK)*open
@@ -273,7 +289,8 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
  // ---------- the step ----------
  // bike: {x, z}; speed m/s; gas > 0 revving; hour 0..24 on the island in view; season; rain; fog;
  // island 0 or 1 (the one in view); reduced: prefers reduced motion; still: no idle fidgeting; started.
- function step(dt,{bike,speed=0,gas=0,hour,season,rain=0,fog=0,island,reduced=false,still=false,started=true}){
+ // month 0..11 and heading: for the spring swoops.
+ function step(dt,{bike,speed=0,gas=0,hour,season,rain=0,fog=0,island,reduced=false,still=false,started=true,month=0,heading=0}){
   for(const S of Object.values(species))for(const mesh of S.meshes)mesh.visible=S.sp.island===island
   if(!dt&&flocks.every(f=>f.ready))return false
   let busy=false
@@ -340,6 +357,18 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
     draw(f,m)
    }
   }
+  // The nest guards: out by day in the nesting months, after the bike while it is near their nest.
+  if(island===1)for(const g of guards){
+   const m=g.m,out=nesting(month)&&activity('magpie',cond)>.5&&rain<.9
+   if(!out&&!m.sw&&m.mode!=='fly'){m.mode='off';draw(g,m);continue}
+   if(m.mode==='off'){[m.x,m.y,m.z]=m.slot;m.mode='sit'}
+   const dist=Math.hypot(g.home[0]-bike.x,g.home[1]-bike.z)
+   if(!m.sw&&m.mode==='sit'&&started&&!reduced&&swoops({month,dist})){m.sw={u:0,dur:rnd(2.2,3),from:[m.x,m.y,m.z],passed:false};m.mode='swoop';onSwoop()}
+   if(m.sw){busy=true;stepSwoop(g,m,dt,bike,heading,month,reduced)}
+   else if(m.mode==='fly'){busy=true;stepFlight(g,m,dt)}
+   else stepSit(g,m,dt,still,reduced)
+   draw(g,m)
+  }
   for(const S of Object.values(species)){S.body.instanceMatrix.needsUpdate=true;S.leg.instanceMatrix.needsUpdate=true;S.wings.instanceMatrix.needsUpdate=true}
   return busy
  }
@@ -366,6 +395,29 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
    else{m.mode='sit';m.act=rnd(.3,1.2);m.want=m.yaw;m.flap=0}
    m.fl=null
   }
+ }
+
+ // A swoop: round the bike in its own frame (src/bird-mix.js swoopPath), easing in from wherever the
+ // bird was over the first third; a pass every two or three seconds until the bike is out of range.
+ const HEAD=2.1 // top of the rider's helmet above the bike's origin
+ function stepSwoop(g,m,dt,bike,heading,month,reduced){
+  const s=m.sw,dist=Math.hypot(g.home[0]-bike.x,g.home[1]-bike.z);s.u+=dt/s.dur
+  if(dist>40){m.sw=null;fly(g,m,m.slot);return} // the bike jumped away (the map): straight home
+  if(s.u>=1){
+   if(!reduced&&swoops({month,dist,chasing:true})){s.u-=1;s.dur=rnd(2.2,3);s.from=null;s.passed=false}
+   else{m.sw=null;fly(g,m,m.slot);return}
+  }
+  const [al,up,out]=swoopPath(s.u),fx=Math.cos(heading),fz=-Math.sin(heading),rx=Math.sin(heading),rz=Math.cos(heading)
+  let x=bike.x+fx*al+rx*out,y=bike.y+HEAD+up,z=bike.z+fz*al+rz*out
+  if(s.from){const w=Math.min(1,s.u/.33),k=w*w*(3-2*w);x=s.from[0]+(x-s.from[0])*k;y=s.from[1]+(y-s.from[1])*k;z=s.from[2]+(z-s.from[2])*k}
+  const dx=x-m.x,dy=y-m.y,dz=z-m.z,dh=Math.hypot(dx,dz)
+  if(dh>1e-4)m.yaw+=wrapA(Math.atan2(-dz,dx)-m.yaw)*Math.min(1,dt*12)
+  m.pitch=T.MathUtils.clamp(Math.atan2(dy,dh)*.5,-.5,.5)
+  m.x=x;m.y=y;m.z=z;m.open=T.MathUtils.damp(m.open,1,12,dt)
+  // Wings: beat on the way round, held half-closed in the dive and the pass.
+  if(s.u>.3&&s.u<.62)m.flap=T.MathUtils.damp(m.flap,-.35,10,dt)
+  else{m.phase+=dt*g.sp.beat*TAU*1.2;m.flap=-.15+Math.sin(m.phase)*.85}
+  if(!s.passed&&s.u>=.47){s.passed=true;onCall('swoop',x,y,z,true)}
  }
 
  function stepSit(f,m,dt,still,reduced){
@@ -400,7 +452,7 @@ export function createBirds({scene,ground,perches,stand,onCall=()=>{}}){
   m.yaw+=wrapA(m.want-m.yaw)*Math.min(1,dt*(small?14:5))
  }
 
- const debug={flocks,species,
+ const debug={flocks,species,guards:()=>guards.map(({m})=>({mode:m.mode,x:+m.x.toFixed(1),y:+m.y.toFixed(1),z:+m.z.toFixed(1),u:m.sw?+m.sw.u.toFixed(2):null})),
   // Where each species' birds are right now (for scripted checks).
   where:id=>flocks.filter(f=>f.id===id).flatMap(f=>f.members.filter(m=>m.mode!=='off').map(m=>({x:+m.x.toFixed(1),y:+m.y.toFixed(1),z:+m.z.toFixed(1),mode:m.mode,perch:f.spot?.perch?.kind??null})))}
  return {group,step,...debug}

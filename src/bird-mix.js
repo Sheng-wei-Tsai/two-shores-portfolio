@@ -24,7 +24,7 @@ export const SPECIES={
 export const FLOCKS=[
  ['bulbul',-36,19,10],['bulbul',-22,22,10],['barbet',18,20,16],['barbet',-112,14,14],
  ['bluemagpie',22,24,20],['pheasant',-20,-34,9],['pheasant',20,-36,9],['egret',-114,6,9],
- ['ibis',125,146,9],['ibis',112,190,12],['cockatoo',76,170,14],['lorikeet',104,165,22],
+ ['ibis',125,146,9],['ibis',112,190,12],['ibis',42,125,7],['cockatoo',76,170,14],['lorikeet',104,165,22],
  ['kookaburra',100,118,16],['kookaburra',64,160,10],['magpie',88,158,12],['magpie',130,168,12],
 ]
 
@@ -81,4 +81,20 @@ export function pickPerch(perches,id,x,z,r,rand=Math.random,not=null){
  const fits=k=>want==='shrub'?k==='shrub':want==='lamp'?k==='lamp'||k==='gum':k!=='shrub'&&k!=='lamp'
  const ok=perches.filter(p=>p!==not&&fits(p.kind)&&Math.hypot(p.x-x,p.z-z)<r)
  return ok.length?ok[Math.floor(rand()*ok.length)]:null
+}
+
+// Spring swooping: in Brisbane from August to October a magpie nesting by the main road dives at a
+// passing cyclist from behind, clacks its bill and misses (always: it is a warning, nobody is hurt).
+// Nests [x, z] in two of the roadside jacarandas.
+export const NESTS=[[66.2,107.4],[91.2,107.4]]
+export const nesting=month=>month>=7&&month<=9 // 0-based: Aug, Sep, Oct
+// Whether the nest's magpie is after the bike: it starts within 15 m of the nest and keeps at it,
+// a pass every two or three seconds, until the bike is 30 m away.
+export const swoops=({month,dist,chasing=false})=>nesting(month)&&dist<(chasing?30:15)
+// One pass round the bike, in the bike's frame, as phase u goes 0..1: from up and off to the side, round
+// behind, low over the helmet (half a metre clear) at u = 0.5, up ahead and back round.
+// Returns [along (+ ahead), up (above the helmet), out (to the side)].
+export function swoopPath(u){
+ const a=u*Math.PI*2
+ return [-6*Math.sin(a),.5+1.75*(1+Math.cos(a)),.25+1.5*(1+Math.cos(a))]
 }
