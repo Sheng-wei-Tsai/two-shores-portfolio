@@ -1,0 +1,12 @@
+{
+  "gradland": {"kind":"scroll","image":"boards/gradland.webp","stops":[0,0.18,0.5],"url":"https://gradland.au/","zh":"給在澳洲的國際 IT 畢業生的求職工具；AI 履歷分析每次改提示詞都會跑一組標註好的測試案例評分。"},
+  "ann-hostel-ayutthaya": {"kind":"scroll","image":"boards/ann-hostel-ayutthaya.webp","stops":[0,0.19,0.39,0.74],"url":"https://annhostelinayutthaya.vercel.app/en","zh":"房客可以連續訂好幾晚的床位；資料庫約束加上同時搶訂的測試，保證最後一張床只會給其中一個人。"},
+  "rebuild_motor_studio_ecommerce": {"kind":"scroll","image":"boards/rebuild_motor_studio_ecommerce.webp","stops":[0,0.26,0.47],"url":"https://motor-studio-ecommerce.vercel.app/","blur":["a[href^='tel:']","a[href*='line.me']","img[alt='汽門更新紀錄']","img[alt*='CT125']"],"hide":["footer"],"hideSections":["THE MAKER","RIDER VOICES","★"],"blurText":"0\\d[\\d\\- ]{7,}|LINE|Würth|Honda|Snap-on","zh":"為台北一間機車行做的手機優先網站，重寫成有測試的 Next.js 應用，包含預約和零件庫存流程。"},
+  "bank-rate-radar": {"kind":"scroll","image":"boards/bank-rate-radar.webp","stops":[0,0.3,0.7],"url":"https://pcvaw5j25zdp2wkfwloe6i66tq0xdivl.lambda-url.ap-southeast-2.on.aws/","zh":"從消費者資料權（CDR）API 抓下全澳洲銀行的房貸和存款利率，每天更新，每一次利率變動都保留。"},
+  "devfolio-advisor": {"kind":"scroll","image":"boards/devfolio-advisor.webp","stops":[0,0.3,0.55],"url":"https://devfolio-advisor.vercel.app/demo","zh":"三位 AI 顧問檢視你的 GitHub 作品集，每一則建議都會對照它引用的程式碼檢查。"},
+  "learnforge": {"kind":"scroll","image":"boards/learnforge.webp","stops":[0,0.28,0.56],"url":"https://learnforge-alpha.vercel.app/?lang=en","zh":"原生 macOS 學習代理：把工程資訊來源整理成知識卡片，用間隔重複複習，前面還有一道過濾垃圾內容的關卡。"},
+  "neoquest.nvim": {"kind":"terminal","zh":"用 12 章任務學 Neovim，在你自己的編輯器和外掛裡檢查真正的編輯。"},
+  "ozexplore": {"kind":"map","zh":"用公開資料做的澳洲礦床與採礦權地圖，直接從 PostGIS 產生向量圖磚，速度很快。"},
+  "Sheng-wei-Tsai": {"kind":"repos","zh":"其他我做的、學的、上線的東西，都在 GitHub。"},
+  "two-shores-portfolio": {"kind":"minimap","zh":"這個世界的原始碼：Blender 腳本、Three.js 和 cannon-es 物理。"}
+}
