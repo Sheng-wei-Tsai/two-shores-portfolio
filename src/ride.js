@@ -7,6 +7,7 @@ import { createProps } from './props.js'
 import { createEngineSound } from './engine-sound.js'
 import { fx, patch, createGrass, createSurf } from './fx.js'
 import { createPads } from './pads.js'
+import boards from './boards.json'
 import { createIntro, createGuide } from './guide.js'
 import { createGround } from './ground.js'
 import { createRider } from './rider-rig.js'
@@ -153,8 +154,8 @@ if(extras.lighthouse){
  for(const a of [0,Math.PI]){const m=new T.Mesh(cone,glow);m.rotation.y=a;m.rotation.z=-.06;beam.add(m)}
  beam.userData.glow=glow;beam.visible=false;scene.add(beam)
 }
-// Project squares that open GitHub links.
-const pads=createPads(scene,world.pads)
+// Project squares: stop in one and its board plays; Enter, E, the button or a tap opens GitHub.
+const pads=createPads(scene,world.pads,{boards,base:new URL('./assets/',location.href),still:matchMedia('(prefers-reduced-motion: reduce)').matches,tr,lang:()=>lang,bike:()=>bike.position,world,projects})
 // Exhaust puffs: one instanced draw call, scaled to zero when unused.
 const PUFFS=24,puffs=new T.InstancedMesh(new T.IcosahedronGeometry(.07,1),new T.MeshStandardMaterial({color:0xf6f1e8,roughness:1,transparent:true,opacity:.45,depthWrite:false}),PUFFS)
 puffs.frustumCulled=false;scene.add(puffs)
@@ -223,7 +224,7 @@ const KEYS=[[0,NIGHT],[315,NIGHT],[375,DAWN],[450,DAY],[960,DAY],[1050,GOLD],[11
 const taipei=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return h*60+m}
 const caption=document.querySelector('.caption'),sunOffset=new T.Vector3(),moon=new T.Vector3(7,13,9)
 let minutes=taipei(),live=true
-let tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
+let boardFit=1,tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
 let steer=0,lean=0,leanVel=0,susp=0,suspVel=0,lastGh=0,steepAt=-1e9,pitch=0,pitchVel=0,skidGap=0,henryOut={drive:1,lean:0,rpm:.08,brake:0},shake=0,speedZoom=0,flightZoom=0,view={w:1,h:1},flight=null,planeAt=0,started=false
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let motion=!reduceMotion&&localStorage.getItem('ride-motion')!=='off',quality=localStorage.getItem('ride-quality')??'high'
@@ -255,7 +256,7 @@ el('time').addEventListener('change',()=>canvas.focus()) // arrows go back to th
 for(const b of document.querySelectorAll('[data-setlang]'))b.onclick=()=>{setLang(b.dataset.setlang);canvas.focus()}
 onLang(()=>{for(const b of document.querySelectorAll('[data-setlang]'))b.setAttribute('aria-pressed',String(b.dataset.setlang===lang))})
 function frame(){
- const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)
+ const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)*boardFit
  camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix();dirty=true
 }
 function resize(){
@@ -273,6 +274,14 @@ let drag=null
 canvas.onpointerdown=e=>{sound.start();drag=[e.clientX,e.clientY,bearing,look];canvas.setPointerCapture(e.pointerId)}
 canvas.onpointermove=e=>{if(drag){bearing=drag[2]-(e.clientX-drag[0])*.006;look=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,.32,1.4);dirty=true}}
 canvas.onlostpointercapture=()=>drag=null
+// A tap or click on a project board (not a drag) opens the project.
+const ray=new T.Raycaster();let press=null
+canvas.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY])
+canvas.addEventListener('pointerup',e=>{
+ if(!press||flight||Math.hypot(e.clientX-press[0],e.clientY-press[1])>6)return
+ const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera)
+ const p=pads.hit(ray);if(p)openPad(p)
+})
 let keys=new Set(),touch=new Map()
 const key=e=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[e.key.toLowerCase()]??e.key.toLowerCase())
 
@@ -327,7 +336,7 @@ const soundButton=el('sound')
 const soundLabel=()=>{soundButton.textContent=sound.muted?tr('Sound off','靜音'):tr('Sound on','聲音 開');soundButton.setAttribute('aria-pressed',String(!sound.muted))}
 const toggleSound=()=>{sound.toggle();soundLabel()}
 soundButton.onclick=()=>{toggleSound();canvas.focus()}
-onLang(()=>{soundLabel();zoomLabel();nearBy=null})
+onLang(()=>{soundLabel();zoomLabel();nearBy=null;pads.relabel()})
 street.onHit(v=>{sound.thump(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
 el('reset').onclick=()=>{reset();canvas.focus()}
 const stops=projects.filter(project=>project.stop).map(project=>{
@@ -342,13 +351,13 @@ function say(text,ms=2600){toast.textContent=text;toast.classList.remove('gone')
 // Open a project in a new tab; a popup blocker leaves the button on screen to open it with a click.
 function openPad(p){
  const w=window.open(p.url,'_blank')
- if(w){w.opener=null;say(tr('↗ '+p.title+' opened in a new tab','↗ 已在新分頁打開 '+p.title))}else say(tr('Press E or tap the button to open '+p.title,'按 E 或點按鈕打開 '+p.title),4000)
+ if(w){w.opener=null;say(tr('↗ '+p.title+' opened in a new tab','↗ 已在新分頁打開 '+p.title))}else say(tr('Press Enter or tap the button to open '+p.title,'按 Enter 或點按鈕打開 '+p.title),4000)
 }
 const dialog=el('note')
 function visit(){
  if(!nearBy||flight)return
  if(nearBy.gate)return board()
- if(nearBy.pad){nearBy.pad.opened=true;return openPad(nearBy.pad)}
+ if(nearBy.pad)return openPad(nearBy.pad)
  speed=0;keys.clear();touch.clear();el('shop').textContent=nearBy.name;el('title').textContent=nearBy.title;el('story').textContent=nearBy.text;el('link').hidden=!nearBy.link;if(nearBy.link){el('link').href=nearBy.link;el('link').textContent=nearBy.label+' ↗'}dialog.showModal()
 }
 el('visit').onclick=visit;el('close').onclick=()=>dialog.close()
@@ -395,7 +404,7 @@ window.onkeydown=e=>{
  if(k==='l'){toggleSound();return}
  if(flight){if(k==='escape'||k==='e')land();return}
  if(race.key(k)){e.preventDefault();return}
- if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if(k==='e'&&!e.repeat)visit();if(k==='r')reset()
+ if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if((k==='e'||(e.key==='Enter'&&!e.target.closest?.('button,a,input,select,textarea')))&&!e.repeat)visit();if(k==='r')reset()
 }
 window.onkeyup=e=>keys.delete(key(e))
 for(const b of document.querySelectorAll('[data-drive]')){
@@ -548,15 +557,14 @@ function update(now){
  if(stepPuffs(dt,gas>0?.05:moving?.18:0))dirty=true
  sound.update(speed,gas>0?1:0,henryOut.rpm)
  const {x,z}=bike.position
- // Project squares fill while the bike stands in one, then open the project.
+ // A project board plays while the bike stands in its square.
  const pad=pads.at(x,z)
- if(pads.step(dt,pad,pace<.35&&gas<=0))dirty=true
- if(pad&&pad.level>=1&&!pad.opened){pad.opened=true;openPad(pad)}
+ if(pads.step(dt,pad,pace<.35&&gas<=0,x,z))dirty=true
  if(race.step(dt,{x,z,pace,gas}))dirty=true
  let s=pad?{pad,name:'↗ '+pad.title}:stops.find(s=>Math.abs(x-s.x)<2.25&&z-s.z<3.25&&z-s.z>-1)
  const [gx,gz]=parked(gateLocal)
  if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+tr(['Fly to Taiwan','Fly to Brisbane'][1-planeAt]+' (E)','飛往'+world.islands[1-planeAt].name+'（E）')}
- if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (E)','↗ 在 GitHub 打開 '+s.pad.title+'（E）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
+ if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (Enter)','↗ 在 GitHub 打開 '+s.pad.title+'（Enter）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
  const isl=world.islands[islandAt(z)],xs=isl.land.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs)
  el('district').textContent=tr(['Taiwan','Brisbane'][islandAt(z)],isl.name);el('district').lang=lang==='zh'?'zh-Hant':'en'
  el('meter').style.setProperty('--progress',T.MathUtils.clamp((x-x0)/(x1-x0)*100,0,100)+'%')
@@ -565,6 +573,11 @@ function update(now){
  target=new T.Vector3(x+Math.cos(heading)*speed*.32,(n?.9:1.2)+ground.height(x,z),z-(n?1.6:2)-Math.sin(heading)*speed*.15)
  const zoomTo=reduceMotion?0:Math.min(pace/9,1)*.12
  if(Math.abs(speedZoom-zoomTo)>.0005){speedZoom=T.MathUtils.damp(speedZoom,zoomTo,2,dt);frame()}
+ // A live board: look between the bike and the board and close in until the board reads.
+ const live=pad?.live?pad:null
+ if(live)target.set(live.x,2.1+ground.height(x,z),(z+live.z-3.3)/2-.3)
+ const {w:vw,h:vh}=view,fit=live?Math.min(1,Math.max(6.6,(4.4/(vw<vh?.8:.62))*vh/vw)/(viewSpan(vw,vh)/zoom)):1
+ if(Math.abs(boardFit-fit)>.0005){boardFit=T.MathUtils.damp(boardFit,fit,2.2,dt);frame()}
  }
  if(focus.distanceToSquared(target)>.00001){focus.lerp(target,1-Math.exp(-(flight?3:4)*dt));dirty=true}
  // The camera looks about 40° down, and climbs (up to about 80°) whenever a roof, wall or tree
