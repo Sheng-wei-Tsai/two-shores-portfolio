@@ -121,7 +121,7 @@ export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
  // The bike is a kinematic box: it shoves props aside without being stopped by them.
  const bikeBody=new C.Body({type:C.Body.KINEMATIC,shape:new C.Box(new C.Vec3(.95,.55,.26)),allowSleep:false})
  world.addBody(bikeBody)
- const up=new C.Vec3(0,1,0)
+ const up=new C.Vec3(0,1,0),movers=[]
 
  return {
   props,bikeBody,
@@ -135,9 +135,16 @@ export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
    b.angularVelocity.set(b.angularVelocity.x+vz/len*tip+r(),b.angularVelocity.y+r()*.5,b.angularVelocity.z-vx/len*tip+r())
    fn(v)
   })},
+  // A kinematic box that drives through the props (the garbage truck): half extents in metres.
+  // set(x, z, heading, speed) each frame; the props are shoved aside as it passes.
+  mover(hx,hy,hz){
+   const body=new C.Body({type:C.Body.KINEMATIC,shape:new C.Box(new C.Vec3(hx,hy,hz)),allowSleep:false})
+   world.addBody(body);const m={moving:false,set(x,z,h,v){body.position.set(x,hy,z);body.quaternion.setFromAxisAngle(up,h);body.velocity.set(Math.cos(h)*v,0,-Math.sin(h)*v);m.moving=v>.01}}
+   movers.push(m);return m
+  },
   // Returns true when anything moved, so the caller knows to render.
   step(dt,bike,speed,heading){
-   const moving=Math.abs(speed)>.01
+   const moving=Math.abs(speed)>.01||movers.some(m=>m.moving)
    bikeBody.position.set(bike.position.x,.6,bike.position.z)
    bikeBody.quaternion.setFromAxisAngle(up,heading)
    bikeBody.velocity.set(Math.cos(heading)*speed,0,-Math.sin(heading)*speed)
