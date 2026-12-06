@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeoQuest · Henry Tsai</title><meta name="description" content="Learn Neovim through 12 chapters of missions that check real edits in your own editor, with your own plugins.">
+<link rel="canonical" href="https://byhenrytsai.com/work/neoquest.nvim.html"><link rel="alternate" hreflang="en" href="https://byhenrytsai.com/work/neoquest.nvim.html"><link rel="alternate" hreflang="zh-Hant" href="https://byhenrytsai.com/zh/work/neoquest.nvim.html">
+<meta property="og:title" content="NeoQuest · Henry Tsai"><meta property="og:description" content="Learn Neovim through 12 chapters of missions that check real edits in your own editor, with your own plugins."><meta property="og:image" content="https://byhenrytsai.com/assets/hero.jpg">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="../assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js')</script><script type="module" src="../assets/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
+<nav aria-label="Main"><a href="../index.html#work">Work</a><a href="../index.html#about">About</a><a href="../ride.html">3D ride</a><a href="../index.html#contact">Contact</a>
+<a class="lang" href="../zh/work/neoquest.nvim.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main id="main"><article class="case"><a class="back" href="../index.html#work">← All work</a>
+<header class="case-head"><p class="meta"><span class="num">08</span><span class="kick">Developer tools · Neovim plugin</span></p><h1>NeoQuest</h1>
+<p class="lead">Learn Neovim through 12 chapters of missions that check real edits in your own editor, with your own plugins.</p><p class="actions"><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim">Source ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua">Evidence ↗</a></p></header>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>github.com</em></div><pre class="term" aria-label="NeoQuest in a terminal"><span class="dim">~/work/api</span> <b>nvim</b> server.lua
+<span class="dim">:</span>NeoQuest start
+<span class="acc">⚔  Chapter 07 · Macros</span>
+   50 repetitive edits in a CSV.
+   Do it in under 5 keystrokes.
+<span class="dim">   ──────────────────────────────</span>
+   <span class="ok">✓</span> buffer matches goal   <span class="acc">+120 XP</span>
+   keystrokes 4 · anti-patterns 0
+<span class="dim">   [r] resume  [c] chapters  [s] stats</span></pre></figure>
+<div class="rows"><section data-reveal><h2>The problem</h2><div><p>Vim tutorials run in a sandbox, so the skills don&#x27;t carry over to your own config and plugins.</p></div></section>
+<section data-reveal><h2>What I built</h2><div><ol><li>12 chapters, from survival mode to LSP and Git workflows, with missions that adapt to the plugins you have installed.</li><li>Validation on the live buffer: custom checks or line diffs against a goal, run as you edit.</li><li>Keystroke scoring with eight anti-pattern detectors, run once when the mission ends.</li><li>An optional AI coach on local Ollama or any OpenAI-compatible endpoint, called in the background.</li></ol></div></section>
+<section data-reveal><h2>Key decisions</h2><div><ul><li>Real buffers, not a sandbox: missions run in your own Neovim.</li><li>Keep keystroke tracking cheap: the key callback only appends to an array, under 1 ms.</li><li>Local-first progress in a versioned JSON file, with no account and no telemetry. 151 specs run on Neovim 0.9.5 and stable.</li></ul></div></section>
+<section data-reveal><h2>Stack</h2><div><ul class="chips"><li>Lua</li><li>Neovim</li><li>plenary.nvim tests</li></ul></div></section></div>
+<nav class="pager" aria-label="Selected work"><a href="devfolio-advisor.html"><small>← Previous</small>Devfolio Advisor</a><a href="gradland.html"><small>Next →</small>Gradland</a></nav></article></main>
+<footer class="foot"><span>Designed and built by Henry Tsai.</span><span>© 2026</span></footer></body></html>

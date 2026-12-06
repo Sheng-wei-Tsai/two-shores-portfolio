@@ -1,23 +1,29 @@
 # Two Shores · Henry Tsai
 
-An interactive software engineering portfolio connecting a Taiwan night market and Brisbane riverfront. Explore the street on a Wild Wolf motorcycle or open the English project index for live products, case studies and engineering evidence.
+An interactive software engineering portfolio connecting a Taiwan night market and Brisbane riverfront. Explore the street on a scooter, or read the 2D site (English and 繁體中文) for live products, case studies and engineering evidence.
 
 ![Two Shores street](assets/two-shores.jpg)
 
 ## Selected work
 
-| Project | What to explore | Try it |
-| --- | --- | --- |
-| Gradland | How AI résumé feedback is evaluated for Australian graduates | [Live product](https://gradland.au/) · [Engineering case study](https://github.com/Sheng-wei-Tsai/gradland-showcase) |
-| UNIT 2 Hostel | A booking workflow that models beds, nights and owner approval | [Live product](https://annhostelinayutthaya.vercel.app/en) · [Source](https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya) |
-| Haofada Motor Studio | Customer enquiries and a motorcycle parts inventory workflow | [Live product](https://motor-studio-ecommerce.vercel.app/) · [Source](https://github.com/Sheng-wei-Tsai/rebuild_motor_studio_ecommerce) |
-| NeoQuest | A Neovim learning game that validates real edits | [Plugin and installation](https://github.com/Sheng-wei-Tsai/neoquest.nvim) |
+Each project has a case study on the site (`work/<id>.html`, and `zh/work/<id>.html` in Chinese).
+
+| Project | Case study |
+| --- | --- |
+| Gradland | [work/gradland.html](work/gradland.html) |
+| UNIT 2 Hostel | [work/ann-hostel-ayutthaya.html](work/ann-hostel-ayutthaya.html) |
+| Haofada Motor Studio | [work/rebuild_motor_studio_ecommerce.html](work/rebuild_motor_studio_ecommerce.html) |
+| Bank Rate Radar | [work/bank-rate-radar.html](work/bank-rate-radar.html) |
+| LearnForge | [work/learnforge.html](work/learnforge.html) |
+| OzExplore | [work/ozexplore.html](work/ozexplore.html) |
+| Devfolio Advisor | [work/devfolio-advisor.html](work/devfolio-advisor.html) |
+| NeoQuest | [work/neoquest.nvim.html](work/neoquest.nvim.html) |
 
 Based in Brisbane, Australia. [Contact Henry](mailto:henrytsaiqut@gmail.com).
 
 ## The ride
 
-Open [ride.html](ride.html) (or press the panorama on the index). Henry and his scooter drop out of the sky into an empty dark space, and a ring on the floor fills while the world downloads. Start turns the camera to the ride's angle and sweeps the ring outward; the island appears inside it.
+Open [ride.html](ride.html) (or press Ride the 3D world on the home page). Henry and his scooter drop out of the sky into an empty dark space, and a ring on the floor fills while the world downloads. Start turns the camera to the ride's angle and sweeps the ring outward; the island appears inside it.
 
 ### Controls
 
@@ -66,7 +72,7 @@ Nothing is cut away to show the rider. At load the world is rendered straight do
 
 ## Preview
 
-Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D index works without JavaScript.
+Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D pages read fully without JavaScript; with it, the home page adds a 3D hero (`assets/hero.js`): the same drop into the dark void as the ride's opening, then a slow turn you can drag. Without WebGL, or before it loads, `assets/hero.jpg` shows instead.
 
 ## Leaderboard API
 
@@ -92,9 +98,9 @@ Then open http://127.0.0.1:4173/ride.html?api=http://127.0.0.1:3007. Tests: `cd 
 
 ## Edit and build
 
-- **Projects:** update `src/projects.json`. Featured projects use a street coordinate and stop name; the ride and the 2D index share this catalogue.
+- **Projects:** update `src/projects.json`. Entries with `featured` (1–8, the order on the home page) get a card and a case study from `case.en` and `case.zh`; `image` names a screenshot in `assets/work/`. Street stops (`stop`, `x`) are used by the ride. Site copy in both languages lives in `src/site.json`.
 - **World layout:** `src/world.json` holds both islands: the Taiwan outline (`land`), the central range (`spine`), areas kept flat (`flat`), the ring road (`track`), buildings, roads, the airports and the project squares (`pads`). The Blender scripts and the ride both read it.
-- **Build:** run `npm ci` once, then `npm run build`. It regenerates `index.html` from `src/index.template.html` and bundles `src/ride.js` into `assets/ride.js`. Commit the generated files alongside their sources.
+- **Build:** run `npm ci` once, then `npm run build`. `src/build-index.py` writes `index.html`, `zh/index.html` and every `work/` and `zh/work/` page, and esbuild bundles `src/ride.js`, `src/site.js` and `src/hero.js` into `assets/`. `src/void.js` (the dark floor and the drop) is shared by the ride's opening and the hero. Commit the generated files alongside their sources.
 
 ### 3D assets
 
