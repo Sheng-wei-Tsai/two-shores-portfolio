@@ -19,6 +19,17 @@ const (
 	maxLap = 1800.0
 )
 
+// 外送挑戰: a 3-minute shift's takings in NT$. maxShift is more than a perfect shift could earn at top
+// speed with the shortest orders the game hands out (src/delivery-mix.js MAX_SHIFT, checked there).
+const maxShift = 3000
+
+// The games and their boards. Times sort fastest first; delivery takings sort highest first, so they
+// are stored negated.
+const (
+	gameRace     = "race"
+	gameDelivery = "delivery"
+)
+
 var allowedOrigins = map[string]bool{
 	"https://byhenrytsai.com":     true,
 	"https://www.byhenrytsai.com": true,
@@ -29,8 +40,17 @@ var allowedOrigins = map[string]bool{
 var countryCode = regexp.MustCompile(`^[A-Z]{2}$`)
 
 type Entry struct {
-	T       float64 `json:"t"`
+	T       float64 `json:"t,omitempty"`     // race: lap time in seconds
+	Score   int     `json:"score,omitempty"` // delivery: NT$ earned in a shift
 	Country string  `json:"cc"`
+}
+
+// entryOf turns a stored value back into an entry: milliseconds for the race, negated NT$ for deliveries.
+func entryOf(game string, v float64, cc string) Entry {
+	if game == gameDelivery {
+		return Entry{Score: int(-v), Country: cc}
+	}
+	return Entry{T: v / 1000, Country: cc}
 }
 
 type Board struct {
@@ -49,8 +69,9 @@ type Store interface {
 	Name() string
 	// Allow reports whether this client may post another time (a few a minute at most).
 	Allow(client string) (bool, error)
-	Submit(country string, ms int64) (world, inCountry int, err error)
-	Board(country string) (Board, error)
+	// Submit records a value on a game's board (lower first: race milliseconds, negated NT$).
+	Submit(game, country string, v int64) (world, inCountry int, err error)
+	Board(game, country string) (Board, error)
 }
 
 func newAPI(store Store) http.Handler {
@@ -60,7 +81,15 @@ func newAPI(store Store) http.Handler {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		board, err := store.Board(country(r))
+		game := r.URL.Query().Get("game")
+		if game == "" {
+			game = gameRace
+		}
+		if game != gameRace && game != gameDelivery {
+			http.Error(w, "unknown game", http.StatusBadRequest)
+			return
+		}
+		board, err := store.Board(game, country(r))
 		if err != nil {
 			fail(w, err)
 			return
@@ -84,29 +113,57 @@ func newAPI(store Store) http.Handler {
 			http.Error(w, "that lap time is not possible", http.StatusUnprocessableEntity)
 			return
 		}
-		ok, err := store.Allow(client(r))
-		if err != nil {
-			fail(w, err)
+		record(w, r, store, gameRace, int64(math.Round(in.T*1000)))
+	})
+	mux.HandleFunc("/api/scores", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		if !ok {
-			http.Error(w, "too many laps, try again in a minute", http.StatusTooManyRequests)
+		var in struct {
+			Game  string  `json:"game"`
+			Score float64 `json:"score"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&in); err != nil {
+			http.Error(w, "send {\"game\": \"delivery\", \"score\": NT$}", http.StatusBadRequest)
 			return
 		}
-		cc := country(r)
-		world, local, err := store.Submit(cc, int64(math.Round(in.T*1000)))
-		if err != nil {
-			fail(w, err)
+		if in.Game != gameDelivery {
+			http.Error(w, "unknown game", http.StatusBadRequest)
 			return
 		}
-		board, err := store.Board(cc)
-		if err != nil {
-			fail(w, err)
+		if math.IsNaN(in.Score) || in.Score != math.Trunc(in.Score) || in.Score < 1 || in.Score > maxShift {
+			http.Error(w, "that score is not possible", http.StatusUnprocessableEntity)
 			return
 		}
-		reply(w, http.StatusOK, Result{Board: board, Rank: world, CountryRank: local})
+		record(w, r, store, gameDelivery, -int64(in.Score))
 	})
 	return cors(mux)
+}
+
+// record checks the client's rate limit, stores v on the game's board and replies with the ranks.
+func record(w http.ResponseWriter, r *http.Request, store Store, game string, v int64) {
+	ok, err := store.Allow(client(r))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if !ok {
+		http.Error(w, "too many posts, try again in a minute", http.StatusTooManyRequests)
+		return
+	}
+	cc := country(r)
+	world, local, err := store.Submit(game, cc, v)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	board, err := store.Board(game, cc)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	reply(w, http.StatusOK, Result{Board: board, Rank: world, CountryRank: local})
 }
 
 func cors(next http.Handler) http.Handler {

@@ -22,6 +22,7 @@ import { createTruckSound } from './truck-sound.js'
 import { musicLevel } from './truck-mix.js'
 import { GREENSLEEVES, SIXTEENTH as VAN_SIXTEENTH } from './van-mix.js'
 import { createRace } from './race.js'
+import { createDelivery } from './delivery.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 import { makeFlight } from './flight.js'
 import { createTimelapse } from './timelapse.js'
@@ -396,14 +397,14 @@ function moveTo(x,z,h=0){
  if(planeAt!==islandAt(z))park(islandAt(z)) // the airliner waits wherever the ride starts
  if(zone!==islandAt(z))setZone(islandAt(z))
 }
-function reset(){race?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
-function travel(x,z,h=0){race?.cancel();if(flight)land();moveTo(x,z,h);canvas.focus()}
+function reset(){race?.cancel();delivery?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
+function travel(x,z,h=0){race?.cancel();delivery?.cancel(tr('Shift ended','已收工'));if(flight)land();moveTo(x,z,h);canvas.focus()}
 const soundButton=el('sound')
 const soundLabel=()=>{soundButton.textContent=sound.muted?tr('Sound off','靜音'):tr('Sound on','聲音 開');soundButton.setAttribute('aria-pressed',String(!sound.muted))}
 const toggleSound=()=>{sound.toggle();soundLabel()}
 soundButton.onclick=()=>{toggleSound();canvas.focus()}
 onLang(()=>{soundLabel();zoomLabel();nearBy=null;pads.relabel()})
-street.onHit(v=>{sound.thump(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
+street.onHit(v=>{sound.thump(v);delivery.knock(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
 el('reset').onclick=()=>{reset();canvas.focus()}
 const stops=projects.filter(project=>project.stop).map(project=>{
  const [x,z]=place(project.x,0)
@@ -469,7 +470,7 @@ window.onkeydown=e=>{
  if(k==='h'||k==='?'){guide.open('home');clear();return}
  if(k==='l'){toggleSound();return}
  if(flight){if(k==='escape'||k==='e')land();return}
- if(race.key(k)){e.preventDefault();return}
+ if(race.key(k)||delivery.key(k)){e.preventDefault();return}
  if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if((k==='e'||(e.key==='Enter'&&!e.target.closest?.('button,a,input,select,textarea')))&&!e.repeat)visit();if(k==='r')reset()
 }
 window.onkeyup=e=>keys.delete(key(e))
@@ -487,7 +488,7 @@ const lapse=createTimelapse(renderer,canvas.parentElement,tr);let lapseOn=false
 const FLIGHT=530 // TPE → BNE, 8 h 50 min
 const angleDamp=(a,b,k,dt)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*(1-Math.exp(-k*dt))
 function board(){
- race.cancel() // boarding the plane ends a race
+ race.cancel();delivery.cancel(tr('Shift ended: you flew off','飛走了，已收工')) // boarding the plane ends a race or a shift
  const fromI=planeAt,from=world.islands[fromI].runway,to=world.islands[1-fromI].runway
  const full=localStorage.getItem('ride-flown')!=='1';localStorage.setItem('ride-flown','1')
  const {x,z}=bike.position
@@ -591,7 +592,7 @@ function update(now){
  // A cat or dog in the way: the bike brakes for it by itself, then only creeps until it moves off.
  const gap=strays.ahead(bike.position.x,bike.position.z,heading,speed||gas*.01)
  if(gap!==null&&Math.abs(speed)>.4&&gap<.5+speed*speed/16+Math.abs(speed)*.2){gas=speed>0?-1:1;yieldNote()}
- if(race.frozen)gas=0 // the race question and the countdown hold the bike on the line
+ if(race.frozen||delivery.frozen)gas=0 // the race (or shift) question and the countdown hold the bike on the line
  // Throttle pulls hardest from low speed, the brake bites before reverse, and the bike coasts down.
  let accel
  // A 打檔車 has no reverse gear: backing up is walking it with both feet, so it stays slow.
@@ -601,7 +602,7 @@ function update(now){
  accel-=6.9*Math.sin(tilt) // hills: climbing slows the bike, and it rolls back down if you let go
  const before=speed;speed=T.MathUtils.clamp(speed+accel*dt,-1.3,9.6)
  if(gap!==null&&speed>0)speed=Math.min(speed,gap<.15?0:gap<1.2?.45:speed)
- if(race.frozen)speed=0
+ if(race.frozen||delivery.frozen)speed=0
  // Steering eases in, grips best at mid speed and leans the bike into the turn.
  steer=T.MathUtils.damp(steer,turn,10,dt)
  const pace=Math.abs(speed),grip=T.MathUtils.clamp(pace/1.8,0,1)*(1-.4*T.MathUtils.clamp((pace-4)/5,0,1))
@@ -621,7 +622,7 @@ function update(now){
    if(ground.tooSteep(nx,nz))warnSteep()
    if(go(nx,z)){bike.position.x=nx;speed*=1-2*dt}
    else if(go(x,nz)){bike.position.z=nz;speed*=1-2*dt}
-   else{if(Math.abs(speed)>2.5){sound.thump(Math.abs(speed)*.5);if(!reduceMotion)shake=Math.min(.4,shake+.15)}speed*=-.2}
+   else{if(Math.abs(speed)>2.5){sound.thump(Math.abs(speed)*.5);delivery.knock(Math.abs(speed));if(!reduceMotion)shake=Math.min(.4,shake+.15)}speed*=-.2}
   }
  }
  const leanTo=T.MathUtils.clamp(-Math.atan(speed*yaw/9.8)*1.7,-.5,.5)+henryOut.lean // and onto his foot when he stops
@@ -683,7 +684,9 @@ function update(now){
  // A project board plays while the bike stands in its square.
  const pad=pads.at(x,z)
  if(pads.step(dt,pad,pace<.35&&gas<=0,x,z))dirty=true
- if(race.step(dt,{x,z,pace,gas}))dirty=true
+ // The race and a delivery shift never run together: each square stays dark while the other is on.
+ if(!delivery.active&&race.step(dt,{x,z,pace,gas}))dirty=true
+ if(delivery.step(dt,{x,z,pace,gas,blocked:race.racing||race.frozen}))dirty=true
  let s=pad?{pad,name:'↗ '+pad.title}:stops.find(s=>Math.abs(x-s.x)<2.25&&z-s.z<3.25&&z-s.z>-1)
  const [gx,gz]=parked(gateLocal)
  if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+tr(['Fly to Taiwan','Fly to Brisbane'][1-planeAt]+' (E)','飛往'+world.islands[1-planeAt].name+'（E）')}
@@ -743,7 +746,8 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},get van(){return van},get ferry(){return ferry},get bats(){return bats},race} // for manual and scripted checks
+const delivery=createDelivery({scene,ground,host:canvas.parentElement,say,bike,camera,canvas});blocks.push(...delivery.rects)
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},get van(){return van},get ferry(){return ferry},get bats(){return bats},race,delivery} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
 // Birds land on the trees Blender planted (their tops measured there) and on the street lamps.

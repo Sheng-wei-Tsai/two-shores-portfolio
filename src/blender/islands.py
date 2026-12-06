@@ -356,29 +356,18 @@ for i, x in enumerate([10.2, 14.4, 18.6]):
     block("Vermilion lacquer", x + 1.2, x + 2.6, -6.8, -6.77, 0, 1.4)
     COLLIDE["rects"].append([round(x - .1, 2), round(x + 3.9, 2), -10.6, -6.4])
 
-# ---------- Taiwan: rice paddies ----------
-px0, px1, pz0, pz1 = TW["blocks"][1]
-cols, rows = 4, 3
-for i in range(cols):
-    for j in range(rows):
-        a0, a1 = px0 + i * (px1 - px0) / cols, px0 + (i + 1) * (px1 - px0) / cols
-        b0, b1 = pz0 + j * (pz1 - pz0) / rows, pz0 + (j + 1) * (pz1 - pz0) / rows
-        block("Island grass • Taiwan", a0, a1, b0, b0 + .3, 0, .14)  # dikes
-        block("Island grass • Taiwan", a0, a0 + .3, b0, b1, 0, .14)
-        up("Paddy water", [P(a0 + .3, b0 + .3, .04), P(a1, b0 + .3, .04), P(a1, b1, .04), P(a0 + .3, b1, .04)])
-        z = b0 + .7
-        while z < b1 - .3:
-            block("Rice shoots", a0 + .6, a1 - .3, z, z + .12, .04, .2 + .04 * ((i + j) % 2))
-            z += .55
-block("Island grass • Taiwan", px0, px1, pz1 - .3, pz1, 0, .14)
-block("Island grass • Taiwan", px1 - .3, px1, pz0, pz1, 0, .14)
-# A brick farm shed on the corner of the paddies.
+# ---------- Taiwan: the delivery hub (外送站) ----------
+# Where the rice paddies were: a paved yard (it is in TW["paved"]) open to the road. Its kiosks,
+# scooters and dispatch board are built at runtime by src/delivery.js.
+px0, px1, pz0, pz1 = TW["hub"]
+pz0 = 11  # the shed keeps its old corner
+# A brick farm shed on the corner of the hub.
 block("Faded apricot stucco", px1 + .6, px1 + 4.6, pz0 + 1, pz0 + 4, 0, 2.6)
 prism("Oxide iron roof", [(px1 + .4, pz0 + .8), (px1 + 4.8, pz0 + .8), (px1 + 4.8, pz0 + 4.2), (px1 + .4, pz0 + 4.2)], 2.6, 2.72)
 COLLIDE["rects"].append([px1 + .6, px1 + 4.6, pz0 + 1, pz0 + 4])
 
 # ---------- Taiwan: neighbourhood temple ----------
-tx0, tx1, tz0, tz1 = TW["blocks"][2]
+tx0, tx1, tz0, tz1 = TW["blocks"][1]
 tc = (tx0 + tx1) / 2
 block("Washed terrazzo", tx0, tx1, tz0, tz1, 0, .45)
 block("Washed terrazzo", tc - 1.6, tc + 1.6, tz0 - 1.2, tz0, 0, .25)  # steps
