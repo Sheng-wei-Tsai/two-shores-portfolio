@@ -62,9 +62,45 @@ export function createNatureSound(ctx){
   for(let i=0;i<n;i++){
    const s=t+i*(.09+Math.random()*.08),d=.05+Math.random()*.07,o=ctx.createOscillator(),g=ctx.createGain(),f=f0*(.9+Math.random()*.25)
    o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.45,s+d*.6);o.frequency.exponentialRampToValueAtTime(f*1.1,s+d)
-   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16*level,s+.012);g.gain.exponentialRampToValueAtTime(.001,s+d)
+   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.08*level,s+.012);g.gain.exponentialRampToValueAtTime(.001,s+d)
    o.connect(g).connect(pan);o.start(s);o.stop(s+d+.02)
   }
+ }
+ // The named birds (src/birds.js): one call each, built from short notes. note() is one tone gliding
+ // from f0 to f1 over dur, through an optional bandpass; harsh calls add noise for grit.
+ const callBus=layer();callBus.gain.value=1
+ function note(dest,s,f0,f1,dur,{type='sine',level=1,band=0,q=1,grit=0,attack=.01}={}){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type
+  o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(Math.max(f1,20),s+dur)
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(level,s+Math.min(attack,dur*.4));g.gain.exponentialRampToValueAtTime(.001,s+dur)
+  let head=o
+  if(grit){const n=ctx.createBufferSource(),ng=gain(grit);n.buffer=white;n.start(s,Math.random()*3);n.stop(s+dur+.02);n.connect(ng).connect(g)}
+  if(band){const b=filter('bandpass',band,q);o.connect(b);head=b}
+  head.connect(g);g.connect(dest);o.start(s);o.stop(s+dur+.02)
+ }
+ const r=(a,b)=>a+Math.random()*(b-a)
+ const CALLS={
+  // 台灣藍鵲: a harsh, rasping "kyak-kyak-kyak".
+  bluemagpie:(d,t)=>{for(let i=0;i<3+Math.floor(r(0,3));i++)note(d,t+i*.14,1500,1100,.09,{type:'sawtooth',band:1600,q:2,grit:.4,level:.7})},
+  // 五色鳥: hollow, steady "ko-ko-ko-ko", like a temple woodblock.
+  barbet:(d,t)=>{const f=r(560,640);for(let i=0;i<6+Math.floor(r(0,6));i++)note(d,t+i*.32,f,f*.92,.11,{type:'triangle',level:.9,attack:.005})},
+  // 帝雉: a few low, soft clucks.
+  pheasant:(d,t)=>{for(let i=0;i<2;i++)note(d,t+i*.22,700,520,.07,{type:'triangle',band:800,q:3,level:.8})},
+  // 烏頭翁: a bright three- or four-note phrase, "chi-chi-wee".
+  bulbul:(d,t)=>{const f=r(2200,2600);[[1,1.1],[1.05,.95],[.9,1.35],[1.2,1.05]].slice(0,3+Math.floor(r(0,2))).forEach(([a,b],i)=>note(d,t+i*.13,f*a,f*b,.1,{level:.6}))},
+  // 小白鷺: a rough, croaking "aaah".
+  egret:(d,t)=>note(d,t,420,330,.32,{type:'sawtooth',band:700,q:1.5,grit:.6,level:.6}),
+  // 白䴉: a nasal grunt or two.
+  ibis:(d,t)=>{for(let i=0;i<1+Math.floor(r(0,2));i++)note(d,t+i*.3,260,210,.18,{type:'sawtooth',band:600,q:2.5,grit:.3,level:.8})},
+  // 葵花鳳頭鸚鵡: a loud, grating screech.
+  cockatoo:(d,t)=>{note(d,t,1900,1500,.55,{type:'sawtooth',band:2200,q:1.2,grit:1,level:.9,attack:.03});note(d,t,2600,2100,.5,{type:'square',band:2800,q:4,level:.25})},
+  // 彩虹吸蜜鸚鵡: shrill, rapid screeches, several birds at once.
+  lorikeet:(d,t)=>{for(let i=0;i<4+Math.floor(r(0,5));i++)note(d,t+i*r(.07,.12),r(3600,4600),r(3200,4000),.06,{type:'square',band:4000,q:3,level:.35})},
+  // 笑翠鳥: the laugh, a chuckle building to "koo-koo-kaa-kaa" and dying away.
+  kookaburra:(d,t)=>{const n=16+Math.floor(r(0,8));let s=t
+   for(let i=0;i<n;i++){const k=i/n,up=Math.sin(k*Math.PI),f=700+700*up+(i%2?250:0);note(d,s,f,f*.85,.08,{type:'sawtooth',band:f*1.2,q:2.5,grit:.2,level:.25+.6*up});s+=.13-.05*up}},
+  // 澳洲喜鵲: a fluting, warbled carol.
+  magpie:(d,t)=>{let s=t;for(let i=0;i<5+Math.floor(r(0,4));i++){const f=r(700,1900),dur=r(.12,.28);note(d,s,f,f*r(.8,1.3),dur,{type:'triangle',level:.6,attack:.03});note(d,s,f*2,f*2*r(.8,1.2),dur,{level:.15,attack:.03});s+=dur*r(.8,1)}},
  }
  // The jet: a roar whose band rises with the spool, a low rumble and a faint turbine whine.
  const roar=layer(),roarF=filter('bandpass',800,.9),rumble=layer(),whine=layer(),whineO=osc(900,'sawtooth')
@@ -91,6 +127,14 @@ export function createNatureSound(ctx){
    }
    birdLevel=mix.birds
    if(birdLevel>.03&&(birdWait-=dt)<=0){phrase(t,birdLevel);birdWait=(1+3*Math.random())/Math.max(birdLevel,.25)}
+  },
+  // A bird call: id from src/bird-mix.js, pan -1..1 (left..right on screen), gain 0..1 with distance.
+  // alarm: the flock is going up (a louder, quicker version where the species has one).
+  call(id,pan,level,alarm=false){
+   if(!CALLS[id]||ctx.state!=='running'||level<.02)return
+   const p=ctx.createStereoPanner(),g=gain(.22*Math.min(1,level)*(alarm?1.3:1));p.pan.value=Math.max(-1,Math.min(1,pan))
+   g.connect(p).connect(callBus);CALLS[id](g,ctx.currentTime+.02)
+   setTimeout(()=>p.disconnect(),5000)
   },
   // A roll of thunder `delay` seconds from now; strength 0..1 from the rain.
   thunder(delay,strength){

@@ -13,6 +13,7 @@ import { createGround } from './ground.js'
 import { createRider } from './rider-rig.js'
 import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
+import { createBirds } from './birds.js'
 import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 import { makeFlight } from './flight.js'
@@ -635,6 +636,7 @@ function update(now){
  bike.updateMatrixWorld(true)
  henryOut=henry.update(dt,{speed,gas,steer,lean,rise})
  if(started&&strays.step(dt,bike.position,speed,heading,gas,performance.now()/1000))dirty=true
+ if(birds.step(dt,{bike:bike.position,speed,gas,hour:minutes/60,season:season(),rain:wx.rain,fog:wx.fog,island:zone,reduced:reduceMotion,still:!motion,started}))dirty=true
  if(henryOut.busy)dirty=true
  if(henryOut.clunk)sound.clunk()
  brakeLamp.material.emissiveIntensity=.15+henryOut.brake*3.2
@@ -710,10 +712,18 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},race} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
-const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group])
+// Birds land on the trees Blender planted (their tops measured there) and on the street lamps.
+const perches=[...JSON.parse(extras.perches??'[]').map(([x,z,y,kind])=>({x,z,y,kind})),...JSON.parse(extras.lamps).filter(l=>l[3]!=='shop').map(([x,y,z])=>({x,z,y:y+.12,kind:'lamp'}))]
+const stand=(h,x,z)=>h==='mountain'?ground.height(x,z)>2:h==='shore'?(c=>c>.4&&c<3)(coastDist(shores,x,z))&&ground.height(x,z)<1:free(x,z)
+const birds=createBirds({scene,ground,perches,stand,onCall:(id,x,y,z,alarm)=>{
+ if(!nature||!started||sound.muted)return
+ const d=Math.hypot(x-bike.position.x,z-bike.position.z),level=Math.max(0,1-d/45)**1.5
+ nature.call(id,((x-focus.x)*Math.cos(bearing)-(z-focus.z)*Math.sin(bearing))/18,level,alarm) // pan: left or right of the screen
+}})
+const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group])
 document.addEventListener('visibilitychange',()=>{clear();sound.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){dirty=true;raf=requestAnimationFrame(update)}})
 clipWorld(scene,bike)
 renderer.compile(scene,camera)
