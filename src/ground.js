@@ -8,7 +8,7 @@ export function inside(poly,x,z){
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [x0,z0]=poly[i],[x1,z1]=poly[j];if((z0>z)!==(z1>z)&&x<x0+(z-z0)*(x1-x0)/(z1-z0))hit=!hit}
  return hit
 }
-function edgeDist(poly,x,z){
+export function edgeDist(poly,x,z){
  let best=1e9
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
   const [x0,z0]=poly[j],[x1,z1]=poly[i],dx=x1-x0,dz=z1-z0

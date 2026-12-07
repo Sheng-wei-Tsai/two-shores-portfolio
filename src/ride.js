@@ -19,6 +19,8 @@ import { makeFlight } from './flight.js'
 import { createTimelapse } from './timelapse.js'
 import { monthAt, seasonOf, sunShift, MID, createDirector, treeLook, TREES, PETALS, SEASON_NAMES, STATE_NAMES } from './season.js'
 import { createWeather } from './weather.js'
+import { createNatureSound } from './nature-sound.js'
+import { coastDist, natureMix, jetMix, thunderDelay } from './sound-mix.js'
 import { t as tr, onLang, setLang, lang } from './lang.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
@@ -29,6 +31,9 @@ const islandAt=z=>z<68?0:1
 const near=(a,b)=>Math.abs(a-b)<.01
 const quay=(a,b)=>(near(a[0],b[0])&&(near(a[0],57.2)||near(a[0],48.6)))||(a[0]>57.3&&b[0]>57.3&&a[1]>108&&a[1]<122&&b[1]>108&&b[1]<122)||(near(a[0],76.95)&&near(b[0],76.95))
 const sound=createEngineSound()
+// Wind, rain, surf, insects, birds and the airliner: built once the first gesture has made the context.
+let nature=null,heard=null,jetPhase=null,jetU=0
+const shores=world.islands.flatMap(i=>[i.land,i.bank].filter(Boolean))
 let startNow=()=>{}
 const intro=createIntro({sound,onStart:()=>startNow()})
 
@@ -488,7 +493,7 @@ function arrive(f){
 function land(){ // also used to skip: put the bike at the far gate
  const f=flight,to=f?1-f.fromI:planeAt
  if(f)arrive(f)
- flight=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true;setGear(1);lapse.hide();lapseOn=false
+ flight=null;jetPhase=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true;setGear(1);lapse.hide();lapseOn=false
  park(to);const [x,z]=parked(gateLocal);moveTo(x,z,0)
  if(f)say(tr(`8 h 50 min later · ${PLACES[to][0]} ${clock(minutes)}`,`8 小時 50 分後 · ${PLACES[to][1]} ${clock(minutes)}`),3600)
 }
@@ -522,6 +527,7 @@ function stepFlight(dt){
  const f=flight;f.t+=dt
  if(f.t>=f.path.T){land();return false}
  const s=f.path.at(f.t)
+ jetPhase=s.phase;jetU=(f.t-f.path.times[s.phase])/f.path.phases[s.phase]
  stairs.visible=s.stairs
  if(s.phase==='board')stepBoarding(f,s.boardU,dt)
  else{
@@ -562,6 +568,7 @@ function update(now){
   wx=director.step(dt,{island:zone,season:season(),hour:minutes/60,motion:on})
   if(wx.state!==was||wx.flash||litWx.flash||Math.abs(wx.cover-litWx.cover)>.01||Math.abs(wx.fog-litWx.fog)>.01||Math.abs(wx.wind-litWx.wind)>.02)lighting()
   weather.update(dt,wx,focus,on,PETALS[zone][season()],renderer.getPixelRatio())
+  if(wx.thunder&&nature)nature.thunder(thunderDelay(Math.random()),wx.rain)
  }
  let target
  if(flight&&stepFlight(dt)){
@@ -660,6 +667,13 @@ function update(now){
  const {w:vw,h:vh}=view,fit=live?Math.min(1,Math.max(6.6,(4.4/(vw<vh?.8:.62))*vh/vw)/(viewSpan(vw,vh)/zoom)):1
  if(Math.abs(boardFit-fit)>.0005){boardFit=T.MathUtils.damp(boardFit,fit,2.2,dt);frame()}
  }
+ // Sound of the place: where the rider is (in the plane once boarded), the weather, season and hour.
+ if(!nature&&sound.ctx)nature=createNatureSound(sound.ctx)
+ if(nature&&started){
+  const inPlane=jetPhase&&jetPhase!=='board',p=inPlane?plane.position:bike.position
+  heard={mix:natureMix({wind:wx.wind,rain:wx.rain,season:season(),hour:minutes/60,coast:coastDist(shores,p.x,p.z),height:p.y,duck:inPlane?1:0}),jet:jetMix(jetPhase,jetU)}
+  nature.update(heard.mix,heard.jet,dt,sound.muted)
+ }
  if(focus.distanceToSquared(target)>.00001){focus.lerp(target,1-Math.exp(-(flight?3:4)*dt));dirty=true}
  // The camera looks about 40° down, and climbs (up to about 80°) whenever a roof, wall or tree
  // would stand between it and the rider; it settles back slowly once the view is clear.
@@ -694,7 +708,7 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
 const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group])
