@@ -84,20 +84,20 @@ export function createStrays({scene,ground,free}){
   const bdx=Math.cos(heading),bdz=-Math.sin(heading)
   for(const a of list){
    const ox=a.x-bx,oz=a.z-by,dist=Math.hypot(ox,oz)
-   if(dist>40&&a.state!=='flee')continue // far away: stay put until the bike comes back
+   if(dist>40&&a.state!=='flee')continue // (a flee always finishes, wherever the bike is) // far away: stay put until the bike comes back
    busy=true
    a.timer-=dt
    // A bike coming at them fast, or revving right beside them: scatter away from it.
    const coming=speed>1.2&&dist<5&&(ox*bdx+oz*bdz)>0,revving=gas>0&&dist<2.6
    if((coming||revving)&&a.state!=='flee'){a.state='flee';a.timer=1.2+Math.random()*.8;if(a.cat&&a.y<.01)a.vy=1.6}
    if(a.timer<=0){
-    if(a.state==='flee'||a.state==='walk'||a.state==='visit'){a.state='sit';a.timer=2+Math.random()*5}
+    if(a.state==='flee'||a.state==='walk'||a.state==='visit'){a.state='sit';a.timer=2+Math.random()*5;a.from=null}
     else if(!a.cat&&dist<6&&Math.abs(speed)<.2&&Math.random()<.5){a.state='visit';a.timer=4} // dogs come to say hello
     else{a.state='walk';a.target=pick(a);a.timer=6}
    }
    // Desired velocity for the state; the animal accelerates toward it (no instant turns).
    let wx=0,wz=0
-   if(a.state==='flee'){const k=a.run/Math.max(dist,.01);wx=ox*k;wz=oz*k}
+   if(a.state==='flee'){const fx=a.x-(a.from?.[0]??bx),fz=a.z-(a.from?.[1]??by),k=a.run/Math.max(Math.hypot(fx,fz),.01);wx=fx*k;wz=fz*k}
    else if(a.state==='walk'){const tx=a.target[0]-a.x,tz=a.target[1]-a.z,d=Math.hypot(tx,tz);if(d<.3){a.timer=0}else{wx=tx/d*a.walk;wz=tz/d*a.walk}}
    else if(a.state==='visit'){const d=dist-1.9;if(d>.1){wx=-ox/dist*a.walk;wz=-oz/dist*a.walk}}
    for(const b of list){if(b===a)continue;const sx=a.x-b.x,sz=a.z-b.z,d=Math.hypot(sx,sz),min=a.r+b.r+.15;if(d<min&&d>1e-4){wx+=sx/d*(min-d)*6;wz+=sz/d*(min-d)*6}}
@@ -127,5 +127,7 @@ export function createStrays({scene,ground,free}){
   }
   return busy
  }
- return {group,list,ahead,step}
+ // Something big coming (the garbage truck): animals within r of (x, z) run from it.
+ function scare(x,z,r=4){for(const a of list)if(Math.hypot(a.x-x,a.z-z)<r&&a.state!=='flee'){a.state='flee';a.timer=1.4+Math.random()*.6;a.from=[x,z]}}
+ return {group,list,ahead,step,scare}
 }

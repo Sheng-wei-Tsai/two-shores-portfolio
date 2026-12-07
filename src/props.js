@@ -40,9 +40,23 @@ function built(parts){
  return {group,size:box.getSize(new T.Vector3())}
 }
 
+// A Brisbane wheelie bin: dark green body on two wheels, and a lid (red for rubbish, yellow for
+// recycling) hinged at the back, so an ibis can tip it open. The front faces -z (the road).
+function wheelie(lidColor){
+ const group=new T.Group(),m=c=>new T.MeshStandardMaterial({color:c,roughness:.75})
+ const body=new T.Mesh(new T.BoxGeometry(.58,.9,.68),m(0x2f5a3c));body.position.y=-.03
+ const lid=new T.Mesh(new T.BoxGeometry(.62,.05,.74),m(lidColor));lid.position.set(0,.025,-.36)
+ const hinge=new T.Group();hinge.position.set(0,.42,.36);hinge.add(lid)
+ const wheels=new T.Mesh(new T.CylinderGeometry(.1,.1,.66,10).rotateZ(Math.PI/2),m(0x1d1f1f));wheels.position.set(0,-.38,.3)
+ for(const o of [body,lid,wheels]){o.castShadow=o.receiveShadow=true}
+ group.add(body,hinge,wheels)
+ return {group,size:new T.Vector3(.62,.96,.74),lid:hinge}
+}
+
 // `place(x,z)` maps the street file's strip coordinates to the world (its Brisbane half sits on the
 // Australian island).
-export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
+// bins: [[x, z, 'red'|'yellow']] wheelie bins on the island ground (world coordinates).
+export function createProps(scene,model,place=(x,z)=>[x,z],letters=[],bins=[]){
  const world=new C.World({gravity:new C.Vec3(0,-9.8,0),allowSleep:true})
  world.broadphase=new C.SAPBroadphase(world)
  world.defaultContactMaterial.friction=.45
@@ -112,6 +126,9 @@ export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
  for(const [x,z] of [[-15,2.5],[-14,2.5],[-13,2.5],[19,3],[19.8,3.6],[20.6,4.2],[33.5,2.8]])add(clone(cone),...place(x,z),{mass:.5,shape:coneShape})
  for(const [x,z,yaw] of [[24.4,.4,0],[25,.4,.1],[32.6,.4,-.1]])add(clone(bin),...place(x,z),{mass:3,yaw})
 
+ // Brisbane's bins out on the kerb: knock them over and they stand back up on reset.
+ const wheelies=bins.map(([x,z,lid])=>{const w=wheelie(lid==='yellow'?0xe8c23a:0xc23b2d);const body=add(w,x,z,{mass:3,y:w.size.y/2+.002});return {x,z,lid:w.lid,body,open:0}})
+
  // HENRY TSAI: each letter stands on the island grass (top at y 0) and topples when ridden into.
  for(const letter of letters){
   const baked=bake([letter])
@@ -121,10 +138,12 @@ export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
  // The bike is a kinematic box: it shoves props aside without being stopped by them.
  const bikeBody=new C.Body({type:C.Body.KINEMATIC,shape:new C.Box(new C.Vec3(.95,.55,.26)),allowSleep:false})
  world.addBody(bikeBody)
- const up=new C.Vec3(0,1,0)
+ const up=new C.Vec3(0,1,0),movers=[]
 
  return {
-  props,bikeBody,
+  props,bikeBody,bins:wheelies,
+  // Lids: open (0..1) for the bins an ibis is at, while the bin stands; they ease open and shut.
+  lids(dt,at){for(const b of wheelies){const up=b.body.quaternion.vmult(new C.Vec3(0,1,0)).y>.9,want=up&&at(b)?1:0;b.open+=(want-b.open)*Math.min(1,dt*(want?3:5));b.lid.rotation.x=b.open*.7}},
   onHit(fn){bikeBody.addEventListener('collide',e=>{
    const v=Math.abs(e.contact.getImpactVelocityAlongNormal());if(v<.6||e.body.type!==C.Body.DYNAMIC)return
    // A hop, a tip away from the bike and a little spin, so props tumble instead of sliding like crates.
@@ -135,9 +154,16 @@ export function createProps(scene,model,place=(x,z)=>[x,z],letters=[]){
    b.angularVelocity.set(b.angularVelocity.x+vz/len*tip+r(),b.angularVelocity.y+r()*.5,b.angularVelocity.z-vx/len*tip+r())
    fn(v)
   })},
+  // A kinematic box that drives through the props (the garbage truck): half extents in metres.
+  // set(x, z, heading, speed) each frame; the props are shoved aside as it passes.
+  mover(hx,hy,hz){
+   const body=new C.Body({type:C.Body.KINEMATIC,shape:new C.Box(new C.Vec3(hx,hy,hz)),allowSleep:false})
+   world.addBody(body);const m={moving:false,set(x,z,h,v){body.position.set(x,hy,z);body.quaternion.setFromAxisAngle(up,h);body.velocity.set(Math.cos(h)*v,0,-Math.sin(h)*v);m.moving=v>.01}}
+   movers.push(m);return m
+  },
   // Returns true when anything moved, so the caller knows to render.
   step(dt,bike,speed,heading){
-   const moving=Math.abs(speed)>.01
+   const moving=Math.abs(speed)>.01||movers.some(m=>m.moving)
    bikeBody.position.set(bike.position.x,.6,bike.position.z)
    bikeBody.quaternion.setFromAxisAngle(up,heading)
    bikeBody.velocity.set(Math.cos(heading)*speed,0,-Math.sin(heading)*speed)

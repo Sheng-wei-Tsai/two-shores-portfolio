@@ -26,6 +26,7 @@ export function createEngineSound(){
  }
  return {
   start,
+  get ctx(){return ctx}, // shared with src/nature-sound.js
   get muted(){return muted},
   toggle(){muted=!muted;localStorage.setItem('ride-muted',muted?'1':'0');if(!muted)start();return muted},
   // rpm (0..1.2) comes from the gearbox: it climbs through each gear and drops at every shift.

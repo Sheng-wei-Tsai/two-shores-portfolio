@@ -7,13 +7,29 @@ import { createProps } from './props.js'
 import { createEngineSound } from './engine-sound.js'
 import { fx, patch, createGrass, createSurf } from './fx.js'
 import { createPads } from './pads.js'
+import boards from './boards.json'
 import { createIntro, createGuide } from './guide.js'
 import { createGround } from './ground.js'
 import { createRider } from './rider-rig.js'
 import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
+import { createBirds } from './birds.js'
+import { createTruck } from './truck.js'
+import { createVan } from './van.js'
+import { createFerry } from './ferry.js'
+import { createBats } from './bats.js'
+import { createTruckSound } from './truck-sound.js'
+import { musicLevel } from './truck-mix.js'
+import { GREENSLEEVES, SIXTEENTH as VAN_SIXTEENTH } from './van-mix.js'
 import { createRace } from './race.js'
+import { createDelivery } from './delivery.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
+import { makeFlight } from './flight.js'
+import { createTimelapse } from './timelapse.js'
+import { monthAt, seasonOf, sunShift, MID, createDirector, treeLook, TREES, PETALS, SEASON_NAMES, STATE_NAMES } from './season.js'
+import { createWeather } from './weather.js'
+import { createNatureSound } from './nature-sound.js'
+import { coastDist, natureMix, jetMix, thunderDelay } from './sound-mix.js'
 import { t as tr, onLang, setLang, lang } from './lang.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
@@ -24,6 +40,9 @@ const islandAt=z=>z<68?0:1
 const near=(a,b)=>Math.abs(a-b)<.01
 const quay=(a,b)=>(near(a[0],b[0])&&(near(a[0],57.2)||near(a[0],48.6)))||(a[0]>57.3&&b[0]>57.3&&a[1]>108&&a[1]<122&&b[1]>108&&b[1]<122)||(near(a[0],76.95)&&near(b[0],76.95))
 const sound=createEngineSound()
+// Wind, rain, surf, insects, birds and the airliner: built once the first gesture has made the context.
+let nature=null,heard=null,jetPhase=null,jetU=0
+const shores=world.islands.flatMap(i=>[i.land,i.bank].filter(Boolean))
 let startNow=()=>{}
 const intro=createIntro({sound,onStart:()=>startNow()})
 
@@ -62,7 +81,10 @@ for(const root of [model,dexing,islandFile])root.traverse(o=>{
  if(name==='Dexing road paint')Object.assign(o.material,{transparent:false,alphaTest:.5})
 })
 // Leaves and rice sway; the river, paddies and lagoon ripple.
-const WIND={'Palm leaf':[.13,1.5,4],'Banana leaf':[.1,.8,2],'Banyan leaf':[.1,1.4,3],'Gum leaf':[.1,1.5,3],'Jacaranda bloom':[.1,1.5,3],'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
+const WIND={'Palm leaf':[.13,1.5,4],'Banana leaf':[.1,.8,2],'Banyan leaf':[.1,1.4,3],'Gum leaf':[.1,1.5,3],'Jacaranda bloom':[.1,1.5,3],'Jacaranda crown':[.1,1.5,3],
+ 'Kapok leaf':[.08,3,3],'Kapok bloom':[.06,3,3],'Cherry leaf':[.1,1.2,2],'Cherry bloom':[.1,1.2,2],'Flame leaf':[.1,2,2],'Flame bloom':[.1,2,2],'Poinciana leaf':[.1,2,2],'Poinciana bloom':[.1,2,2],
+ 'Tung leaf':[.1,1.5,3],'Tung bloom':[.1,1.5,3],'Sweetgum leaf':[.1,1.5,3],'Frangipani leaf':[.08,1.5,2],'Frangipani bloom':[.08,1.5,2],'Bottlebrush leaf':[.12,1,2],'Bottlebrush bloom':[.12,1,2],'Wattle leaf':[.1,1,2],'Wattle bloom':[.1,1,2],
+ 'Shrub leaf':[.05,.6,1],'Azalea bloom':[.05,.6,1],'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
 const WATER={'Brisbane River glaze':[0,.45,.14],'Paddy water':[0,0,.05],'Lagoon water':[0,0,.1]}
 for(const [name,m] of mats)patch(m,{wind:WIND[name]??null,water:WATER[name]??null})
 // The market's motorbike shop is 坤鴻機車 now: drop the old lettering for the islands file's.
@@ -72,7 +94,7 @@ model.getObjectByName('Wolf125')?.removeFromParent()
 const riderRoot=bike.children.find(o=>o.name.startsWith('Rider'))
 const islandRoot=islandFile.getObjectByName('Islands'),extras=islandRoot.userData
 const regions=[islandRoot.getObjectByName('Taiwan'),islandRoot.getObjectByName('Australia')]
-const plane=islandRoot.getObjectByName('Airliner'),stairs=plane.getObjectByName('Airliner_stairs'),clouds=islandRoot.getObjectByName('Clouds')
+const plane=islandRoot.getObjectByName('Airliner'),stairs=plane.getObjectByName('Airliner_stairs'),gear=plane.getObjectByName('Airliner_gear'),clouds=islandRoot.getObjectByName('Clouds')
 const boats=islandRoot.getObjectByName('Boats'),letters=[...(islandRoot.getObjectByName('Name_letters')?.children??[])]
 model.add(...dexing.children)
 {
@@ -106,7 +128,9 @@ function batch(root,skip){
   const mesh=new T.Mesh(mergeGeometries(items),m);mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);items.forEach(g=>g.dispose())
  }
 }
-const street=createProps(scene,model,place,letters) // lifts the stools, parked bikes and letters out before batching
+// Brisbane's wheelie bins out on the kerb of the Queenslanders' street, in pairs: rubbish and recycling.
+const BINS=[[32,124,'red'],[32.7,124,'yellow'],[39.8,121.85,'red'],[40.5,121.85,'yellow'],[46.9,121.85,'red'],[47.6,121.85,'yellow']]
+const street=createProps(scene,model,place,letters,BINS) // lifts the stools, parked bikes and letters out before batching
 for(const region of regions)batch(region,null)
 const wheels=[-.74,.78].map(x=>{
  const pivot=new T.Group();pivot.position.set(x,.355,0);bike.add(pivot)
@@ -131,7 +155,9 @@ batch(bike,[riderRoot,bars]) // Henry and the front end stay apart so they can m
 batch(bars,null)
 for(const wheel of wheels){bike.add(wheel);batch(wheel,null)}
 bars.attach(wheels[1])
-batch(plane,stairs);batch(stairs,null);batch(clouds,null)
+batch(plane,[stairs,gear]);batch(stairs,null);if(gear)batch(gear,null);batch(clouds,null)
+// Gear: 1 down, 0 folded up into the belly. (A cached older islands.glb has no gear node.)
+const setGear=k=>{if(!gear)return;gear.visible=k>.01;gear.scale.y=Math.max(k,.01);gear.position.y=1.15*(1-k)}
 clouds.traverse(o=>{if(o.isMesh)o.castShadow=false})
 scene.add(model,plane,clouds);clouds.visible=false
 plane.rotation.order='YZX' // heading, then pitch, then bank
@@ -153,8 +179,8 @@ if(extras.lighthouse){
  for(const a of [0,Math.PI]){const m=new T.Mesh(cone,glow);m.rotation.y=a;m.rotation.z=-.06;beam.add(m)}
  beam.userData.glow=glow;beam.visible=false;scene.add(beam)
 }
-// Project squares that open GitHub links.
-const pads=createPads(scene,world.pads)
+// Project squares: stop in one and its board plays; Enter, E, the button or a tap opens GitHub.
+const pads=createPads(scene,world.pads,{boards,base:new URL('./assets/',location.href),still:matchMedia('(prefers-reduced-motion: reduce)').matches,tr,lang:()=>lang,bike:()=>bike.position,world,projects})
 // Exhaust puffs: one instanced draw call, scaled to zero when unused.
 const PUFFS=24,puffs=new T.InstancedMesh(new T.IcosahedronGeometry(.07,1),new T.MeshStandardMaterial({color:0xf6f1e8,roughness:1,transparent:true,opacity:.45,depthWrite:false}),PUFFS)
 puffs.frustumCulled=false;scene.add(puffs)
@@ -219,33 +245,72 @@ const DAWN=['#b6a3a9','#ffb98f','#e8cfe0','#85808f',2.4,1.45,1.4,'#41778f',.55]
 const DAY=['#c0c0b2','#fff0d6','#e9ece2','#958f86',3.4,1.22,.3,'#4f9aa6',0]
 const GOLD=['#c3b4a0','#ffdaac','#fbe8ce','#a2958d',3.6,1.64,.45,'#4f97a0',.08]
 const DUSK=['#9d929b','#ff9c62','#e6c8e4','#787586',2.7,1.55,1.6,'#3c6f86',.55]
-const KEYS=[[0,NIGHT],[315,NIGHT],[375,DAWN],[450,DAY],[960,DAY],[1050,GOLD],[1110,DUSK],[1170,NIGHT],[1440,NIGHT]]
+// Summer mornings come earlier and evenings later; winter the other way (sunShift in src/season.js).
+const keysFor=d=>[[0,NIGHT],[315+d,NIGHT],[375+d,DAWN],[450+d,DAY],[960-d,DAY],[1050-d,GOLD],[1110-d,DUSK],[1170-d,NIGHT],[1440,NIGHT]]
 const taipei=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return h*60+m}
 const caption=document.querySelector('.caption'),sunOffset=new T.Vector3(),moon=new T.Vector3(7,13,9)
-let minutes=taipei(),live=true
-let tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
+// The world clock: real Taipei time plus what flights have added, in the zone of the island the bike is
+// on (0 Taipei UTC+8, 1 Brisbane UTC+10).
+let minutes=taipei(),live=true,offset=0,zone=0,swoopSaid=false // swoopSaid: the spring-magpie caption, once a visit
+// Season and weather. ?month=1..12 and ?weather=<state> pin them for checking.
+const query=new URLSearchParams(location.search),pinMonth=query.has('month')?((+query.get('month')-1)%12+12)%12:null
+let forcedSeason=null,wx={cover:0,rain:0,wind:.2,fog:0,flash:0,petals:0,state:'clear'},litWx=wx
+const month=i=>forcedSeason!==null?MID[i][forcedSeason]:pinMonth??monthAt(Date.now(),offset,i),season=()=>seasonOf(month(zone),zone)
+const director=createDirector();if(query.has('weather'))director.force(query.get('weather'))
+const weather=createWeather(scene)
+const wrap=m=>((Math.round(m)%1440)+1440)%1440,local=()=>wrap(taipei()+offset+zone*120)
+const PLACES=[['Taipei','台北'],['Brisbane','布里斯本']]
+let boardFit=1,tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
 let steer=0,lean=0,leanVel=0,susp=0,suspVel=0,lastGh=0,steepAt=-1e9,pitch=0,pitchVel=0,skidGap=0,henryOut={drive:1,lean:0,rpm:.08,brake:0},shake=0,speedZoom=0,flightZoom=0,view={w:1,h:1},flight=null,planeAt=0,started=false
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let motion=!reduceMotion&&localStorage.getItem('ride-motion')!=='off',quality=localStorage.getItem('ride-quality')??'high'
 const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+'∶'+String(m%60).padStart(2,'0')
 function lighting(){
- const m=minutes,k=KEYS.findIndex(([t])=>t>m)-1,[ta,a]=KEYS[Math.max(0,k)],[tb,b]=KEYS[Math.max(1,k+1)],f=T.MathUtils.clamp((m-ta)/Math.max(tb-ta,1),0,1)
+ applyTrees()
+ const d=sunShift(season()),KEYS=keysFor(d),m=minutes,k=KEYS.findIndex(([t])=>t>m)-1,[ta,a]=KEYS[Math.max(0,k)],[tb,b]=KEYS[Math.max(1,k+1)],f=T.MathUtils.clamp((m-ta)/Math.max(tb-ta,1),0,1)
  const col=i=>new T.Color(a[i]).lerp(new T.Color(b[i]),f),val=i=>T.MathUtils.lerp(a[i],b[i],f),dark=val(8)
  caption.style.color=dark>.5?'#fff1dc':'#242b27';caption.style.textShadow='none'
- scene.background=col(0);ocean.material.color.copy(col(7));river?.color.copy(col(7));sun.color.copy(col(1));hemi.color.copy(col(2));hemi.groundColor.copy(col(3))
+ // Weather: cloud cover dims the sun and greys the sky and the light; lightning lifts them for a moment.
+ const w=wx,grey=c=>{const l=c.r*.3+c.g*.59+c.b*.11;return c.lerp(new T.Color(l,l,l),.6*w.cover)}
+ scene.background=grey(col(0)).lerp(new T.Color(1,1,1),.45*w.flash);ocean.material.color.copy(grey(col(7)));river?.color.copy(col(7));sun.color.copy(col(1));hemi.color.copy(grey(col(2)));hemi.groundColor.copy(col(3))
+ weather.fog(w.fog,scene.background)
  const sa=(m-360)/720*Math.PI // 0 at 06:00, π at 18:00
  sunOffset.set(-Math.cos(sa)*12-4,4+Math.max(0,Math.sin(sa))*6.5,8.5).lerp(moon,T.MathUtils.smoothstep(dark,.4,.9))
- sun.intensity=val(4);hemi.intensity=val(5)
+ sun.intensity=val(4)*(1-.8*w.cover);hemi.intensity=val(5)*(1-.15*w.cover)+3*w.flash;litWx={...w}
  glows.forEach(g=>g.emissiveIntensity=val(6));shopLevel=1+13*dark*dark
  surf.material.uniforms.uColor.value.setScalar(1-.72*dark)
- const on=m>=1080||m<360 // street lamps from 18:00 to 06:00
+ const on=m>=1080-d||m<360+d // street lamps from dusk to dawn (18:00 to 06:00 at the equinox)
  if(on!==lampOn){lampOn=on;lampClock=reduceMotion?.999:0}
- applyLights()
- el('time').value=m;el('clock').textContent=clock(m);el('live').setAttribute('aria-pressed',String(live));el('live').textContent=live?'● Live':'Live';el('livedot').classList.toggle('on',live);dirty=true
+ applyLights();fx.uGust.value=.6+1.6*w.wind;seasonLabel()
+ el('time').value=m;el('clock').textContent=clock(m);const now=live&&offset===0;el('live').setAttribute('aria-pressed',String(now));el('live').textContent=now?'● Live':'Live';el('livedot').classList.toggle('on',now);tzLabel();dirty=true
 }
-setInterval(()=>{if(live&&taipei()!==minutes){minutes=taipei();lighting()}},15000)
+// The trees' year: colours and bare branches by month, Taiwan's trees by Taiwan's month and Brisbane's by
+// Brisbane's (src/season.js). Applied only when a month changes.
+let treeKey=''
+function applyTrees(){
+ const k=month(0)+','+month(1);if(k===treeKey)return;treeKey=k
+ for(const [name,t] of Object.entries(TREES)){
+  const m=mats.get(name);if(!m)continue
+  m.userData.base??=m.color.clone();const l=treeLook(name,month(t.island))
+  m.visible=l.visible;m.color.copy(l.color?new T.Color(l.color):m.userData.base)
+ }
+}
+function seasonLabel(){
+ const [en,zh]=SEASON_NAMES[season()],[pe,pz]=PLACES[zone],[we,wz]=STATE_NAMES[wx.state]??STATE_NAMES.clear
+ el('wx').textContent=tr(`${pe} · ${en} · ${we}`,`${pz} · ${zh} · ${wz}`)
+ const on=forcedSeason===null?'auto':String(forcedSeason)
+ for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(b.dataset.season===on))
+}
+for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>{forcedSeason=b.dataset.season==='auto'?null:+b.dataset.season;lighting()}
+onLang(seasonLabel)
+function tzLabel(){const [en,zh]=PLACES[zone];document.querySelector('.tz').textContent=tr(en,zh);el('time').setAttribute('aria-label',tr('Time of day in '+en,zh+'時間'))}
+onLang(tzLabel)
+// A move to the other island turns the clock by the two hours between them.
+function setZone(i){if(i!==zone)swoopSaid=false;if(!live)minutes=wrap(minutes+(i-zone)*120);zone=i;if(live)minutes=local();lighting()}
+setInterval(()=>{if(live&&!flight&&local()!==minutes){minutes=local();lighting()}},15000)
 el('time').oninput=e=>{live=false;minutes=+e.target.value;lighting()}
-el('live').onclick=()=>{live=true;minutes=taipei();lighting()}
+const goLive=()=>{live=true;offset=0;minutes=local();lighting()}
+el('live').onclick=goLive
 // The Taipei clock sits top right; clicking it opens the hour slider underneath.
 const dial=el('dial'),clockBtn=el('clockbtn')
 const showDial=on=>{dial.hidden=!on;clockBtn.setAttribute('aria-expanded',String(on))}
@@ -255,7 +320,7 @@ el('time').addEventListener('change',()=>canvas.focus()) // arrows go back to th
 for(const b of document.querySelectorAll('[data-setlang]'))b.onclick=()=>{setLang(b.dataset.setlang);canvas.focus()}
 onLang(()=>{for(const b of document.querySelectorAll('[data-setlang]'))b.setAttribute('aria-pressed',String(b.dataset.setlang===lang))})
 function frame(){
- const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)
+ const {w,h}=view,span=viewSpan(w,h)/zoom*(1+speedZoom+flightZoom)*boardFit
  camera.top=span/2;camera.bottom=-span/2;camera.left=-span*w/(2*h);camera.right=-camera.left;camera.updateProjectionMatrix();dirty=true
 }
 function resize(){
@@ -273,6 +338,14 @@ let drag=null
 canvas.onpointerdown=e=>{sound.start();drag=[e.clientX,e.clientY,bearing,look];canvas.setPointerCapture(e.pointerId)}
 canvas.onpointermove=e=>{if(drag){bearing=drag[2]-(e.clientX-drag[0])*.006;look=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,.32,1.4);dirty=true}}
 canvas.onlostpointercapture=()=>drag=null
+// A tap or click on a project board (not a drag) opens the project.
+const ray=new T.Raycaster();let press=null
+canvas.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY])
+canvas.addEventListener('pointerup',e=>{
+ if(!press||flight||Math.hypot(e.clientX-press[0],e.clientY-press[1])>6)return
+ const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera)
+ const p=pads.hit(ray);if(p)openPad(p)
+})
 let keys=new Set(),touch=new Map()
 const key=e=>({arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[e.key.toLowerCase()]??e.key.toLowerCase())
 
@@ -317,18 +390,21 @@ function free(x,z){
  return true
 }
 const narrow=()=>canvas.clientWidth<650
+// At the start the camera looks a little west of the bike, so the HENRY TSAI letters beside it are in frame too.
+const startView=(x,z)=>Math.hypot(x-world.start[0],z-world.start[1])<1.5?-4:0
 function moveTo(x,z,h=0){
- keys.clear();touch.clear();bike.position.set(x,ground.height(x,z)+.03,z);heading=h;speed=0;steer=lean=leanVel=susp=suspVel=pitch=pitchVel=0;lastGh=ground.height(x,z);focus.x=x;focus.z=z-(narrow()?1.6:2);dirty=true
+ keys.clear();touch.clear();bike.position.set(x,ground.height(x,z)+.03,z);heading=h;speed=0;steer=lean=leanVel=susp=suspVel=pitch=pitchVel=0;lastGh=ground.height(x,z);focus.x=x+startView(x,z);focus.z=z-(narrow()?1.6:2);dirty=true
  if(planeAt!==islandAt(z))park(islandAt(z)) // the airliner waits wherever the ride starts
+ if(zone!==islandAt(z))setZone(islandAt(z))
 }
-function reset(){race?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
-function travel(x,z,h=0){race?.cancel();if(flight)land();moveTo(x,z,h);canvas.focus()}
+function reset(){race?.cancel();delivery?.cancel();if(flight)land();moveTo(...world.start);bearing=.4;look=Math.atan2(16,19);street.reset()}
+function travel(x,z,h=0){race?.cancel();delivery?.cancel(tr('Shift ended','已收工'));if(flight)land();moveTo(x,z,h);canvas.focus()}
 const soundButton=el('sound')
 const soundLabel=()=>{soundButton.textContent=sound.muted?tr('Sound off','靜音'):tr('Sound on','聲音 開');soundButton.setAttribute('aria-pressed',String(!sound.muted))}
 const toggleSound=()=>{sound.toggle();soundLabel()}
 soundButton.onclick=()=>{toggleSound();canvas.focus()}
-onLang(()=>{soundLabel();zoomLabel();nearBy=null})
-street.onHit(v=>{sound.thump(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
+onLang(()=>{soundLabel();zoomLabel();nearBy=null;pads.relabel()})
+street.onHit(v=>{sound.thump(v);delivery.knock(v);if(!reduceMotion)shake=Math.min(.5,shake+v*.1);speed*=.95})
 el('reset').onclick=()=>{reset();canvas.focus()}
 const stops=projects.filter(project=>project.stop).map(project=>{
  const [x,z]=place(project.x,0)
@@ -342,13 +418,13 @@ function say(text,ms=2600){toast.textContent=text;toast.classList.remove('gone')
 // Open a project in a new tab; a popup blocker leaves the button on screen to open it with a click.
 function openPad(p){
  const w=window.open(p.url,'_blank')
- if(w){w.opener=null;say(tr('↗ '+p.title+' opened in a new tab','↗ 已在新分頁打開 '+p.title))}else say(tr('Press E or tap the button to open '+p.title,'按 E 或點按鈕打開 '+p.title),4000)
+ if(w){w.opener=null;say(tr('↗ '+p.title+' opened in a new tab','↗ 已在新分頁打開 '+p.title))}else say(tr('Press Enter or tap the button to open '+p.title,'按 Enter 或點按鈕打開 '+p.title),4000)
 }
 const dialog=el('note')
 function visit(){
  if(!nearBy||flight)return
  if(nearBy.gate)return board()
- if(nearBy.pad){nearBy.pad.opened=true;return openPad(nearBy.pad)}
+ if(nearBy.pad)return openPad(nearBy.pad)
  speed=0;keys.clear();touch.clear();el('shop').textContent=nearBy.name;el('title').textContent=nearBy.title;el('story').textContent=nearBy.text;el('link').hidden=!nearBy.link;if(nearBy.link){el('link').href=nearBy.link;el('link').textContent=nearBy.label+' ↗'}dialog.showModal()
 }
 el('visit').onclick=visit;el('close').onclick=()=>dialog.close()
@@ -376,7 +452,7 @@ const guide=createGuide({world,pads:world.pads,stops,markers,travel,
  options:{
   sound:{label:()=>sound.muted?tr('Off','關'):tr('On','開'),run:toggleSound},
   quality:{label:()=>quality==='high'?tr('High','高'):tr('Low','低'),run:()=>{quality=quality==='high'?'low':'high';localStorage.setItem('ride-quality',quality);applyQuality()}},
-  live:{label:()=>live?tr('Taipei time ● Live','台北時間 ● Live'):tr('Manual · back to Live','手動 · 回到 Live'),run:()=>{live=true;minutes=taipei();lighting()}},
+  live:{label:()=>live&&offset===0?tr(PLACES[zone][0]+' time ● Live',PLACES[zone][1]+'時間 ● Live'):tr('Manual · back to Live','手動 · 回到 Live'),run:goLive},
   motion:{label:()=>motion?tr('Wind and water on','風和水 開'):tr('Still','靜止'),run:()=>{motion=!motion;localStorage.setItem('ride-motion',motion?'on':'off');dirty=true}},
   respawn:{run:()=>travel(...world.start)},
   reset:{run:reset}
@@ -394,8 +470,8 @@ window.onkeydown=e=>{
  if(k==='h'||k==='?'){guide.open('home');clear();return}
  if(k==='l'){toggleSound();return}
  if(flight){if(k==='escape'||k==='e')land();return}
- if(race.key(k)){e.preventDefault();return}
- if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if(k==='e'&&!e.repeat)visit();if(k==='r')reset()
+ if(race.key(k)||delivery.key(k)){e.preventDefault();return}
+ if(['w','a','s','d','shift'].includes(k)){if(k!=='shift')e.preventDefault();keys.add(k);sound.start();hint.classList.add('gone')}if((k==='e'||(e.key==='Enter'&&!e.target.closest?.('button,a,input,select,textarea')))&&!e.repeat)visit();if(k==='r')reset()
 }
 window.onkeyup=e=>keys.delete(key(e))
 for(const b of document.querySelectorAll('[data-drive]')){
@@ -406,57 +482,84 @@ function clear(){keys.clear();touch.clear();speed=0;last=0}
 window.addEventListener('blur',clear)
 
 // ---------- the flight: board, take off west, cross the sea, land heading east, turn round at the gate ----------
-const BOARD=1,ROLL=2.6,FLY=8,LAND=2.6,TURN=1.4,ALT=9
-function bezier(P){
- const at=u=>{const v=1-u;return [0,1].map(k=>v*v*v*P[0][k]+3*v*v*u*P[1][k]+3*v*u*u*P[2][k]+u*u*u*P[3][k])}
- const lut=[[0,...at(0)]];let s=0
- for(let i=1;i<=240;i++){const p=at(i/240),q=lut[i-1];s+=Math.hypot(p[0]-q[1],p[1]-q[2]);lut.push([s,...p])}
- return {length:s,at:d=>{ // point at arc length d
-  d=T.MathUtils.clamp(d,0,s);let lo=0,hi=240
-  while(hi-lo>1){const m=(lo+hi)>>1;if(lut[m][0]<d)lo=m;else hi=m}
-  const a=lut[lo],b=lut[hi],f=(d-a[0])/Math.max(b[0]-a[0],1e-6);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]
- }}
-}
+// The timeline is src/flight.js; the cruise is drawn as a time-lapse (src/timelapse.js). The first flight
+// ever plays in full (about 31 s), later ones short (about 12 s); Skip, Esc or E lands at once.
+const lapse=createTimelapse(renderer,canvas.parentElement,tr);let lapseOn=false
+const FLIGHT=530 // TPE → BNE, 8 h 50 min
+const angleDamp=(a,b,k,dt)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*(1-Math.exp(-k*dt))
 function board(){
- race.cancel() // boarding the plane ends a race
- const from=world.islands[planeAt].runway,to=world.islands[1-planeAt].runway
- const path=bezier([[from.liftoff,from.z],[from.liftoff-30,from.z],[to.touchdown-30,to.z],[to.touchdown,to.z]])
- flight={t:0,from,to,path,v0:2*(from.park-from.liftoff)/ROLL,v1:2*(to.park-to.touchdown)/LAND,yaw:Math.PI,bank:0}
+ race.cancel();delivery.cancel(tr('Shift ended: you flew off','飛走了，已收工')) // boarding the plane ends a race or a shift
+ const fromI=planeAt,from=world.islands[fromI].runway,to=world.islands[1-fromI].runway
+ const full=localStorage.getItem('ride-flown')!=='1';localStorage.setItem('ride-flown','1')
+ const {x,z}=bike.position
+ flight={t:0,fromI,to,path:makeFlight(from,to,{full}),dep:minutes,yaw:Math.PI,bank:0,start:[x,z],h:heading,focus:new T.Vector3(),lapse:0,lapseU:0,arrived:false}
  nearBy=null;el('visit').hidden=true;skip.hidden=false
- bike.visible=false;speed=0;keys.clear();touch.clear();sound.update(0,0)
+ speed=0;keys.clear();touch.clear()
  if(reduceMotion)land()
 }
+// The clock moves on 8 h 50 min, once per flight, into the destination's zone.
+function arrive(f){
+ if(f.arrived)return;f.arrived=true
+ if(live)offset+=FLIGHT;else minutes=wrap(minutes+FLIGHT)
+ setZone(1-f.fromI)
+}
 function land(){ // also used to skip: put the bike at the far gate
- const to=flight?islandAt(flight.to.z):planeAt
- flight=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true
+ const f=flight,to=f?1-f.fromI:planeAt
+ if(f)arrive(f)
+ flight=null;jetPhase=null;flightZoom=0;frame();clouds.visible=false;bike.visible=true;skip.hidden=true;setGear(1);lapse.hide();lapseOn=false
  park(to);const [x,z]=parked(gateLocal);moveTo(x,z,0)
+ if(f)say(tr(`8 h 50 min later · ${PLACES[to][0]} ${clock(minutes)}`,`8 小時 50 分後 · ${PLACES[to][1]} ${clock(minutes)}`),3600)
+}
+// Boarding: ride to the foot of the stairs, up them a step at a time, and in through the door.
+const STAIR_RUN=2.56,STAIR_TOP=1.4
+function stepBoarding(f,u,dt){
+ const [fx,fz]=parked([plan.door[0],plan.door[1]+.9]),gy=ground.height(fx,fz)+.03
+ let x,y=gy,z,pitchB=0,v=0;bike.visible=true
+ if(u<.3){ // a curve that ends square to the stairs
+  const k=T.MathUtils.smoothstep(u/.3,0,1),[sx,sz]=f.start,cx=fx,cz=fz+1.6
+  const q=1-k;x=q*q*sx+2*q*k*cx+k*k*fx;z=q*q*sz+2*q*k*cz+k*k*fz
+  const tx=2*q*(cx-sx)+2*k*(fx-cx),tz=2*q*(cz-sz)+2*k*(fz-cz)
+  if(Math.hypot(tx,tz)>.01)f.h=angleDamp(f.h,Math.atan2(-tz,tx),10,dt)
+  v=Math.hypot(fx-f.start[0],fz-f.start[1])/(.3*f.path.phases.board)
+ }else if(u<.85){ // eight steps up
+  const k=(u-.3)/.55;f.h=angleDamp(f.h,Math.PI/2,10,dt)
+  x=fx;z=fz-STAIR_RUN*k;y=gy+STAIR_TOP*k+.04*Math.abs(Math.sin(k*8*Math.PI))
+  pitchB=Math.atan2(STAIR_TOP,STAIR_RUN)*T.MathUtils.smoothstep(k,0,.1)*(1-T.MathUtils.smoothstep(k,.9,1))
+  v=STAIR_RUN/(.55*f.path.phases.board)
+ }else{ // across the landing and in at the door
+  const k=(u-.85)/.15;x=fx;z=fz-STAIR_RUN-.8*k;y=gy+STAIR_TOP;f.h=Math.PI/2;v=.8/(.15*f.path.phases.board)
+  bike.visible=k<.6
+ }
+ bike.position.set(x,y,z);bike.rotation.set(0,f.h,pitchB);bike.updateMatrixWorld(true)
+ for(const wheel of wheels)wheel.rotation.z-=v*dt/.355
+ henryOut=henry.update(dt,{speed:v,gas:1,steer:0,lean:0,rise:0})
+ sound.update(v,1,.25+.15*(u>.3&&u<.85))
+ f.focus.set(x,y+1.2,z-2)
 }
 function stepFlight(dt){
- const f=flight;f.t+=dt;let t=f.t,x,y=0,z,yaw=Math.PI,climb=0,bank=0
- const {from,to,path}=f
- stairs.visible=t<BOARD*.5
- if((t-=BOARD)<0){x=from.park;z=from.z}
- else if((t-=ROLL)<0){const u=1+t/ROLL;x=from.park+(from.liftoff-from.park)*u*u;z=from.z}
- else if((t-=FLY)<0){
-  // Arc length as a Hermite curve in time: leaves at take-off speed, arrives at landing speed.
-  const u=1+t/FLY,u2=u*u,u3=u2*u,L=path.length
-  const d=(u3-2*u2+u)*FLY*f.v0+(-2*u3+3*u2)*L+(u3-u2)*FLY*f.v1
-  ;[x,z]=path.at(d);const [ax,az]=path.at(d+1.5)
-  const k=d/L;y=ALT*T.MathUtils.smoothstep(k,0,.24)*(1-T.MathUtils.smoothstep(k,.76,1))
-  const k2=(d+1.5)/L,y2=ALT*T.MathUtils.smoothstep(k2,0,.24)*(1-T.MathUtils.smoothstep(k2,.76,1))
-  yaw=Math.atan2(-(az-z),ax-x);climb=Math.atan2(y2-y,1.5)
-  let turn=yaw-f.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));bank=T.MathUtils.clamp(-turn/Math.max(dt,1e-3)*.35,-.55,.55)
+ const f=flight;f.t+=dt
+ if(f.t>=f.path.T){land();return false}
+ const s=f.path.at(f.t)
+ jetPhase=s.phase;jetU=(f.t-f.path.times[s.phase])/f.path.phases[s.phase]
+ stairs.visible=s.stairs
+ if(s.phase==='board')stepBoarding(f,s.boardU,dt)
+ else{
+  bike.visible=false;sound.update(0,0)
+  f.focus.set(s.x,s.y+2.4,s.z-2)
  }
- else if((t-=LAND)<0){const u=1+t/LAND;x=to.touchdown+(to.park-to.touchdown)*(1-(1-u)*(1-u));z=to.z;yaw=0}
- else if((t-=TURN)<0){x=to.park;z=to.z;yaw=Math.PI*T.MathUtils.smoothstep(1+t/TURN,0,1)}
- else return land()
- f.yaw=yaw
- f.bank=T.MathUtils.damp(f.bank,bank,3,dt)
- plane.position.set(x,y,z);plane.rotation.set(f.bank,yaw,climb)
- const flying=f.t>BOARD+ROLL*.6&&f.t<BOARD+ROLL+FLY+LAND*.3
- clouds.visible=flying
- const zoomTo=f.t>BOARD+ROLL&&f.t<BOARD+ROLL+FLY?1.3:.35
+ // Bank into turns, only in the air.
+ let bank=0
+ if(s.phase==='climb'||s.phase==='cruise'||s.phase==='descent'){let turn=s.yaw-f.yaw;turn=Math.atan2(Math.sin(turn),Math.cos(turn));bank=T.MathUtils.clamp(-turn/Math.max(dt,1e-3)*.35,-.55,.55)}
+ f.yaw=s.yaw;f.bank=T.MathUtils.damp(f.bank,bank,3,dt)
+ plane.position.set(s.x,s.y,s.z);plane.rotation.set(f.bank,s.yaw,s.pitch);setGear(s.gear)
+ clouds.visible=s.y>3
+ const air=s.phase==='climb'||s.phase==='cruise'||s.phase==='descent'
+ const zoomTo=s.phase==='board'?0:air?1.3:.35
  if(Math.abs(flightZoom-zoomTo)>.002){flightZoom=T.MathUtils.damp(flightZoom,zoomTo,1.6,dt);frame()}
+ // The time-lapse and its clock; the world clock jumps once the cruise is over.
+ f.lapse=s.lapse;f.lapseU=s.lapseU
+ if(s.lapseU>0&&!f.arrived)el('clock').textContent=clock(wrap(f.dep+(FLIGHT+(1-2*f.fromI)*120)*s.lapseU))
+ if(s.lapseU>=1)arrive(f)
  return true
 }
 
@@ -472,17 +575,24 @@ function update(now){
   for(const {b,i,y} of boatList){const t=fx.uTime.value;b.position.y=y+Math.sin(t*1.3+i*2)*.06;b.rotation.x=Math.sin(t*1.1+i)*.05;b.rotation.y=Math.sin(t*.4+i)*.04}
   if(beam.visible)beam.rotation.y+=dt*.7
  }
+ // Weather: the director picks and blends; the light follows when the mix has moved.
+ if(started){
+  const was=wx.state,on=motion&&!reduceMotion
+  wx=director.step(dt,{island:zone,season:season(),hour:minutes/60,motion:on})
+  if(wx.state!==was||wx.flash||litWx.flash||Math.abs(wx.cover-litWx.cover)>.01||Math.abs(wx.fog-litWx.fog)>.01||Math.abs(wx.wind-litWx.wind)>.02)lighting()
+  weather.update(dt,wx,focus,on,PETALS[zone][season()],renderer.getPixelRatio())
+  if(wx.thunder&&nature)nature.thunder(thunderDelay(Math.random()),wx.rain)
+ }
  let target
  if(flight&&stepFlight(dt)){
-  dirty=true;sound.update(0,0)
-  target=new T.Vector3(plane.position.x,plane.position.y+2.4,plane.position.z-2)
+  dirty=true;target=flight.focus
  }else{
  const held=k=>keys.has(k)||[...touch.values()].includes(k),turn=+held('a')-+held('d')
  let gas=+held('w')-+held('s');const boost=keys.has('shift')?1:0,top=7+2.6*boost
  // A cat or dog in the way: the bike brakes for it by itself, then only creeps until it moves off.
  const gap=strays.ahead(bike.position.x,bike.position.z,heading,speed||gas*.01)
  if(gap!==null&&Math.abs(speed)>.4&&gap<.5+speed*speed/16+Math.abs(speed)*.2){gas=speed>0?-1:1;yieldNote()}
- if(race.frozen)gas=0 // the race question and the countdown hold the bike on the line
+ if(race.frozen||delivery.frozen)gas=0 // the race (or shift) question and the countdown hold the bike on the line
  // Throttle pulls hardest from low speed, the brake bites before reverse, and the bike coasts down.
  let accel
  // A 打檔車 has no reverse gear: backing up is walking it with both feet, so it stays slow.
@@ -492,7 +602,7 @@ function update(now){
  accel-=6.9*Math.sin(tilt) // hills: climbing slows the bike, and it rolls back down if you let go
  const before=speed;speed=T.MathUtils.clamp(speed+accel*dt,-1.3,9.6)
  if(gap!==null&&speed>0)speed=Math.min(speed,gap<.15?0:gap<1.2?.45:speed)
- if(race.frozen)speed=0
+ if(race.frozen||delivery.frozen)speed=0
  // Steering eases in, grips best at mid speed and leans the bike into the turn.
  steer=T.MathUtils.damp(steer,turn,10,dt)
  const pace=Math.abs(speed),grip=T.MathUtils.clamp(pace/1.8,0,1)*(1-.4*T.MathUtils.clamp((pace-4)/5,0,1))
@@ -507,12 +617,12 @@ function update(now){
   heading+=yaw*dt
   // Free roam: slide along kerbs, walls and trees instead of stopping dead.
   const {x,z}=bike.position,nx=x+Math.cos(heading)*speed*dt,nz=z-Math.sin(heading)*speed*dt
-  if(free(nx,nz))bike.position.set(nx,bike.position.y,nz)
+  if(go(nx,nz))bike.position.set(nx,bike.position.y,nz)
   else{
    if(ground.tooSteep(nx,nz))warnSteep()
-   if(free(nx,z)){bike.position.x=nx;speed*=1-2*dt}
-   else if(free(x,nz)){bike.position.z=nz;speed*=1-2*dt}
-   else{if(Math.abs(speed)>2.5){sound.thump(Math.abs(speed)*.5);if(!reduceMotion)shake=Math.min(.4,shake+.15)}speed*=-.2}
+   if(go(nx,z)){bike.position.x=nx;speed*=1-2*dt}
+   else if(go(x,nz)){bike.position.z=nz;speed*=1-2*dt}
+   else{if(Math.abs(speed)>2.5){sound.thump(Math.abs(speed)*.5);delivery.knock(Math.abs(speed));if(!reduceMotion)shake=Math.min(.4,shake+.15)}speed*=-.2}
   }
  }
  const leanTo=T.MathUtils.clamp(-Math.atan(speed*yaw/9.8)*1.7,-.5,.5)+henryOut.lean // and onto his foot when he stops
@@ -536,6 +646,29 @@ function update(now){
  bike.updateMatrixWorld(true)
  henryOut=henry.update(dt,{speed,gas,steer,lean,rise})
  if(started&&strays.step(dt,bike.position,speed,heading,gas,performance.now()/1000))dirty=true
+ if(birds.step(dt,{bike:bike.position,speed,gas,hour:minutes/60,season:season(),rain:wx.rain,fog:wx.fog,island:zone,reduced:reduceMotion,still:!motion,started,month:month(zone),heading}))dirty=true
+ // An ibis at a bin tips its lid open.
+ if(zone===1){
+  const open=new Set()
+  for(const i of birds.where('ibis'))if(i.mode==='sit'){let best=null,bd=.75;for(const b of street.bins){const d=Math.hypot(i.x-b.x,i.z-b.z);if(d<bd){bd=d;best=b}}if(best)open.add(best)}
+  street.lids(dt,b=>open.has(b))
+ }
+ // Flying foxes cross Brisbane's sky at dusk.
+ if(bats.step(dt,{minutes,season:season(),visible:zone===1,reduced:reduceMotion}))dirty=true
+ // The river ferry runs on Brisbane time while Brisbane is in view.
+ if(ferry.step(dt,{hour:minutes/60,visible:zone===1,reduced:reduceMotion})&&Math.hypot(bike.position.x-53,bike.position.z-138)<90)dirty=true
+ // The garbage truck (Taipei time) and the ice-cream van (Brisbane time) run only while their island is in view.
+ for(const r of rounds){
+  const out=zone===r.zone?r.v.step(dt,{hour:minutes/60,bike:bike.position,others:strays.list,scare:(x,z)=>strays.scare(x,z,3),reduced:reduceMotion}):null
+  const near=out?Math.hypot(out.x-bike.position.x,out.z-bike.position.z):1e9
+  if(out?.busy&&near<60)dirty=true
+  if(!r.sound&&sound.ctx)r.sound=createTruckSound(sound.ctx,r.tune)
+  if(r.sound){
+   const pan=out?((out.x-focus.x)*Math.cos(bearing)-(out.z-focus.z)*Math.sin(bearing))/18:0
+   r.sound.update(started&&!!out?.playing,musicLevel(near),pan,sound.muted)
+   if(out?.honk&&started&&!sound.muted)r.sound.honk(Math.max(.2,musicLevel(near)),pan)
+  }
+ }
  if(henryOut.busy)dirty=true
  if(henryOut.clunk)sound.clunk()
  brakeLamp.material.emissiveIntensity=.15+henryOut.brake*3.2
@@ -548,23 +681,36 @@ function update(now){
  if(stepPuffs(dt,gas>0?.05:moving?.18:0))dirty=true
  sound.update(speed,gas>0?1:0,henryOut.rpm)
  const {x,z}=bike.position
- // Project squares fill while the bike stands in one, then open the project.
+ // A project board plays while the bike stands in its square.
  const pad=pads.at(x,z)
- if(pads.step(dt,pad,pace<.35&&gas<=0))dirty=true
- if(pad&&pad.level>=1&&!pad.opened){pad.opened=true;openPad(pad)}
- if(race.step(dt,{x,z,pace,gas}))dirty=true
+ if(pads.step(dt,pad,pace<.35&&gas<=0,x,z))dirty=true
+ // The race and a delivery shift never run together: each square stays dark while the other is on.
+ if(!delivery.active&&race.step(dt,{x,z,pace,gas}))dirty=true
+ if(delivery.step(dt,{x,z,pace,gas,blocked:race.racing||race.frozen}))dirty=true
  let s=pad?{pad,name:'↗ '+pad.title}:stops.find(s=>Math.abs(x-s.x)<2.25&&z-s.z<3.25&&z-s.z>-1)
  const [gx,gz]=parked(gateLocal)
  if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+tr(['Fly to Taiwan','Fly to Brisbane'][1-planeAt]+' (E)','飛往'+world.islands[1-planeAt].name+'（E）')}
- if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (E)','↗ 在 GitHub 打開 '+s.pad.title+'（E）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
+ if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (Enter)','↗ 在 GitHub 打開 '+s.pad.title+'（Enter）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
  const isl=world.islands[islandAt(z)],xs=isl.land.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs)
  el('district').textContent=tr(['Taiwan','Brisbane'][islandAt(z)],isl.name);el('district').lang=lang==='zh'?'zh-Hant':'en'
  el('meter').style.setProperty('--progress',T.MathUtils.clamp((x-x0)/(x1-x0)*100,0,100)+'%')
  const n=narrow()
  // The camera looks ahead of the bike and pulls back a little at speed.
- target=new T.Vector3(x+Math.cos(heading)*speed*.32,(n?.9:1.2)+ground.height(x,z),z-(n?1.6:2)-Math.sin(heading)*speed*.15)
+ target=new T.Vector3(x+startView(x,z)+Math.cos(heading)*speed*.32,(n?.9:1.2)+ground.height(x,z),z-(n?1.6:2)-Math.sin(heading)*speed*.15)
  const zoomTo=reduceMotion?0:Math.min(pace/9,1)*.12
  if(Math.abs(speedZoom-zoomTo)>.0005){speedZoom=T.MathUtils.damp(speedZoom,zoomTo,2,dt);frame()}
+ // A live board: look between the bike and the board and close in until the board reads.
+ const live=pad?.live?pad:null
+ if(live)target.set(live.x,2.1+ground.height(x,z),(z+live.z-3.3)/2-.3)
+ const {w:vw,h:vh}=view,fit=live?Math.min(1,Math.max(6.6,(4.4/(vw<vh?.8:.62))*vh/vw)/(viewSpan(vw,vh)/zoom)):1
+ if(Math.abs(boardFit-fit)>.0005){boardFit=T.MathUtils.damp(boardFit,fit,2.2,dt);frame()}
+ }
+ // Sound of the place: where the rider is (in the plane once boarded), the weather, season and hour.
+ if(!nature&&sound.ctx)nature=createNatureSound(sound.ctx)
+ if(nature&&started){
+  const inPlane=jetPhase&&jetPhase!=='board',p=inPlane?plane.position:bike.position
+  heard={mix:natureMix({wind:wx.wind,rain:wx.rain,season:season(),hour:minutes/60,coast:coastDist(shores,p.x,p.z),height:p.y,duck:inPlane?1:0}),jet:jetMix(jetPhase,jetU)}
+  nature.update(heard.mix,heard.jet,dt,sound.muted)
  }
  if(focus.distanceToSquared(target)>.00001){focus.lerp(target,1-Math.exp(-(flight?3:4)*dt));dirty=true}
  // The camera looks about 40° down, and climbs (up to about 80°) whenever a roof, wall or tree
@@ -586,7 +732,10 @@ function update(now){
   camera.position.set(focus.x+Math.sin(bearing)*flat,focus.y+Math.sin(elev)*CAM,focus.z+Math.cos(bearing)*flat);camera.lookAt(focus)
   if(shake)camera.position.add(new T.Vector3(Math.random()-.5,Math.random()-.5,0).multiplyScalar(shake*.3))
   camera.updateMatrixWorld()
-  renderer.render(scene,camera);dirty=false;lastRender=now
+  if(!(flight?.lapse>=1))renderer.render(scene,camera) // the time-lapse covers the whole view
+  if(flight?.lapse>0){lapse.draw(flight.lapse,flight.lapseU,flight.dep,flight.fromI,1-flight.fromI,dt);lapseOn=true}else if(lapseOn){lapse.hide();lapseOn=false}
+  caption.style.opacity=String(1-(flight?.lapse??0))
+  dirty=false;lastRender=now
   // Where nothing can show him, draw his outline through whatever covers him (only the covered part).
   if(ghost&&!flight){
    const swap=[];bike.traverse(o=>{if(o.isMesh){swap.push([o,o.material]);o.material=ghostMaterial}})
@@ -597,10 +746,28 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
+const delivery=createDelivery({scene,ground,host:canvas.parentElement,say,bike,camera,canvas});blocks.push(...delivery.rects)
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},get van(){return van},get ferry(){return ferry},get bats(){return bats},race,delivery} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
-const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group])
+// Birds land on the trees Blender planted (their tops measured there) and on the street lamps.
+const perches=[...JSON.parse(extras.perches??'[]').map(([x,z,y,kind])=>({x,z,y,kind})),...JSON.parse(extras.lamps).filter(l=>l[3]!=='shop').map(([x,y,z])=>({x,z,y:y+.12,kind:'lamp'}))]
+// Ground birds keep off the lanes the garbage truck and the ice-cream van drive.
+const LANES=[[-110,47,1,6.1],[28,148,116.4,120.7]],onLane=(x,z)=>LANES.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)
+const stand=(h,x,z)=>h==='mountain'?ground.height(x,z)>2:h==='shore'?(c=>c>.4&&c<3)(coastDist(shores,x,z))&&ground.height(x,z)<1:free(x,z)&&!onLane(x,z)
+const birds=createBirds({scene,ground,perches,stand,lures:{ibis:BINS.map(([x,z])=>[x,z])},
+ onSwoop:()=>{if(!swoopSaid){swoopSaid=true;say(tr('🐦 Spring magpie defending its nest!','🐦 春天的澳洲喜鵲在護巢！'),3200)}},onCall:(id,x,y,z,alarm)=>{
+ if(!nature||!started||sound.muted)return
+ const d=Math.hypot(x-bike.position.x,z-bike.position.z),level=Math.max(0,1-d/45)**1.5
+ nature.call(id,((x-focus.x)*Math.cos(bearing)-(z-focus.z)*Math.sin(bearing))/18,level,alarm) // pan: left or right of the screen
+}})
+const truck=createTruck({scene,ground,free,mover:street.mover(2.75,1.3,1.15)})
+const van=createVan({scene,ground,free,mover:street.mover(2.3,1.3,.95)})
+const ferry=createFerry({scene}),bats=createBats({scene})
+const rounds=[{v:truck,zone:0,tune:{},sound:null},{v:van,zone:1,tune:{melody:GREENSLEEVES,sixteenth:VAN_SIXTEENTH,horn:'chime'},sound:null}]
+// The bike against the truck, the van and the people at their stops (it can always back out of them).
+const go=(x,z)=>free(x,z)&&!truck.blocks(x,z,.45,bike.position.x,bike.position.z)&&!van.blocks(x,z,.45,bike.position.x,bike.position.z)
+const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group,truck.group,van.group,ferry.group,bats.mesh])
 document.addEventListener('visibilitychange',()=>{clear();sound.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){dirty=true;raf=requestAnimationFrame(update)}})
 clipWorld(scene,bike)
 renderer.compile(scene,camera)
@@ -609,7 +776,7 @@ requestAnimationFrame(update)
 startNow=async()=>{
  // Sweep the world in, ending on the pose the ride's camera starts from.
  reset();const {x,z}=bike.position
- focus.set(x,(narrow()?.9:1.2)+ground.height(x,z),z-(narrow()?1.6:2))
+ focus.set(x+startView(x,z),(narrow()?.9:1.2)+ground.height(x,z),z-(narrow()?1.6:2))
  elev=Math.min(skyline.clearAngle(x,bike.position.y+.05,z,bearing,look,1.57),1.4)
  await intro3d.reveal({focus:focus.clone(),bearing,elev})
  document.body.classList.remove('intro')
