@@ -14,6 +14,9 @@ import { createRider } from './rider-rig.js'
 import { createSkyline } from './skyline.js'
 import { createStrays } from './strays.js'
 import { createBirds } from './birds.js'
+import { createTruck } from './truck.js'
+import { createTruckSound } from './truck-sound.js'
+import { musicLevel } from './truck-mix.js'
 import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 import { makeFlight } from './flight.js'
@@ -607,11 +610,11 @@ function update(now){
   heading+=yaw*dt
   // Free roam: slide along kerbs, walls and trees instead of stopping dead.
   const {x,z}=bike.position,nx=x+Math.cos(heading)*speed*dt,nz=z-Math.sin(heading)*speed*dt
-  if(free(nx,nz))bike.position.set(nx,bike.position.y,nz)
+  if(go(nx,nz))bike.position.set(nx,bike.position.y,nz)
   else{
    if(ground.tooSteep(nx,nz))warnSteep()
-   if(free(nx,z)){bike.position.x=nx;speed*=1-2*dt}
-   else if(free(x,nz)){bike.position.z=nz;speed*=1-2*dt}
+   if(go(nx,z)){bike.position.x=nx;speed*=1-2*dt}
+   else if(go(x,nz)){bike.position.z=nz;speed*=1-2*dt}
    else{if(Math.abs(speed)>2.5){sound.thump(Math.abs(speed)*.5);if(!reduceMotion)shake=Math.min(.4,shake+.15)}speed*=-.2}
   }
  }
@@ -637,6 +640,16 @@ function update(now){
  henryOut=henry.update(dt,{speed,gas,steer,lean,rise})
  if(started&&strays.step(dt,bike.position,speed,heading,gas,performance.now()/1000))dirty=true
  if(birds.step(dt,{bike:bike.position,speed,gas,hour:minutes/60,season:season(),rain:wx.rain,fog:wx.fog,island:zone,reduced:reduceMotion,still:!motion,started}))dirty=true
+ // The garbage truck keeps Taipei time and runs only while Taiwan is in view.
+ const lorry=zone===0?truck.step(dt,{hour:minutes/60,bike:bike.position,others:strays.list,scare:(x,z)=>strays.scare(x,z,3),reduced:reduceMotion}):null
+ const lorryNear=lorry?Math.hypot(lorry.x-bike.position.x,lorry.z-bike.position.z):1e9
+ if(lorry?.busy&&lorryNear<60)dirty=true
+ if(!truckSound&&sound.ctx)truckSound=createTruckSound(sound.ctx)
+ if(truckSound){
+  const pan=lorry?((lorry.x-focus.x)*Math.cos(bearing)-(lorry.z-focus.z)*Math.sin(bearing))/18:0
+  truckSound.update(started&&!!lorry?.playing,musicLevel(lorryNear),pan,sound.muted)
+  if(lorry?.honk&&started&&!sound.muted)truckSound.honk(Math.max(.2,musicLevel(lorryNear)),pan)
+ }
  if(henryOut.busy)dirty=true
  if(henryOut.clunk)sound.clunk()
  brakeLamp.material.emissiveIntensity=.15+henryOut.brake*3.2
@@ -712,7 +725,7 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},race} // for manual and scripted checks
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},sound,get nature(){return nature},get heard(){return heard},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},get birds(){return birds},get truck(){return truck},race} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
 // Birds land on the trees Blender planted (their tops measured there) and on the street lamps.
@@ -723,7 +736,11 @@ const birds=createBirds({scene,ground,perches,stand,onCall:(id,x,y,z,alarm)=>{
  const d=Math.hypot(x-bike.position.x,z-bike.position.z),level=Math.max(0,1-d/45)**1.5
  nature.call(id,((x-focus.x)*Math.cos(bearing)-(z-focus.z)*Math.sin(bearing))/18,level,alarm) // pan: left or right of the screen
 }})
-const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group])
+const truck=createTruck({scene,ground,free,mover:street.mover(2.75,1.3,1.15)})
+let truckSound=null
+// The bike against the truck and the residents at its stops (it can always back out of them).
+const go=(x,z)=>free(x,z)&&!truck.blocks(x,z,.45,bike.position.x,bike.position.z)
+const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group,birds.group,truck.group])
 document.addEventListener('visibilitychange',()=>{clear();sound.pause(document.hidden);if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(!raf){dirty=true;raf=requestAnimationFrame(update)}})
 clipWorld(scene,bike)
 renderer.compile(scene,camera)
