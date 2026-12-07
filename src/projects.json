@@ -10,7 +10,49 @@
     "stack": "Next.js · PostgreSQL · LLM evaluations",
     "live": "https://gradland.au/",
     "x": -0.25,
-    "stop": "Ice shop"
+    "stop": "Ice shop",
+    "featured": 1,
+    "image": "gradland.jpg",
+    "links": {
+      "live": "https://gradland.au/",
+      "source": "https://github.com/Sheng-wei-Tsai/gradland",
+      "evidence": "https://github.com/Sheng-wei-Tsai/gradland-showcase"
+    },
+    "case_stack": "Next.js 16 · React 19 · TypeScript · Supabase Postgres · Stripe · Claude and OpenAI models",
+    "case": {
+      "en": {
+        "kicker": "AI engineering · solo product since March 2026",
+        "outcome": "Career tools for international IT graduates in Australia, with an AI résumé analyser scored against labelled cases on every prompt change.",
+        "problem": "International IT graduates in Australia need résumé feedback, interview practice, visa tracking and job search, in English and Traditional Chinese. Every AI call costs money, can be attacked through its input and can return malformed output.",
+        "built": [
+          "An AI résumé analyser, interview mentor, visa tracker, live Australian job search and market insights, in English and Traditional Chinese.",
+          "One guarded path for every model call: a same-origin check, session and plan checks, a daily cap per endpoint kept in Postgres, user text wrapped as data, and output validated before it reaches the browser.",
+          "Subscriptions driven only by signed, idempotent Stripe webhooks.",
+          "21 GitHub Actions workflows, including a daily job scraper and a weekly dependency fix that opens its own tested pull request. 80 Vitest test files gate every deploy."
+        ],
+        "decisions": [
+          "Score the résumé analyser against 12 labelled cases on every pull request that touches its prompt. The first run caught a token-limit bug failing 34 of 36 runs; the fix took the pass rate from 6% to 83% at 95% lower cost.",
+          "Route each task to the cheapest model that does it well, and cap each AI endpoint per day.",
+          "Treat every model call as untrusted input and untrusted output."
+        ]
+      },
+      "zh": {
+        "kicker": "AI 工程 · 2026 年 3 月起獨立開發",
+        "outcome": "給在澳洲的國際 IT 畢業生的求職工具；AI 履歷分析每次改提示詞都會跑一組標註好的測試案例評分。",
+        "problem": "在澳洲的國際 IT 畢業生需要履歷建議、面試練習、簽證追蹤和找工作，而且要有英文和繁體中文。每一次 AI 呼叫都要花錢，輸入可能被攻擊，輸出也可能格式錯誤。",
+        "built": [
+          "AI 履歷分析、面試導師、簽證追蹤、即時澳洲職缺搜尋和市場分析，提供英文與繁體中文。",
+          "所有模型呼叫都走同一條防護路線：同源檢查、登入與方案檢查、每個端點在 Postgres 裡的每日上限、使用者文字當成資料包起來，輸出驗證過才送到瀏覽器。",
+          "訂閱狀態只由簽章驗證、可重放的 Stripe webhook 決定。",
+          "21 個 GitHub Actions 工作流程，包括每日職缺爬蟲，以及每週自動修相依套件、自己開測試過的 PR。每次部署前要過 80 個 Vitest 測試檔。"
+        ],
+        "decisions": [
+          "每個動到提示詞的 PR 都用 12 個標註案例評分履歷分析。第一次跑就抓到一個 token 上限的 bug，36 次裡失敗 34 次；修好後通過率從 6% 升到 83%，成本少 95%。",
+          "每個任務交給做得好的最便宜模型，每個 AI 端點每天有上限。",
+          "把每次模型呼叫的輸入和輸出都當成不可信任。"
+        ]
+      }
+    }
   },
   {
     "id": "ann-hostel-ayutthaya",
@@ -23,7 +65,49 @@
     "stack": "Next.js · PostgreSQL · Integration tests",
     "live": "https://annhostelinayutthaya.vercel.app/en",
     "x": 22,
-    "stop": "Queenslander"
+    "stop": "Queenslander",
+    "featured": 2,
+    "image": "ann-hostel-ayutthaya.jpg",
+    "links": {
+      "live": "https://annhostelinayutthaya.vercel.app/en",
+      "source": "https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya",
+      "evidence": "https://github.com/Sheng-wei-Tsai/ann-hostel-ayutthaya/blob/3c8e2b8aa786861f42b8310940692afa32fe4b02/tests/integration/createPendingReservation.test.ts"
+    },
+    "case_stack": "Next.js · TypeScript · Postgres · Drizzle · next-intl · Vitest · Playwright",
+    "case": {
+      "en": {
+        "kicker": "Booking systems · a co-working hostel in Ayutthaya",
+        "outcome": "Guests book a dorm bed across several nights; a database constraint and a race test make sure the last bed goes to exactly one of them.",
+        "problem": "A small co-working hostel in Ayutthaya, Thailand, takes dorm bookings online in English, Thai and Chinese. Two guests must never get the same bed for the same night, even when they press Book at the same moment.",
+        "built": [
+          "Multi-night bookings stored as one row per bed per night, with a pending state, owner approval or rejection, confirmation and cancellation, each with integration tests.",
+          "Rules checked at booking time: valid dates, a real bed, an occupied bed refused, and male and female dorms kept separate.",
+          "English, Thai and Chinese text from message files, with a translation check in the verify script, and booking emails.",
+          "Vitest unit and integration tests, Playwright end-to-end tests and a Lighthouse CI budget."
+        ],
+        "decisions": [
+          "Protect the last bed in the database: a unique bed-and-night constraint means exactly one insert wins, and a test races two bookings with Promise.all to prove it.",
+          "A written design system (DESIGN.md) as the source of truth: colour tokens only, and a contrast table that bans the two accent colours as text.",
+          "Quiet Ayutthaya heritage instead of tourist clichés: celadon and temple gold as small accents on a calm cream base."
+        ]
+      },
+      "zh": {
+        "kicker": "訂房系統 · 大城府的共享工作空間青旅",
+        "outcome": "房客可以連續訂好幾晚的床位；資料庫約束加上同時搶訂的測試，保證最後一張床只會給其中一個人。",
+        "problem": "泰國大城府一間小型共享工作空間青旅，用英文、泰文和中文在網路上接受床位預訂。兩個人絕對不能訂到同一晚的同一張床，就算他們同時按下預訂也一樣。",
+        "built": [
+          "多晚預訂存成每張床每一晚一列，有待確認、店主核准或拒絕、確認和取消，每一步都有整合測試。",
+          "訂房時檢查規則：日期合理、床位存在、已被訂走的床會被拒絕、男女宿舍分開。",
+          "英文、泰文、中文文字來自訊息檔，驗證腳本會檢查翻譯；另有訂房通知信。",
+          "Vitest 單元與整合測試、Playwright 端對端測試，以及 Lighthouse CI 效能門檻。"
+        ],
+        "decisions": [
+          "在資料庫裡保護最後一張床：床位加日期的唯一約束讓只有一筆寫入成功，再用 Promise.all 同時送出兩筆預訂的測試來證明。",
+          "寫成文件的設計系統（DESIGN.md）是唯一標準：只用色彩變數，對比表禁止兩個點綴色當文字。",
+          "安靜的大城古都風格，不用觀光刻板印象：青瓷綠和寺廟金只當小點綴，底色是平靜的米白。"
+        ]
+      }
+    }
   },
   {
     "id": "neoquest.nvim",
@@ -36,7 +120,49 @@
     "stack": "Lua · Neovim · Event-driven validation",
     "live": null,
     "x": 31,
-    "stop": "Milk bar"
+    "stop": "Milk bar",
+    "featured": 8,
+    "image": null,
+    "links": {
+      "source": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
+      "evidence": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua"
+    },
+    "case_stack": "Lua · Neovim · plenary.nvim tests",
+    "snippet": "terminal",
+    "case": {
+      "en": {
+        "kicker": "Developer tools · Neovim plugin",
+        "outcome": "Learn Neovim through 12 chapters of missions that check real edits in your own editor, with your own plugins.",
+        "problem": "Vim tutorials run in a sandbox, so the skills don't carry over to your own config and plugins.",
+        "built": [
+          "12 chapters, from survival mode to LSP and Git workflows, with missions that adapt to the plugins you have installed.",
+          "Validation on the live buffer: custom checks or line diffs against a goal, run as you edit.",
+          "Keystroke scoring with eight anti-pattern detectors, run once when the mission ends.",
+          "An optional AI coach on local Ollama or any OpenAI-compatible endpoint, called in the background."
+        ],
+        "decisions": [
+          "Real buffers, not a sandbox: missions run in your own Neovim.",
+          "Keep keystroke tracking cheap: the key callback only appends to an array, under 1 ms.",
+          "Local-first progress in a versioned JSON file, with no account and no telemetry. 151 specs run on Neovim 0.9.5 and stable."
+        ]
+      },
+      "zh": {
+        "kicker": "開發者工具 · Neovim 外掛",
+        "outcome": "用 12 章任務學 Neovim，在你自己的編輯器和外掛裡檢查真正的編輯。",
+        "problem": "Vim 教學都在沙盒裡跑，學到的技巧搬不回你自己的設定和外掛。",
+        "built": [
+          "12 章，從求生模式到 LSP 和 Git 工作流程，任務會依你裝的外掛調整。",
+          "直接檢查正在編輯的緩衝區：自訂檢查或與目標逐行比對，邊編輯邊驗證。",
+          "按鍵評分加上八種壞習慣偵測，任務結束時才計算一次。",
+          "可選的 AI 教練，使用本地 Ollama 或任何相容 OpenAI 的端點，在背景呼叫。"
+        ],
+        "decisions": [
+          "真正的緩衝區，不是沙盒：任務在你自己的 Neovim 裡跑。",
+          "按鍵追蹤要輕：按鍵回呼只把按鍵加進陣列，不到 1 毫秒。",
+          "進度存在本機、有版本號的 JSON 檔，不用帳號、沒有追蹤。151 個測試在 Neovim 0.9.5 和 stable 上跑。"
+        ]
+      }
+    }
   },
   {
     "id": "rebuild_motor_studio_ecommerce",
@@ -49,7 +175,95 @@
     "stack": "TypeScript · Next.js · Supabase",
     "live": "https://motor-studio-ecommerce.vercel.app/",
     "x": 5.05,
-    "stop": "Motor studio"
+    "stop": "Motor studio",
+    "featured": 3,
+    "image": "rebuild_motor_studio_ecommerce.jpg",
+    "links": {
+      "live": "https://motor-studio-ecommerce.vercel.app/",
+      "source": "https://github.com/Sheng-wei-Tsai/rebuild_motor_studio_ecommerce",
+      "evidence": "https://github.com/Sheng-wei-Tsai/rebuild_motor_studio_ecommerce/blob/0fbc282dead63326a8588dbb9c0a6a0ecf2441a1/tests/unit/materials.test.ts"
+    },
+    "case_stack": "Next.js · TypeScript · Supabase · Playwright · Vercel",
+    "case": {
+      "en": {
+        "kicker": "Retail operations · a motorcycle shop in Taipei",
+        "outcome": "A mobile-first site for a Taipei motorcycle shop, rebuilt as a tested Next.js app with bookings and a parts inventory workflow.",
+        "problem": "A neighbourhood motorcycle service shop in Taipei needed a site that shows its services, used bikes and hours on a phone, takes booking enquiries, and keeps track of parts and stock behind the counter.",
+        "built": [
+          "Seven pages: home, services (nine services with prices and durations), parts shop, used bikes with filters and a detail page, a four-step booking flow, about and contact.",
+          "A move from the design prototype into a production Next.js and TypeScript app.",
+          "An inventory workflow that links parts, compatible bikes and stock movements.",
+          "A chat widget with six quick replies and answers in Chinese and English."
+        ],
+        "decisions": [
+          "Lock the design tokens (paper, ink, brand red, brass) before building pages, so the prototype and the app look the same.",
+          "Every push to the main branch deploys on Vercel and applies new Supabase migrations through a GitHub workflow; pull requests get preview deploys.",
+          "Typecheck, lint, unit tests, Playwright end-to-end tests and a build as the quality gate."
+        ]
+      },
+      "zh": {
+        "kicker": "零售營運 · 台北的機車行",
+        "outcome": "為台北一間機車行做的手機優先網站，重寫成有測試的 Next.js 應用，包含預約和零件庫存流程。",
+        "problem": "台北一間社區機車行需要一個網站：在手機上就看得到服務、二手車和營業時間，能接受預約，櫃檯後面還要管零件和庫存。",
+        "built": [
+          "七個頁面：首頁、服務（九項服務附價格與時間）、零件商店、可篩選的二手車和詳細頁、四步驟預約、關於我們、聯絡資訊。",
+          "從設計原型搬到正式的 Next.js + TypeScript 應用。",
+          "把零件、適用車款和庫存異動串在一起的庫存流程。",
+          "有六個快速回覆、中英文回答的聊天小工具。"
+        ],
+        "decisions": [
+          "先鎖定設計變數（紙色、墨色、品牌紅、黃銅），再做頁面，讓原型和正式版長得一樣。",
+          "每次推到主分支就在 Vercel 部署，並透過 GitHub 工作流程套用新的 Supabase 資料庫遷移；PR 有預覽部署。",
+          "型別檢查、lint、單元測試、Playwright 端對端測試和建置，全部通過才算過關。"
+        ]
+      }
+    }
+  },
+  {
+    "id": "bank-rate-radar",
+    "title": "Bank Rate Radar",
+    "repository": "https://github.com/Sheng-wei-Tsai/bank-rate-radar",
+    "featured": 4,
+    "image": "bank-rate-radar.jpg",
+    "links": {
+      "live": "https://pcvaw5j25zdp2wkfwloe6i66tq0xdivl.lambda-url.ap-southeast-2.on.aws/",
+      "source": "https://github.com/Sheng-wei-Tsai/bank-rate-radar"
+    },
+    "case_stack": "Python · FastAPI · SQLite and Postgres · AWS Lambda · S3 · CloudFormation",
+    "case": {
+      "en": {
+        "kicker": "Data engineering · AWS for about $0 a month",
+        "outcome": "Every Australian bank's home-loan and savings rates from the Consumer Data Right APIs, refreshed daily, with every rate change kept.",
+        "problem": "Every Australian bank publishes its products and rates through public Consumer Data Right (CDR) APIs. They are free but hard to use across banks: each supports different API versions, names the same things differently and mixes rates that look comparable but aren't.",
+        "built": [
+          "A daily ingest of all 115 banks in the CDR Register (about 22,700 rates) with version negotiation, paging, retries and per-bank isolation.",
+          "A normaliser that classifies LVR and balance tiers, ranks deposit and lending rates separately and skips impossible rates, each case tested on saved real bank responses.",
+          "A FastAPI service for the cheapest rates by loan type and LVR, this week's rate changes in basis points and each rate's history, plus a framework-free web page.",
+          "45 tests, run in CI on both SQLite and Postgres."
+        ],
+        "decisions": [
+          "Store changes, not snapshots: a history row is written only when a rate moves.",
+          "One SQLite file in S3 instead of a database server, because there is one writer a day. No RDS, NAT gateway or load balancer; the API is a free Lambda function URL.",
+          "A partial read never withdraws rates, and one bank failing never stops the others."
+        ]
+      },
+      "zh": {
+        "kicker": "資料工程 · 每月約 0 美元的 AWS",
+        "outcome": "從消費者資料權（CDR）API 抓下全澳洲銀行的房貸和存款利率，每天更新，每一次利率變動都保留。",
+        "problem": "澳洲每家銀行都要透過公開的消費者資料權（CDR）API 公布產品和利率。這些 API 免費，但跨銀行很難用：每家支援的 API 版本不同，同一件事叫法不同，看起來能比較的利率其實不能比。",
+        "built": [
+          "每天讀取 CDR 名冊上全部 115 家銀行（約 22,700 筆利率），處理版本協商、分頁、重試，而且每家銀行互不影響。",
+          "正規化程式會分類貸款成數和存款餘額級距、分開排名存款與貸款利率、略過不可能的利率，每種情況都用存下來的真實銀行回應測試。",
+          "FastAPI 服務：依貸款類型和成數找最低利率、本週利率變動（基點）、單一利率的歷史，加上不用框架的網頁。",
+          "45 個測試，CI 在 SQLite 和 Postgres 上各跑一次。"
+        ],
+        "decisions": [
+          "只存變動，不存快照：利率有變才寫一筆歷史。",
+          "用 S3 裡的一個 SQLite 檔取代資料庫伺服器，因為一天只有一次寫入。不需要 RDS、NAT gateway 或負載平衡器；API 是免費的 Lambda function URL。",
+          "只讀到一部分時絕不下架利率；一家銀行失敗不會影響其他銀行。"
+        ]
+      }
+    }
   },
   {
     "id": "agentic-frontend-dev-with-codex",
@@ -88,8 +302,49 @@
   },
   {
     "id": "devfolio-advisor",
-    "title": "devfolio-advisor",
-    "repository": "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+    "title": "Devfolio Advisor",
+    "repository": "https://github.com/Sheng-wei-Tsai/devfolio-advisor",
+    "featured": 7,
+    "image": "devfolio-advisor.jpg",
+    "links": {
+      "live": "https://devfolio-advisor.vercel.app/demo",
+      "source": "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
+    },
+    "case_stack": "Next.js 16 · React 19 · TypeScript · Claude · Supabase · Tailwind",
+    "case": {
+      "en": {
+        "kicker": "AI evaluation · Next.js",
+        "outcome": "Feedback on a GitHub portfolio from three AI advisors, with every review checked against the code it cites.",
+        "problem": "AI code reviews can cite files that don't exist. A portfolio reviewer is only useful if each piece of advice is grounded in the repository and survives the next run.",
+        "built": [
+          "GitHub sign-in that fetches up to 12 prioritised source files per repository within an 18,000-character budget.",
+          "Three advisors (frontend, backend and UX) with retries and backoff when the model is overloaded.",
+          "A public review workbench at /demo with no sign-in: run six output-contract checks and watch a review with made-up file paths fail.",
+          "A checklist that merges new advice without wiping finished tasks, saved in the browser and in Supabase."
+        ],
+        "decisions": [
+          "One shared evaluator for the browser workbench, 13 unit tests and a CI fixture runner that fails on regressions.",
+          "Non-streaming model calls with retries, for reliable serverless runs.",
+          "Protected routes require an HTTP-only token cookie; npm audit reports 0 vulnerabilities."
+        ]
+      },
+      "zh": {
+        "kicker": "AI 評估 · Next.js",
+        "outcome": "三位 AI 顧問檢視你的 GitHub 作品集，每一則建議都會對照它引用的程式碼檢查。",
+        "problem": "AI 程式碼審查可能引用根本不存在的檔案。作品集顧問要有用，每一條建議都得根據實際的程式庫，而且下次再跑還站得住。",
+        "built": [
+          "GitHub 登入後，每個程式庫最多抓 12 個優先檔案，總長度上限 18,000 字元。",
+          "前端、後端、UX 三位顧問，模型過載時會重試並退避。",
+          "公開的審查工作台 /demo，不用登入：跑六項輸出規格檢查，看一份捏造檔案路徑的審查怎麼被抓出來。",
+          "待辦清單會合併新建議，不會清掉已完成的項目，存在瀏覽器和 Supabase。"
+        ],
+        "decisions": [
+          "瀏覽器工作台、13 個單元測試和 CI 範例檢查共用同一個評估器，退步就失敗。",
+          "模型呼叫不用串流並加上重試，在 serverless 上更穩定。",
+          "受保護的路由需要 HTTP-only 權杖 cookie；npm audit 回報 0 個漏洞。"
+        ]
+      }
+    }
   },
   {
     "id": "filmpire_henry",
@@ -113,8 +368,49 @@
   },
   {
     "id": "learnforge",
-    "title": "learnforge",
-    "repository": "https://github.com/Sheng-wei-Tsai/learnforge"
+    "title": "LearnForge",
+    "repository": "https://github.com/Sheng-wei-Tsai/learnforge",
+    "featured": 5,
+    "image": "learnforge.jpg",
+    "links": {
+      "live": "https://learnforge-alpha.vercel.app/?lang=en",
+      "source": "https://github.com/Sheng-wei-Tsai/learnforge"
+    },
+    "case_stack": "Rust · Tauri v2 · SQLite FTS5 · TypeScript · Gemini · Ollama",
+    "case": {
+      "en": {
+        "kicker": "AI agents · native macOS app",
+        "outcome": "A native macOS learning agent that turns engineering sources into wiki cards with spaced-repetition reviews, behind an anti-slop filter.",
+        "problem": "Learning from engineering feeds means wading through clickbait and AI hype, then forgetting what you read. Running local models on a laptop can also overheat it or send data where it should not go.",
+        "built": [
+          "A Rust workspace of 11 crates with a Tauri v2 desktop and menu-bar app and a CLI.",
+          "A two-stage anti-slop filter: a deterministic pre-filter, then an LLM judge that keeps only items scoring 65 out of 100 or more.",
+          "Obsidian wiki cards with Mermaid diagrams and real production case studies, reviewed with FSRS on days 1, 3, 7 and 21.",
+          "A resource and thermal guard that reads macOS kernel metrics and throttles local models, and a local MCP server with four tools."
+        ],
+        "decisions": [
+          "Hybrid AI routing: a cloud model first, local Ollama only when the machine has room.",
+          "One SQLite file with FTS5 search and code-aware tokenising; vector search is the next step.",
+          "Import YouTube subscriptions from a Google Takeout file and follow them by RSS, with no API quota."
+        ]
+      },
+      "zh": {
+        "kicker": "AI 代理 · 原生 macOS 應用",
+        "outcome": "原生 macOS 學習代理：把工程資訊來源整理成知識卡片，用間隔重複複習，前面還有一道過濾垃圾內容的關卡。",
+        "problem": "從工程資訊來源學習，常要先翻過一堆標題黨和 AI 炒作，讀完又忘。在筆電上跑本地模型也可能過熱，或把資料送到不該去的地方。",
+        "built": [
+          "11 個 crate 的 Rust 工作區，包含 Tauri v2 桌面與選單列應用和 CLI。",
+          "兩段式過濾：先用固定規則初篩，再由 LLM 評分，只留下 65 分以上的內容。",
+          "附 Mermaid 圖和真實線上系統案例的 Obsidian 知識卡片，用 FSRS 在第 1、3、7、21 天複習。",
+          "讀取 macOS 核心指標、會自動降低本地模型負載的資源與溫度保護，以及有四個工具的本地 MCP 伺服器。"
+        ],
+        "decisions": [
+          "混合 AI 路由：先用雲端模型，電腦有餘裕時才用本地 Ollama。",
+          "單一 SQLite 檔，用 FTS5 搜尋並能切分程式碼命名；下一步是向量搜尋。",
+          "從 Google Takeout 匯入 YouTube 訂閱，改用 RSS 追蹤，不吃 API 配額。"
+        ]
+      }
+    }
   },
   {
     "id": "lunchbox",
@@ -143,8 +439,49 @@
   },
   {
     "id": "ozexplore",
-    "title": "ozexplore",
-    "repository": "https://github.com/Sheng-wei-Tsai/ozexplore"
+    "title": "OzExplore",
+    "repository": "https://github.com/Sheng-wei-Tsai/ozexplore",
+    "featured": 6,
+    "image": null,
+    "links": {
+      "source": "https://github.com/Sheng-wei-Tsai/ozexplore"
+    },
+    "case_stack": "Go · PostGIS · Vector tiles · Docker",
+    "snippet": "map",
+    "case": {
+      "en": {
+        "kicker": "Geospatial · Go API, backend milestone 1",
+        "outcome": "A fast map of Australia's mineral deposits and mining tenements from public data, served as vector tiles straight from PostGIS.",
+        "problem": "Exploration geologists work with patchy signal. Typical web maps send every polygon to the browser and filter it there, which slows down once thousands of tenements overlap, and many tools cover one state only.",
+        "built": [
+          "A Go API that serves vector tiles generated in PostGIS (ST_AsMVT), filtered by commodity, state and status.",
+          "Search by deposit name: prefix matches first, then typo-tolerant fuzzy matches.",
+          "A GeoJSON ingest with one mapping per data source, so every state shares one schema.",
+          "Tiles with ETag and Cache-Control headers, 304 responses and an LRU cache; integration tests run the real SQL against PostGIS."
+        ],
+        "decisions": [
+          "Filter in the database on indexed columns, so each filter combination is its own cacheable tile URL.",
+          "Store geometry already projected for the map, with GiST and trigram indexes.",
+          "Next: a MapLibre front end and offline packs as single PMTiles files."
+        ]
+      },
+      "zh": {
+        "kicker": "地理空間 · Go API，後端第一階段",
+        "outcome": "用公開資料做的澳洲礦床與採礦權地圖，直接從 PostGIS 產生向量圖磚，速度很快。",
+        "problem": "探勘地質師常在收訊很差的野外工作。一般網頁地圖把每個多邊形都送到瀏覽器再篩選，上千個重疊的礦權區就會變慢，而且很多工具只涵蓋一個州。",
+        "built": [
+          "用 Go 寫的 API，從 PostGIS（ST_AsMVT）產生向量圖磚，可依礦種、州和狀態篩選。",
+          "依礦床名稱搜尋：先找前綴相符，再找容錯的模糊比對。",
+          "GeoJSON 匯入，每個資料來源一份對應設定，所有州共用同一個資料結構。",
+          "圖磚有 ETag 和 Cache-Control、304 回應和 LRU 快取；整合測試直接對 PostGIS 跑真正的 SQL。"
+        ],
+        "decisions": [
+          "在資料庫裡用有索引的欄位篩選，每種篩選組合都是可快取的圖磚網址。",
+          "幾何資料預先轉成地圖投影，並建立 GiST 和 trigram 索引。",
+          "下一步：MapLibre 前端，以及打包成單一 PMTiles 檔的離線地圖。"
+        ]
+      }
+    }
   },
   {
     "id": "personal_blog_with_markdown",
