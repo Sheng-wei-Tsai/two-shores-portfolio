@@ -17,6 +17,8 @@ import { createRace } from './race.js'
 import { createIntro3d, clipWorld, viewSpan } from './intro3d.js'
 import { makeFlight } from './flight.js'
 import { createTimelapse } from './timelapse.js'
+import { monthAt, seasonOf, sunShift, MID, createDirector, treeLook, TREES, PETALS, SEASON_NAMES, STATE_NAMES } from './season.js'
+import { createWeather } from './weather.js'
 import { t as tr, onLang, setLang, lang } from './lang.js'
 const el=id=>document.getElementById(id), scene=new T.Scene(), canvas=el('world')
 const [OX,OZ]=world.australiaOffset,SPLIT=world.split,[TW,AU]=world.islands
@@ -65,7 +67,10 @@ for(const root of [model,dexing,islandFile])root.traverse(o=>{
  if(name==='Dexing road paint')Object.assign(o.material,{transparent:false,alphaTest:.5})
 })
 // Leaves and rice sway; the river, paddies and lagoon ripple.
-const WIND={'Palm leaf':[.13,1.5,4],'Banana leaf':[.1,.8,2],'Banyan leaf':[.1,1.4,3],'Gum leaf':[.1,1.5,3],'Jacaranda bloom':[.1,1.5,3],'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
+const WIND={'Palm leaf':[.13,1.5,4],'Banana leaf':[.1,.8,2],'Banyan leaf':[.1,1.4,3],'Gum leaf':[.1,1.5,3],'Jacaranda bloom':[.1,1.5,3],'Jacaranda crown':[.1,1.5,3],
+ 'Kapok leaf':[.08,3,3],'Kapok bloom':[.06,3,3],'Cherry leaf':[.1,1.2,2],'Cherry bloom':[.1,1.2,2],'Flame leaf':[.1,2,2],'Flame bloom':[.1,2,2],'Poinciana leaf':[.1,2,2],'Poinciana bloom':[.1,2,2],
+ 'Tung leaf':[.1,1.5,3],'Tung bloom':[.1,1.5,3],'Sweetgum leaf':[.1,1.5,3],'Frangipani leaf':[.08,1.5,2],'Frangipani bloom':[.08,1.5,2],'Bottlebrush leaf':[.12,1,2],'Bottlebrush bloom':[.12,1,2],'Wattle leaf':[.1,1,2],'Wattle bloom':[.1,1,2],
+ 'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
 const WATER={'Brisbane River glaze':[0,.45,.14],'Paddy water':[0,0,.05],'Lagoon water':[0,0,.1]}
 for(const [name,m] of mats)patch(m,{wind:WIND[name]??null,water:WATER[name]??null})
 // The market's motorbike shop is 坤鴻機車 now: drop the old lettering for the islands file's.
@@ -224,12 +229,19 @@ const DAWN=['#b6a3a9','#ffb98f','#e8cfe0','#85808f',2.4,1.45,1.4,'#41778f',.55]
 const DAY=['#c0c0b2','#fff0d6','#e9ece2','#958f86',3.4,1.22,.3,'#4f9aa6',0]
 const GOLD=['#c3b4a0','#ffdaac','#fbe8ce','#a2958d',3.6,1.64,.45,'#4f97a0',.08]
 const DUSK=['#9d929b','#ff9c62','#e6c8e4','#787586',2.7,1.55,1.6,'#3c6f86',.55]
-const KEYS=[[0,NIGHT],[315,NIGHT],[375,DAWN],[450,DAY],[960,DAY],[1050,GOLD],[1110,DUSK],[1170,NIGHT],[1440,NIGHT]]
+// Summer mornings come earlier and evenings later; winter the other way (sunShift in src/season.js).
+const keysFor=d=>[[0,NIGHT],[315+d,NIGHT],[375+d,DAWN],[450+d,DAY],[960-d,DAY],[1050-d,GOLD],[1110-d,DUSK],[1170-d,NIGHT],[1440,NIGHT]]
 const taipei=()=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);return h*60+m}
 const caption=document.querySelector('.caption'),sunOffset=new T.Vector3(),moon=new T.Vector3(7,13,9)
 // The world clock: real Taipei time plus what flights have added, in the zone of the island the bike is
 // on (0 Taipei UTC+8, 1 Brisbane UTC+10).
 let minutes=taipei(),live=true,offset=0,zone=0
+// Season and weather. ?month=1..12 and ?weather=<state> pin them for checking.
+const query=new URLSearchParams(location.search),pinMonth=query.has('month')?((+query.get('month')-1)%12+12)%12:null
+let forcedSeason=null,wx={cover:0,rain:0,wind:.2,fog:0,flash:0,petals:0,state:'clear'},litWx=wx
+const month=i=>forcedSeason!==null?MID[i][forcedSeason]:pinMonth??monthAt(Date.now(),offset,i),season=()=>seasonOf(month(zone),zone)
+const director=createDirector();if(query.has('weather'))director.force(query.get('weather'))
+const weather=createWeather(scene)
 const wrap=m=>((Math.round(m)%1440)+1440)%1440,local=()=>wrap(taipei()+offset+zone*120)
 const PLACES=[['Taipei','台北'],['Brisbane','布里斯本']]
 let boardFit=1,tilt=0,elev=Math.atan2(16,19),ghost=false,dirty=true,zoom=1,bearing=.40,look=Math.atan2(16,19),focus=new T.Vector3(0,1.2,-.16),heading=.12,speed=0,nearBy=null,last=0,raf=0,lastRender=0
@@ -238,20 +250,43 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 let motion=!reduceMotion&&localStorage.getItem('ride-motion')!=='off',quality=localStorage.getItem('ride-quality')??'high'
 const clock=m=>String(Math.floor(m/60)%24).padStart(2,'0')+'∶'+String(m%60).padStart(2,'0')
 function lighting(){
- const m=minutes,k=KEYS.findIndex(([t])=>t>m)-1,[ta,a]=KEYS[Math.max(0,k)],[tb,b]=KEYS[Math.max(1,k+1)],f=T.MathUtils.clamp((m-ta)/Math.max(tb-ta,1),0,1)
+ applyTrees()
+ const d=sunShift(season()),KEYS=keysFor(d),m=minutes,k=KEYS.findIndex(([t])=>t>m)-1,[ta,a]=KEYS[Math.max(0,k)],[tb,b]=KEYS[Math.max(1,k+1)],f=T.MathUtils.clamp((m-ta)/Math.max(tb-ta,1),0,1)
  const col=i=>new T.Color(a[i]).lerp(new T.Color(b[i]),f),val=i=>T.MathUtils.lerp(a[i],b[i],f),dark=val(8)
  caption.style.color=dark>.5?'#fff1dc':'#242b27';caption.style.textShadow='none'
- scene.background=col(0);ocean.material.color.copy(col(7));river?.color.copy(col(7));sun.color.copy(col(1));hemi.color.copy(col(2));hemi.groundColor.copy(col(3))
+ // Weather: cloud cover dims the sun and greys the sky and the light; lightning lifts them for a moment.
+ const w=wx,grey=c=>{const l=c.r*.3+c.g*.59+c.b*.11;return c.lerp(new T.Color(l,l,l),.6*w.cover)}
+ scene.background=grey(col(0)).lerp(new T.Color(1,1,1),.45*w.flash);ocean.material.color.copy(grey(col(7)));river?.color.copy(col(7));sun.color.copy(col(1));hemi.color.copy(grey(col(2)));hemi.groundColor.copy(col(3))
+ weather.fog(w.fog,scene.background)
  const sa=(m-360)/720*Math.PI // 0 at 06:00, π at 18:00
  sunOffset.set(-Math.cos(sa)*12-4,4+Math.max(0,Math.sin(sa))*6.5,8.5).lerp(moon,T.MathUtils.smoothstep(dark,.4,.9))
- sun.intensity=val(4);hemi.intensity=val(5)
+ sun.intensity=val(4)*(1-.8*w.cover);hemi.intensity=val(5)*(1-.15*w.cover)+3*w.flash;litWx={...w}
  glows.forEach(g=>g.emissiveIntensity=val(6));shopLevel=1+13*dark*dark
  surf.material.uniforms.uColor.value.setScalar(1-.72*dark)
- const on=m>=1080||m<360 // street lamps from 18:00 to 06:00
+ const on=m>=1080-d||m<360+d // street lamps from dusk to dawn (18:00 to 06:00 at the equinox)
  if(on!==lampOn){lampOn=on;lampClock=reduceMotion?.999:0}
- applyLights()
+ applyLights();fx.uGust.value=.6+1.6*w.wind;seasonLabel()
  el('time').value=m;el('clock').textContent=clock(m);const now=live&&offset===0;el('live').setAttribute('aria-pressed',String(now));el('live').textContent=now?'● Live':'Live';el('livedot').classList.toggle('on',now);tzLabel();dirty=true
 }
+// The trees' year: colours and bare branches by month, Taiwan's trees by Taiwan's month and Brisbane's by
+// Brisbane's (src/season.js). Applied only when a month changes.
+let treeKey=''
+function applyTrees(){
+ const k=month(0)+','+month(1);if(k===treeKey)return;treeKey=k
+ for(const [name,t] of Object.entries(TREES)){
+  const m=mats.get(name);if(!m)continue
+  m.userData.base??=m.color.clone();const l=treeLook(name,month(t.island))
+  m.visible=l.visible;m.color.copy(l.color?new T.Color(l.color):m.userData.base)
+ }
+}
+function seasonLabel(){
+ const [en,zh]=SEASON_NAMES[season()],[pe,pz]=PLACES[zone],[we,wz]=STATE_NAMES[wx.state]??STATE_NAMES.clear
+ el('wx').textContent=tr(`${pe} · ${en} · ${we}`,`${pz} · ${zh} · ${wz}`)
+ const on=forcedSeason===null?'auto':String(forcedSeason)
+ for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(b.dataset.season===on))
+}
+for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>{forcedSeason=b.dataset.season==='auto'?null:+b.dataset.season;lighting()}
+onLang(seasonLabel)
 function tzLabel(){const [en,zh]=PLACES[zone];document.querySelector('.tz').textContent=tr(en,zh);el('time').setAttribute('aria-label',tr('Time of day in '+en,zh+'時間'))}
 onLang(tzLabel)
 // A move to the other island turns the clock by the two hours between them.
@@ -521,6 +556,13 @@ function update(now){
   for(const {b,i,y} of boatList){const t=fx.uTime.value;b.position.y=y+Math.sin(t*1.3+i*2)*.06;b.rotation.x=Math.sin(t*1.1+i)*.05;b.rotation.y=Math.sin(t*.4+i)*.04}
   if(beam.visible)beam.rotation.y+=dt*.7
  }
+ // Weather: the director picks and blends; the light follows when the mix has moved.
+ if(started){
+  const was=wx.state,on=motion&&!reduceMotion
+  wx=director.step(dt,{island:zone,season:season(),hour:minutes/60,motion:on})
+  if(wx.state!==was||wx.flash||litWx.flash||Math.abs(wx.cover-litWx.cover)>.01||Math.abs(wx.fog-litWx.fog)>.01||Math.abs(wx.wind-litWx.wind)>.02)lighting()
+  weather.update(dt,wx,focus,on,PETALS[zone][season()],renderer.getPixelRatio())
+ }
  let target
  if(flight&&stepFlight(dt)){
   dirty=true;target=flight.focus
@@ -652,7 +694,7 @@ function update(now){
  raf=requestAnimationFrame(update)
 }
 const race=createRace({scene,world,ground,host:canvas.parentElement,say,moveTo});blocks.push(race.rect)
-if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
+if(new URLSearchParams(location.search).has('debug'))window.ride={street,bike,plane,moveTo,board,free,ground,henry,scene,pads,guide,camera,renderer,setTime:m=>{live=false;minutes=m;lighting()},director,setSeason:s=>{forcedSeason=s;lighting()},get wx(){return wx},get month(){return [month(0),month(1)]},mats,get speed(){return speed},get flight(){return flight},get skyline(){return skyline},get elev(){return elev},get strays(){return strays},race} // for manual and scripted checks
 park(0);new ResizeObserver(resize).observe(canvas);applyQuality();lighting();lampClock=1;lampLevel=lampOn?1:0;applyLights();reset()
 const strays=createStrays({scene,ground,free})
 const skyline=createSkyline(renderer,scene,{x0:-150,x1:166,z0:-82,z1:214},[bike,plane,clouds,skids,puffs,strays.group])
