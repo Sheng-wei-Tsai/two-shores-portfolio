@@ -142,7 +142,7 @@ This spec covers all four. Each PR gets its own acceptance packet.
 
 | Phase | Real-world reference | In the ride |
 |---|---|---|
-| Board | stairs away | 1 s, as today |
+| Board (added at Henry's request) | passengers up the stairs, stairs away | 3 s full, 1.5 s short: the bike rides to the foot of the stairs, climbs them a step at a time (nose up with the stairs), rolls in at the door and is gone; then the stairs go |
 | Taxi and line-up | taxi to the runway end | 1.5 s along the runway to the line-up point |
 | Take-off roll | thrust up, accelerate to rotation speed | 3 s, speeding up. The engine roar rises (sound arrives in Part 4) |
 | Rotation | about 3°/s nose-up, to about 15° | Nose to 12° over 1.5 s (compressed); the main wheels leave as the pitch reaches about 8° |
@@ -221,6 +221,30 @@ This spec covers all four. Each PR gets its own acceptance packet.
 - **Wind:** `wind` drives the speed of the existing wind and water patch and grass sway in `src/fx.js`.
 - **Moving particles** exist only while `motion` is on and reduced motion is off. Otherwise the tint and fog still apply.
 
+**Seasonal trees** (added at Henry's request; research by a subagent, sources at the end)
+
+- **Species.** Taiwan: 台灣欒樹 (already built), 木棉, 山櫻花, 鳳凰木, 油桐, 楓香; banyan and betel palm stay evergreen. Brisbane: jacaranda (already built), poinciana, frangipani, bottlebrush, golden wattle; gum and palms stay evergreen.
+- **Months shown:**
+
+| Tree | Change by month |
+|---|---|
+| 台灣欒樹 | yellow flowers Sep–Oct, red capsules Oct–Dec, green crown otherwise |
+| 木棉 kapok | red flowers on bare branches Feb–Apr, leaves after |
+| 山櫻花 Taiwan cherry | deep pink Jan–Mar, mostly before the leaves |
+| 鳳凰木 flame tree | scarlet Jun–Jul |
+| 油桐 tung | white "May snow" Apr–May, petals on the ground |
+| 楓香 sweetgum | red and orange Nov–Dec, bare Jan–Feb |
+| Jacaranda | yellowing and bare Aug–Sep, purple mid-Oct–Nov, green otherwise |
+| Poinciana | red Dec–Jan (the same species as 鳳凰木: Jun–Jul in Taiwan, Dec–Jan in Brisbane, the two hemispheres at a glance) |
+| Frangipani | mostly bare Jun–Aug, flowers Nov–Apr |
+| Bottlebrush | red spikes Sep–Dec |
+| Golden wattle | yellow Jul–Sep |
+
+- **How:** built in `islands.py` with the existing `Geo` helpers (flat-shaded low poly, no textures, no alpha leaves). Each species gets its own materials: `<Species> leaf`, `<Species> bloom`, and `<Species> branch` (a few rods inside the crown that show when the leaves are off). At runtime a `SEASON` table maps material name and month to a colour and visibility. It is applied once when the month changes, not every frame.
+- **Month:** from the world clock (real date plus `offset`) in the island's zone, the same month the weather uses; the season switch in the popover overrides it, and `?month=1..12` is there for checking.
+- **Watch out:** "Jacaranda bloom" is a shared material with the street file. The island jacarandas get their own material name so the street trees do not change by accident. New leaf and bloom materials need entries in the `WIND` table.
+- **Prior art checked:** ez-tree (MIT), proctree.js (BSD-3), Sapling (GPL, broken in current Blender), Quaternius packs (CC0, no seasons). None fit the flat low-poly look with cheap per-season switching, so the trees are modelled in-house.
+
 **Clock popover readout**: 「台北 · 冬 · 毛毛雨 12:40」 / 「Brisbane · Summer · Storm 14:40」.
 
 ## Part 4: nature sound
@@ -260,7 +284,7 @@ This spec covers all four. Each PR gets its own acceptance packet.
 2. **The camera frames the live board.** When a board goes live, the focus eases (1.2 s, the existing focus damping) to a point between the bike and the board, and zoom eases so the board spans about 70% of the narrow screen side. Leaving the square eases back. No shake, no cut.
 3. **Still mode only stops ambient motion and particles.** Reduced motion is the setting that lands at once, skips the time-lapse and shows still boards.
 4. **Board text follows the language.** English uses `world.json` `blurb`. Chinese uses `projects.json` `case.zh.outcome` for the eight featured projects. For 「All my repositories」 and 「This world」, Claude writes one Chinese line each and flags it in the PR for Henry to check.
-5. **Trees do not change with the seasons.** Only particles, light and weather change.
+5. ~~Trees do not change with the seasons.~~ **Overridden by Henry:** trees change with the seasons, with species typical of each island. See "Seasonal trees" in Part 3.
 
 ## Left to the builder
 
@@ -275,3 +299,15 @@ This spec covers all four. Each PR gets its own acceptance packet.
 - Boeing figures quoted at 2–3°/s: https://www.pprune.org/tech-log/print-348237-rotation-rate-jets.html
 - Taipei → Brisbane direct ≈ 8 h 40 min to 8 h 50 min: https://www.flightconnections.com/flights-from-tpe-to-bne and https://www.airmilescalculator.com/flight-time/tpe-to-bne/
 - The 3° glideslope, the flare and mains-first touchdown are standard airliner procedure (general knowledge, not from the searches above).
+
+## Research sources (trees)
+
+- 台灣欒樹: newtalk.tw/news/view/2019-10-18/312665, smiletaiwan.cw.com.tw/article/5564
+- 木棉: tai2.ntu.edu.tw (Bombax ceiba)
+- 山櫻花: english.taichung.gov.tw/797660/post, gardeningsolutions.ifas.ufl.edu (Taiwan cherry)
+- 鳳凰木 / poinciana: future.url.tw/plant/view/414, calyx.com.au/poinciana.html
+- 油桐: topics.amcham.com.tw (tung trees), travelking.com.tw (Hakka tung blossom)
+- 楓香: digarb.hku.hk/species/liquidambar-formosana (Hong Kong timing; Taiwan unconfirmed)
+- Jacaranda: visit.brisbane.qld.au (where to find the jacarandas), brisbane.qld.gov.au (Brisbane's trees)
+- Frangipani: calyx.com.au/plumeria.html; bottlebrush: treesandshrubsonline.org (Callistemon viminalis); golden wattle: pmc.gov.au (floral emblem)
+- Prior art: github.com/dgreenheck/ez-tree (MIT), github.com/supereggbert/proctree.js (BSD-3), Sapling Tree Gen (GPL-2.0+), quaternius.com (CC0)
