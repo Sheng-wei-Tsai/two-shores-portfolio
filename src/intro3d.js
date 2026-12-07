@@ -5,6 +5,7 @@
 // The void shares the ride's scene and orthographic camera, so the hand-over is seamless: the
 // world is simply hidden until Start, then clipped to a growing circle by clipWorld()'s shader patch.
 import * as T from 'three'
+import { createVoidFloor, createDrop } from './void.js'
 
 // The ride's orthographic view height for a canvas w × h (before zoom).
 export const viewSpan=(w,h)=>Math.max(w<650?9.4:14.9,(w<650?12.4:21.5)*h/w)
@@ -48,30 +49,10 @@ const VOID=new T.Color(0x0e1114)
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const TURN=still?.01:.7,SWEEP=still?.01:1.5 // seconds
 const ease=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2
-const floorVert=`varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
-// A faint 2 m grid fading out with distance, the loading arc, a ripple where the bike lands, and
-// (once the sweep starts) nothing inside the ring, where the world now shows.
-const floorFrag=`uniform float uProgress,uRing,uWave,uFade,uSweep;varying vec2 vP;
-float grid(vec2 p){vec2 g=abs(fract(p-.5)-.5)/fwidth(p);return 1.-min(min(g.x,g.y),1.);}
-void main(){
- float r=length(vP);
- if(uSweep>.5&&r<uRing-.03)discard;
- float wave=uWave<0.?0.:exp(-abs(r-uWave)*3.)*max(0.,1.-uWave/9.);
- float g=grid(vP/2.)*(.07+wave*.5)*smoothstep(30.,3.,r-uSweep*uRing);
- float dots=(1.-smoothstep(.05,.09,length(fract(vP/2.+.5)-.5)*2.))*.18*smoothstep(30.,3.,r-uSweep*uRing);
- float a=fract(atan(vP.x,vP.y)/6.2831853+.5);
- float d=abs(r-uRing),band=1.-smoothstep(.03,.03+fwidth(r)*1.5,d);
- float lit=uSweep>.5?1.:step(a,uProgress);
- vec3 col=vec3(.62,.68,.74)*(g+dots)+vec3(1.,.70,.42)*(band*(.12+.88*lit)+exp(-d*5.)*.45*lit);
- gl_FragColor=vec4(col*uFade,1.);
-}`
-
 export function createIntro3d({renderer,scene,camera,sun,bike,at}){
  const [x,y,z]=at
  const group=new T.Group();group.position.set(x,y-.03,z);scene.add(group)
- const floorU={uProgress:{value:0},uRing:{value:2.6},uWave:{value:-1},uFade:{value:1},uSweep:{value:0}}
- const floor=new T.Mesh(new T.PlaneGeometry(160,160).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:floorU,vertexShader:floorVert,fragmentShader:floorFrag,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}))
- floor.position.y=.01;floor.renderOrder=-1;group.add(floor)
+ const floor=createVoidFloor(),floorU=floor.uniforms;group.add(floor.mesh)
 
  // Everything but the bike, the lights and the void stays hidden until Start.
  const keep=new Set([bike,group,sun.target]),held=new Set()
@@ -79,8 +60,8 @@ export function createIntro3d({renderer,scene,camera,sun,bike,at}){
  hold()
 
  const voidBg=VOID.clone();let sky=null
- const focus=new T.Vector3(x,y+.55,z),HEIGHT=15,GRAVITY=34
- let bearing=.4+2.4,elev=.6,zoom=2.3,phase=still?'idle':'wait',clock=0,vy=0,drop=still?0:HEIGHT,squash=0,squashV=0,progress=0,shown=0
+ const focus=new T.Vector3(x,y+.55,z),fall=createDrop({still,onLand:floor.ripple})
+ let bearing=.4+2.4,elev=.6,zoom=2.3,revealing=false,clock=0,progress=0,shown=0
  let goal=null,from=null,done=null,size=[0,0]
  const api={active:true,hold,progress(f){progress=Math.max(progress,Math.min(f,1))},reveal}
 
@@ -92,24 +73,11 @@ export function createIntro3d({renderer,scene,camera,sun,bike,at}){
  }
  function step(dt){
   clock+=dt
-  // The fall: gravity, a bounce or two, the suspension squashing on each landing.
-  if(phase==='wait'&&clock>.35)phase='fall'
-  if(phase==='fall'){
-   vy-=GRAVITY*dt;drop+=vy*dt
-   if(drop<=0){
-    drop=0;squashV+=vy*.045
-    if(floorU.uWave.value<0)floorU.uWave.value=0
-    if(vy<-4)vy*=-.27;else{vy=0;phase='idle'}
-   }
-  }
-  squashV+=(-squash*260-squashV*13)*dt;squash=Math.max(-.22,squash+squashV*dt)
-  if(floorU.uWave.value>=0){floorU.uWave.value+=dt*10;if(floorU.uWave.value>9)floorU.uWave.value=-1}
-  bike.position.set(x,y+drop,z)
-  bike.rotation.set(0,drop/HEIGHT*2.6,0)
-  bike.scale.set(1-squash*.45,1+squash,1-squash*.45)
+  fall.step(dt)
+  floor.step(dt);fall.pose(bike,x,y,z)
   shown+=(progress-shown)*Math.min(1,dt*6);floorU.uProgress.value=shown
   // A slow turn round the bike while it waits.
-  if(phase!=='reveal')bearing+=dt*(still?0:.09)
+  if(!revealing)bearing+=dt*(still?0:.09)
   else{
    // First the camera swings to the ride's own angle, which already looks over the nearby
    // roofs; then the ring sweeps out while the camera pulls back to the ride's zoom.
@@ -135,8 +103,7 @@ export function createIntro3d({renderer,scene,camera,sun,bike,at}){
    from={t:clock,bearing,elev,zoom,focus:focus.clone()}
    clip.uRevealAt.value.set(x,z);clip.uReveal.value=2.6
    for(const o of held)o.visible=true;held.clear()
-   floorU.uSweep.value=1;phase='reveal'
-   if(drop>0){drop=0;vy=0}
+   floorU.uSweep.value=1;revealing=true;fall.land()
   })
  }
  let last=0

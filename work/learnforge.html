@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LearnForge · Henry Tsai</title><meta name="description" content="A native macOS learning agent that turns engineering sources into wiki cards with spaced-repetition reviews, behind an anti-slop filter.">
+<link rel="canonical" href="https://byhenrytsai.com/work/learnforge.html"><link rel="alternate" hreflang="en" href="https://byhenrytsai.com/work/learnforge.html"><link rel="alternate" hreflang="zh-Hant" href="https://byhenrytsai.com/zh/work/learnforge.html">
+<meta property="og:title" content="LearnForge · Henry Tsai"><meta property="og:description" content="A native macOS learning agent that turns engineering sources into wiki cards with spaced-repetition reviews, behind an anti-slop filter."><meta property="og:image" content="https://byhenrytsai.com/assets/hero.jpg">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="../assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js')</script><script type="module" src="../assets/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
+<nav aria-label="Main"><a href="../index.html#work">Work</a><a href="../index.html#about">About</a><a href="../ride.html">3D ride</a><a href="../index.html#contact">Contact</a>
+<a class="lang" href="../zh/work/learnforge.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main id="main"><article class="case"><a class="back" href="../index.html#work">← All work</a>
+<header class="case-head"><p class="meta"><span class="num">05</span><span class="kick">AI agents · native macOS app</span></p><h1>LearnForge</h1>
+<p class="lead">A native macOS learning agent that turns engineering sources into wiki cards with spaced-repetition reviews, behind an anti-slop filter.</p><p class="actions"><a class="btn primary" href="https://learnforge-alpha.vercel.app/?lang=en">Live site ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/learnforge">Source ↗</a></p></header>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>learnforge-alpha.vercel.app</em></div><img src="../assets/work/learnforge.jpg" alt="Screenshot of the LearnForge home page" width="1200" height="750" decoding="async"></figure>
+<div class="rows"><section data-reveal><h2>The problem</h2><div><p>Learning from engineering feeds means wading through clickbait and AI hype, then forgetting what you read. Running local models on a laptop can also overheat it or send data where it should not go.</p></div></section>
+<section data-reveal><h2>What I built</h2><div><ol><li>A Rust workspace of 11 crates with a Tauri v2 desktop and menu-bar app and a CLI.</li><li>A two-stage anti-slop filter: a deterministic pre-filter, then an LLM judge that keeps only items scoring 65 out of 100 or more.</li><li>Obsidian wiki cards with Mermaid diagrams and real production case studies, reviewed with FSRS on days 1, 3, 7 and 21.</li><li>A resource and thermal guard that reads macOS kernel metrics and throttles local models, and a local MCP server with four tools.</li></ol></div></section>
+<section data-reveal><h2>Key decisions</h2><div><ul><li>Hybrid AI routing: a cloud model first, local Ollama only when the machine has room.</li><li>One SQLite file with FTS5 search and code-aware tokenising; vector search is the next step.</li><li>Import YouTube subscriptions from a Google Takeout file and follow them by RSS, with no API quota.</li></ul></div></section>
+<section data-reveal><h2>Stack</h2><div><ul class="chips"><li>Rust</li><li>Tauri v2</li><li>SQLite FTS5</li><li>TypeScript</li><li>Gemini</li><li>Ollama</li></ul></div></section></div>
+<nav class="pager" aria-label="Selected work"><a href="bank-rate-radar.html"><small>← Previous</small>Bank Rate Radar</a><a href="ozexplore.html"><small>Next →</small>OzExplore</a></nav></article></main>
+<footer class="foot"><span>Designed and built by Henry Tsai.</span><span>© 2026</span></footer></body></html>

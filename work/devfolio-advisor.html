@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devfolio Advisor · Henry Tsai</title><meta name="description" content="Feedback on a GitHub portfolio from three AI advisors, with every review checked against the code it cites.">
+<link rel="canonical" href="https://byhenrytsai.com/work/devfolio-advisor.html"><link rel="alternate" hreflang="en" href="https://byhenrytsai.com/work/devfolio-advisor.html"><link rel="alternate" hreflang="zh-Hant" href="https://byhenrytsai.com/zh/work/devfolio-advisor.html">
+<meta property="og:title" content="Devfolio Advisor · Henry Tsai"><meta property="og:description" content="Feedback on a GitHub portfolio from three AI advisors, with every review checked against the code it cites."><meta property="og:image" content="https://byhenrytsai.com/assets/hero.jpg">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="../assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js')</script><script type="module" src="../assets/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
+<nav aria-label="Main"><a href="../index.html#work">Work</a><a href="../index.html#about">About</a><a href="../ride.html">3D ride</a><a href="../index.html#contact">Contact</a>
+<a class="lang" href="../zh/work/devfolio-advisor.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main id="main"><article class="case"><a class="back" href="../index.html#work">← All work</a>
+<header class="case-head"><p class="meta"><span class="num">07</span><span class="kick">AI evaluation · Next.js</span></p><h1>Devfolio Advisor</h1>
+<p class="lead">Feedback on a GitHub portfolio from three AI advisors, with every review checked against the code it cites.</p><p class="actions"><a class="btn primary" href="https://devfolio-advisor.vercel.app/demo">Live site ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/devfolio-advisor">Source ↗</a></p></header>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>devfolio-advisor.vercel.app</em></div><img src="../assets/work/devfolio-advisor.jpg" alt="Screenshot of the Devfolio Advisor home page" width="1200" height="750" decoding="async"></figure>
+<div class="rows"><section data-reveal><h2>The problem</h2><div><p>AI code reviews can cite files that don&#x27;t exist. A portfolio reviewer is only useful if each piece of advice is grounded in the repository and survives the next run.</p></div></section>
+<section data-reveal><h2>What I built</h2><div><ol><li>GitHub sign-in that fetches up to 12 prioritised source files per repository within an 18,000-character budget.</li><li>Three advisors (frontend, backend and UX) with retries and backoff when the model is overloaded.</li><li>A public review workbench at /demo with no sign-in: run six output-contract checks and watch a review with made-up file paths fail.</li><li>A checklist that merges new advice without wiping finished tasks, saved in the browser and in Supabase.</li></ol></div></section>
+<section data-reveal><h2>Key decisions</h2><div><ul><li>One shared evaluator for the browser workbench, 13 unit tests and a CI fixture runner that fails on regressions.</li><li>Non-streaming model calls with retries, for reliable serverless runs.</li><li>Protected routes require an HTTP-only token cookie; npm audit reports 0 vulnerabilities.</li></ul></div></section>
+<section data-reveal><h2>Stack</h2><div><ul class="chips"><li>Next.js 16</li><li>React 19</li><li>TypeScript</li><li>Claude</li><li>Supabase</li><li>Tailwind</li></ul></div></section></div>
+<nav class="pager" aria-label="Selected work"><a href="ozexplore.html"><small>← Previous</small>OzExplore</a><a href="neoquest.nvim.html"><small>Next →</small>NeoQuest</a></nav></article></main>
+<footer class="foot"><span>Designed and built by Henry Tsai.</span><span>© 2026</span></footer></body></html>
