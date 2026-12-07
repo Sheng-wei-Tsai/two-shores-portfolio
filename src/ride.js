@@ -75,7 +75,7 @@ for(const root of [model,dexing,islandFile])root.traverse(o=>{
 const WIND={'Palm leaf':[.13,1.5,4],'Banana leaf':[.1,.8,2],'Banyan leaf':[.1,1.4,3],'Gum leaf':[.1,1.5,3],'Jacaranda bloom':[.1,1.5,3],'Jacaranda crown':[.1,1.5,3],
  'Kapok leaf':[.08,3,3],'Kapok bloom':[.06,3,3],'Cherry leaf':[.1,1.2,2],'Cherry bloom':[.1,1.2,2],'Flame leaf':[.1,2,2],'Flame bloom':[.1,2,2],'Poinciana leaf':[.1,2,2],'Poinciana bloom':[.1,2,2],
  'Tung leaf':[.1,1.5,3],'Tung bloom':[.1,1.5,3],'Sweetgum leaf':[.1,1.5,3],'Frangipani leaf':[.08,1.5,2],'Frangipani bloom':[.08,1.5,2],'Bottlebrush leaf':[.12,1,2],'Bottlebrush bloom':[.12,1,2],'Wattle leaf':[.1,1,2],'Wattle bloom':[.1,1,2],
- 'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
+ 'Shrub leaf':[.05,.6,1],'Azalea bloom':[.05,.6,1],'Golden rain leaf':[.1,1.4,3],'Golden rain bloom':[.1,1.4,3],'Golden rain capsule':[.1,1.4,3],'Rice shoots':[.04,0,.25]}
 const WATER={'Brisbane River glaze':[0,.45,.14],'Paddy water':[0,0,.05],'Lagoon water':[0,0,.1]}
 for(const [name,m] of mats)patch(m,{wind:WIND[name]??null,water:WATER[name]??null})
 // The market's motorbike shop is 坤鴻機車 now: drop the old lettering for the islands file's.
@@ -379,8 +379,10 @@ function free(x,z){
  return true
 }
 const narrow=()=>canvas.clientWidth<650
+// At the start the camera looks a little west of the bike, so the HENRY TSAI letters beside it are in frame too.
+const startView=(x,z)=>Math.hypot(x-world.start[0],z-world.start[1])<1.5?-4:0
 function moveTo(x,z,h=0){
- keys.clear();touch.clear();bike.position.set(x,ground.height(x,z)+.03,z);heading=h;speed=0;steer=lean=leanVel=susp=suspVel=pitch=pitchVel=0;lastGh=ground.height(x,z);focus.x=x;focus.z=z-(narrow()?1.6:2);dirty=true
+ keys.clear();touch.clear();bike.position.set(x,ground.height(x,z)+.03,z);heading=h;speed=0;steer=lean=leanVel=susp=suspVel=pitch=pitchVel=0;lastGh=ground.height(x,z);focus.x=x+startView(x,z);focus.z=z-(narrow()?1.6:2);dirty=true
  if(planeAt!==islandAt(z))park(islandAt(z)) // the airliner waits wherever the ride starts
  if(zone!==islandAt(z))setZone(islandAt(z))
 }
@@ -658,7 +660,7 @@ function update(now){
  el('meter').style.setProperty('--progress',T.MathUtils.clamp((x-x0)/(x1-x0)*100,0,100)+'%')
  const n=narrow()
  // The camera looks ahead of the bike and pulls back a little at speed.
- target=new T.Vector3(x+Math.cos(heading)*speed*.32,(n?.9:1.2)+ground.height(x,z),z-(n?1.6:2)-Math.sin(heading)*speed*.15)
+ target=new T.Vector3(x+startView(x,z)+Math.cos(heading)*speed*.32,(n?.9:1.2)+ground.height(x,z),z-(n?1.6:2)-Math.sin(heading)*speed*.15)
  const zoomTo=reduceMotion?0:Math.min(pace/9,1)*.12
  if(Math.abs(speedZoom-zoomTo)>.0005){speedZoom=T.MathUtils.damp(speedZoom,zoomTo,2,dt);frame()}
  // A live board: look between the bike and the board and close in until the board reads.
@@ -720,7 +722,7 @@ requestAnimationFrame(update)
 startNow=async()=>{
  // Sweep the world in, ending on the pose the ride's camera starts from.
  reset();const {x,z}=bike.position
- focus.set(x,(narrow()?.9:1.2)+ground.height(x,z),z-(narrow()?1.6:2))
+ focus.set(x+startView(x,z),(narrow()?.9:1.2)+ground.height(x,z),z-(narrow()?1.6:2))
  elev=Math.min(skyline.clearAngle(x,bike.position.y+.05,z,bearing,look,1.57),1.4)
  await intro3d.reveal({focus:focus.clone(),bearing,elev})
  document.body.classList.remove('intro')
