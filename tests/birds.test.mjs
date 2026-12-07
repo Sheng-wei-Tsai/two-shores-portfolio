@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { SPECIES, FLOCKS, activity, grounded, flushes, callRate, pickPerch } from '../src/bird-mix.js'
+import { SPECIES, FLOCKS, activity, grounded, flushes, callRate, pickPerch, NESTS, nesting, swoops, swoopPath } from '../src/bird-mix.js'
 import { inside } from '../src/ground.js'
 
 const world=JSON.parse(readFileSync(new URL('../src/world.json',import.meta.url)))
@@ -47,4 +47,25 @@ test('perches: the right kind, in range, never the one it is on',()=>{
  assert.equal(pickPerch(ps,'barbet',0,0,10,()=>0).kind,'gum')
  assert.equal(pickPerch(ps,'barbet',0,0,10,()=>0,ps[0]),null)
  assert.ok(['lamp','gum'].includes(pickPerch(ps,'kookaburra',0,0,10).kind))
+})
+
+test('spring swooping: Aug to Oct only, starts at 15 m, gives up at 30 m',()=>{
+ assert.equal(swoops({month:8,dist:12}),true)
+ assert.equal(swoops({month:8,dist:20}),false)
+ assert.equal(swoops({month:8,dist:25,chasing:true}),true)
+ assert.equal(swoops({month:8,dist:31,chasing:true}),false)
+ for(const m of [0,3,6,10,11])assert.equal(swoops({month:m,dist:5}),false,String(m))
+ for(const m of [7,8,9])assert.equal(nesting(m),true)
+})
+
+test('a swoop is a near miss: never lower than half a metre over the helmet, lowest right overhead',()=>{
+ let low=Infinity,at=-1
+ for(let i=0;i<=200;i++){const [,up]=swoopPath(i/200);if(up<low){low=up;at=i/200}}
+ assert.ok(Math.abs(low-.5)<1e-6&&Math.abs(at-.5)<.01)
+ assert.ok(swoopPath(.25)[0]<-5,'comes in from behind')
+ assert.ok(swoopPath(.75)[0]>5,'goes on ahead')
+})
+
+test('the nests are roadside jacarandas in Brisbane',()=>{
+ for(const [x,z] of NESTS){assert.ok(onIsland(1,x,z));assert.ok(z>100&&z<115.3)}
 })
