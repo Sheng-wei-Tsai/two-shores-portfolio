@@ -2,7 +2,7 @@
 // swaying in the wind, rippling water, wind-blown grass tufts and surf along the beaches.
 import * as T from 'three'
 
-export const fx={uTime:{value:0}}
+export const fx={uTime:{value:0},uGust:{value:1}} // uGust: the weather's wind on the leaves
 
 // wind: [amplitude, base height, span];
 // water: [flow x, flow z, ripple strength].
@@ -14,10 +14,10 @@ export function patch(m,{wind=null,water=null}={}){
   if(wind)s.uniforms.uWind={value:new T.Vector3(...wind)}
   if(water)s.uniforms.uFlow={value:new T.Vector3(...water)}
   s.vertexShader=s.vertexShader
-   .replace('#include <common>','#include <common>\nuniform float uTime;varying vec3 vFxWorld;'+(wind?'uniform vec3 uWind;':''))
+   .replace('#include <common>','#include <common>\nuniform float uTime;varying vec3 vFxWorld;'+(wind?'uniform vec3 uWind;uniform float uGust;':''))
    .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(wind?`{vec4 wp=modelMatrix*vec4(transformed,1.);
     float k=clamp((wp.y-uWind.y)/uWind.z,0.,1.5),s=sin(uTime*1.6+wp.x*.35+wp.z*.27)*.65+sin(uTime*2.7+wp.x*.9-wp.z*.4)*.3;
-    transformed.x+=s*uWind.x*k;transformed.z+=s*uWind.x*k*.5;}`:''))
+    transformed.x+=s*uWind.x*k*uGust;transformed.z+=s*uWind.x*k*uGust*.5;}`:''))
    .replace('#include <project_vertex>','#include <project_vertex>\nvFxWorld=(modelMatrix*vec4(transformed,1.)).xyz;')
   let f=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTime;varying vec3 vFxWorld;'+(water?'uniform vec3 uFlow;':''))
   if(water)f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
