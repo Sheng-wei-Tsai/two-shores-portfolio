@@ -1,8 +1,10 @@
-// The 環台賽車 leaderboard API for byhenrytsai.com.
+// The 環台賽車 and 外送挑戰 leaderboard API for byhenrytsai.com.
 //
 //	GET  /api/leaderboard  the five fastest laps in the world, each with its country,
 //	                       and the visitor's country's best lap
 //	POST /api/times        {"t": 52.31} records a lap and returns its ranks and the new board
+//	GET  /api/leaderboard?game=delivery    the 外送挑戰 board: the five best shifts, highest first
+//	POST /api/scores       {"game": "delivery", "score": 1240} records a shift's takings in NT$
 //
 // The visitor's country comes from the x-vercel-ip-country header that Vercel sets, so nobody
 // signs up and no names are stored. Scores live in Upstash Redis (KV_REST_API_URL and
