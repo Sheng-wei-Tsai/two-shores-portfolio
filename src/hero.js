@@ -1,9 +1,11 @@
 // The 2D site's hero: Henry and the bike drop into the same dark void as the ride's opening, then
-// turn slowly; drag to spin them. The still image underneath (assets/hero.jpg) stays when WebGL is
-// missing, and the canvas fades over it only once the first frame is drawn. Off screen it pauses.
+// turn slowly on a glowing outline of Taiwan; drag to spin them. The still image (assets/hero.jpg)
+// stays when WebGL is missing; once the first frame is drawn the canvas fades in over it and the
+// image fades out, so touches reach the canvas. Off screen it pauses.
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createVoidFloor, createDrop } from './void.js'
+import { createTaiwanRing } from './taiwan-ring.js'
 
 const stage=document.getElementById('hero')
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -22,11 +24,11 @@ async function start(){
  const base=new URL('./',import.meta.url),loader=new GLTFLoader()
  const [{scene:bikeFile},{scene:rider}]=await Promise.all(['bike','rider-henry'].map(f=>loader.loadAsync(new URL(f+'.glb',base).href)))
  const bike=bikeFile.getObjectByName('Wolf125');bike.add(...rider.children);scene.add(bike)
- const floor=createVoidFloor();floor.uniforms.uProgress.value=1;floor.uniforms.uRing.value=2.1;scene.add(floor.mesh)
+ const floor=createVoidFloor();floor.uniforms.uProgress.value=1;floor.uniforms.uRing.value=99;scene.add(floor.mesh,createTaiwanRing()) // the round ring moves far off; Taiwan takes its place
  const fall=createDrop({still,onLand:floor.ripple})
 
- const focus=new T.Vector3(0,.45,0),ELEV=.5,CAM=40
- let bearing=2.6,spin=still?0:.18,drag=null,size=[0,0],visible=false,raf=0,last=0
+ const focus=new T.Vector3(0,.45,0),ELEV=.75,CAM=40
+ let bearing=2,spin=still?0:.18,drag=null,size=[0,0],visible=false,raf=0,last=0
  function fit(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(w===size[0]&&h===size[1])return
