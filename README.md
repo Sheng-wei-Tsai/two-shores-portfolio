@@ -72,7 +72,7 @@ Nothing is cut away to show the rider. At load the world is rendered straight do
 
 ## Preview
 
-Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D pages read fully without JavaScript; with it, the home page adds a 3D hero (`assets/hero.js`): the same drop into the dark void as the ride's opening, then a slow turn you can drag. Without WebGL, or before it loads, `assets/hero.jpg` shows instead.
+Run `npm start` with Python 3 installed and open http://127.0.0.1:4173. The committed site runs without a build. The 2D pages read fully without JavaScript; with it, the home page adds a 3D hero (`assets/hero.js`): the same drop into the dark void as the ride's opening, then a slow turn on a glowing outline of Taiwan (`src/taiwan-ring.js`) that you can drag. Without WebGL, or before it loads, `assets/hero.jpg` shows instead.
 
 ## Leaderboard API
 
