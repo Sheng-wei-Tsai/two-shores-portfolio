@@ -86,7 +86,7 @@ def home(lang):
     body = f'''<section class="hero"><div class="copy"><p class="eyebrow"><span>Taipei</span><b aria-hidden="true">→</b><span>Brisbane</span></p>
 <h1>{e(c['headline'])}</h1><p class="role">Henry Tsai · {e(c['role'])}</p><p class="lead">{e(c['intro'])}</p>
 <p class="actions"><a class="btn primary" href="{base}ride.html">{e(c['ride'])} <b aria-hidden="true">→</b></a><a class="btn" href="#work">{e(c['see'])} <b aria-hidden="true">↓</b></a></p></div>
-<figure class="stage" id="hero"><img src="{base}assets/hero.jpg" alt="{'Henry 騎著機車，站在發光的圓環上' if lang == 'zh' else 'Henry on his scooter, standing in a glowing ring'}" width="900" height="900" fetchpriority="high"><figcaption>{e(c['drag'])}</figcaption></figure></section>
+<figure class="stage" id="hero"><img src="{base}assets/hero.jpg" alt="{'Henry 騎著機車，在發光的台灣輪廓上' if lang == 'zh' else 'Henry on his motorbike, riding along a glowing outline of Taiwan'}" width="900" height="900" fetchpriority="high"><figcaption>{e(c['drag'])}</figcaption></figure></section>
 <section id="work" class="work"><div class="head"><h2>{e(c['work'])}</h2><p>{e(c['workNote'])}</p></div><div class="grid">{''.join(cards)}</div>
 <details class="archive"><summary>{e(c['more'])}</summary><ul>{more}</ul></details></section>
 <section id="about" class="about" data-reveal><h2>{e(c['about'])}</h2><div class="text">{about}</div>
