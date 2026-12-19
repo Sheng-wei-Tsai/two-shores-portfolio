@@ -12,15 +12,7 @@
 <main id="main"><article class="case"><a class="back" href="../index.html#work">← 全部作品</a>
 <header class="case-head"><p class="meta"><span class="num">08</span><span class="kick">開發者工具 · Neovim 外掛</span></p><h1>NeoQuest</h1>
 <p class="lead">用 12 章任務學 Neovim，在你自己的編輯器和外掛裡檢查真正的編輯。</p><p class="actions"><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim">原始碼 ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua">證據 ↗</a></p></header>
-<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>github.com</em></div><pre class="term" aria-label="NeoQuest in a terminal"><span class="dim">~/work/api</span> <b>nvim</b> server.lua
-<span class="dim">:</span>NeoQuest start
-<span class="acc">⚔  Chapter 07 · Macros</span>
-   50 repetitive edits in a CSV.
-   Do it in under 5 keystrokes.
-<span class="dim">   ──────────────────────────────</span>
-   <span class="ok">✓</span> buffer matches goal   <span class="acc">+120 XP</span>
-   keystrokes 4 · anti-patterns 0
-<span class="dim">   [r] resume  [c] chapters  [s] stats</span></pre></figure>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>github.com</em></div><video controls playsinline preload="none" style="display:block;width:100%" poster="../../assets/work/neoquest.nvim.png" aria-label="NeoQuest 操作示範" src="../../assets/work/neoquest.mp4"></video></figure>
 <div class="rows"><section data-reveal><h2>問題</h2><div><p>Vim 教學都在沙盒裡跑，學到的技巧搬不回你自己的設定和外掛。</p></div></section>
 <section data-reveal><h2>我做了什麼</h2><div><ol><li>12 章，從求生模式到 LSP 和 Git 工作流程，任務會依你裝的外掛調整。</li><li>直接檢查正在編輯的緩衝區：自訂檢查或與目標逐行比對，邊編輯邊驗證。</li><li>按鍵評分加上八種壞習慣偵測，任務結束時才計算一次。</li><li>可選的 AI 教練，使用本地 Ollama 或任何相容 OpenAI 的端點，在背景呼叫。</li></ol></div></section>
 <section data-reveal><h2>關鍵決定</h2><div><ul><li>真正的緩衝區，不是沙盒：任務在你自己的 Neovim 裡跑。</li><li>按鍵追蹤要輕：按鍵回呼只把按鍵加進陣列，不到 1 毫秒。</li><li>進度存在本機、有版本號的 JSON 檔，不用帳號、沒有追蹤。151 個測試在 Neovim 0.9.5 和 stable 上跑。</li></ul></div></section>
