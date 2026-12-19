@@ -1,0 +1,518 @@
+[
+  {
+    "code": "tw",
+    "currency": "TWD",
+    "en": {
+      "title": "Web Design & Development for Taiwan Service Shops | Henry Tsai",
+      "description": "Fast mobile-first websites with clean LINE Official Account handoff for Taiwan service shops, studios, and local brands. Transparent TWD pricing from Henry Tsai.",
+      "kicker": "Taiwan · LINE-ready service websites",
+      "h1": "A clearer path from search to LINE in Taiwan",
+      "lead": "Show prices, prep instructions and parking details before a customer starts a LINE chat.",
+      "location_note": "Based in Brisbane, Australia. I work remotely in English and Mandarin. Calls by arrangement.",
+      "cta_primary": "Start an enquiry",
+      "area_served": "Taiwan",
+      "service_name": "Web Design & Front-End Development for Taiwan Service Businesses",
+      "service_type": "Web design and front-end web development",
+      "scope_heading": "How the site helps",
+      "scope_intro": "Walk through a price check and a LINE enquiry on a phone.",
+      "scope_items": [
+        [
+          "LINE Official Account & booking handoff",
+          "Structured service menus, starting prices, and pre-enquiry checklists paired with clear LINE OA deep links or your existing booking system so messages arrive with context."
+        ],
+        [
+          "Mobile-first Traditional Chinese & bilingual typography",
+          "Careful line height, spacing, and hierarchy for Traditional Chinese (and English if you also serve international visitors), tested on real phone viewports."
+        ],
+        [
+          "Local search readiness",
+          "Clean page titles, semantic headings, Open Graph previews for LINE link sharing, fast Core Web Vitals, and honest structured data aligned with your Google Business Profile."
+        ]
+      ],
+      "plans_heading": "Starting prices",
+      "plans_intro": "Prices cover one language with copy and images supplied by you. I quote after reviewing your content.",
+      "plans_note": "Hosting, subscriptions and applicable taxes are itemised separately. Translation, payments, stock and live scheduling require a separate quote.",
+      "plans": [
+        {
+          "name": "Landing page",
+          "price": "NT$28,000",
+          "price_numeric": "28000",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": false,
+          "summary": "Up to six sections, calls, directions and a booking link. One revision round.",
+          "cta": "Enquire about a landing page"
+        },
+        {
+          "name": "Enquiry website",
+          "price": "NT$58,000",
+          "price_numeric": "58000",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": true,
+          "summary": "Five pages, one enquiry form, a booking link and click tracking. Two revision rounds and handover.",
+          "cta": "Enquire about a five-page site"
+        },
+        {
+          "name": "Monthly care",
+          "price": "NT$3,800",
+          "price_numeric": "3800",
+          "cadence": "per month",
+          "recurring": true,
+          "featured": false,
+          "summary": "Monthly form checks, a traffic summary and two hours of content updates.",
+          "cta": "Ask about monthly care"
+        }
+      ],
+      "process_heading": "How we work",
+      "process_intro": "Agree on scope and cost, test a preview on mobile, then review the final build together before handover.",
+      "work_heading": "Related work",
+      "work_intro": "Compare a mobile service catalogue and a contact-sharing tool.",
+      "cases": [
+        "rebuild_motor_studio_ecommerce",
+        "business-card-generator"
+      ],
+      "faq_heading": "Common questions",
+      "faqs": [
+        [
+          "Can we keep our LINE Official Account?",
+          "Yes. Customers can open your current account from the service page. Automation needs a separate review."
+        ],
+        [
+          "What should I prepare?",
+          "Service list, prices, hours, shop photos and your LINE link."
+        ]
+      ],
+      "closing_heading": "Where do your customers get stuck?",
+      "closing_body": "To get started, share your service list, prices, hours, shop photos and your LINE link."
+    },
+    "zh": {
+      "title": "台灣店家與服務業網站設計開發 | Henry Tsai",
+      "description": "專為台灣在地服務店家、工作室與品牌打造的行動優先網站，順暢銜接 LINE 官方帳號與預約流程，透明新台幣報價。由現居布里斯本的台灣工程師 Henry Tsai 親自設計開發。",
+      "kicker": "台灣市場・串接 LINE 的服務型網站",
+      "h1": "讓客人先看價目，再用 LINE 詢問",
+      "lead": "整理價目、施作時間和停車資訊，讓客人從地圖或社群找到店家後，帶著明確的需求聯絡你。",
+      "location_note": "我住在布里斯本，提供中英文遠端服務。通話時段另行確認。",
+      "cta_primary": "說明需求",
+      "area_served": "台灣",
+      "service_name": "台灣服務業與店家網站設計開發",
+      "service_type": "網站設計與前端開發",
+      "scope_heading": "如何改善",
+      "scope_intro": "從手機查價到留言，逐步檢查顧客會遇到的問題。",
+      "scope_items": [
+        [
+          "LINE 官方帳號與既有預約順暢銜接",
+          "先把服務差異、起始價格與常見問題說清楚，再引導點擊 LINE 官方帳號（可搭配預設詢問文字）或既有預約系統，讓私訊進來就具備完整背景。"
+        ],
+        [
+          "專為繁體中文調整的行動版排版",
+          "講究中文字級、行高、留白與閱讀節奏，若需兼顧外籍客群也可規劃自然流暢的中英雙語架構，並於實際手機尺寸逐頁測試。"
+        ],
+        [
+          "在地搜尋與社群分享基礎建置",
+          "完整的語意標題、頁面描述、LINE 傳連結時的預覽縮圖（Open Graph）、快速載入效能，以及與 Google 商家檔案一致的結構化資料。"
+        ]
+      ],
+      "plans_heading": "方案與起價",
+      "plans_intro": "單語網站，由你提供文字與圖片。確認頁數與素材後提供報價。",
+      "plans_note": "主機、平台和適用稅費另列。翻譯、金流、庫存或即時排程串接另估。",
+      "plans": [
+        {
+          "name": "開店單頁",
+          "price": "NT$28,000",
+          "price_numeric": "28000",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": false,
+          "summary": "最多六個區塊、電話、地圖與預約連結。一輪修改。",
+          "cta": "諮詢單頁形象頁"
+        },
+        {
+          "name": "商家詢價官網",
+          "price": "NT$58,000",
+          "price_numeric": "58000",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": true,
+          "summary": "五頁、一份詢價表、預約連結和點擊追蹤。兩輪修改與交接。",
+          "cta": "諮詢五頁官網方案"
+        },
+        {
+          "name": "每月維護",
+          "price": "NT$3,800",
+          "price_numeric": "3800",
+          "cadence": "起・每月",
+          "recurring": true,
+          "featured": false,
+          "summary": "每月檢查表單、整理流量摘要，含兩小時內容更新。",
+          "cta": "詢問每月維運方案"
+        }
+      ],
+      "process_heading": "合作流程",
+      "process_intro": "先確認需求與費用，再以手機測試預覽版，最後驗收並交接。",
+      "work_heading": "相關案例",
+      "work_intro": "看看手機查價與分享聯絡方式的流程。",
+      "cases": [
+        "rebuild_motor_studio_ecommerce",
+        "business-card-generator"
+      ],
+      "faq_heading": "常見問題",
+      "faqs": [
+        [
+          "原有 LINE 官方帳號能繼續用嗎？",
+          "可以，訪客在頁面選好方案後再點入現有帳號。自動回覆與排程需另行評估。"
+        ],
+        [
+          "需要先準備什麼？",
+          "服務清單、價目、營業時間、店面照片與 LINE 連結。"
+        ]
+      ],
+      "closing_heading": "想改善哪一個步驟？",
+      "closing_body": "請附上能分享的資料，例如服務清單、價目、營業時間、店面照片與 LINE 連結。"
+    }
+  },
+  {
+    "code": "au",
+    "currency": "AUD",
+    "en": {
+      "title": "Brisbane Web Design for Auto Detailers, Stays & Bilingual Shops | Henry Tsai",
+      "description": "Fast, tailored websites for Brisbane auto detailers, boutique accommodation, and Mandarin–English local shops. Built locally in Brisbane with clear AUD pricing.",
+      "kicker": "Australia · Brisbane & South East Queensland",
+      "h1": "Brisbane websites for quotes and direct bookings",
+      "lead": "Let drivers compare detailing packages, guests find a room and Mandarin-speaking customers read your services in their own language.",
+      "location_note": "Based in Brisbane, Australia. I work remotely in English and Mandarin. Calls by arrangement.",
+      "cta_primary": "Start an enquiry",
+      "area_served": "Brisbane and South East Queensland, Australia",
+      "service_name": "Web Design & Development for Brisbane Local Businesses",
+      "service_type": "Local business web design and bilingual web development",
+      "scope_heading": "How the site helps",
+      "scope_intro": "Start with the questions you need answered before giving a quote.",
+      "scope_items": [
+        [
+          "Qualified enquiry & quote paths",
+          "Tailored forms that capture the details you actually need—vehicle make and package interest for detailers, dates and guest count for stays, or preferred language for bilingual local shops."
+        ],
+        [
+          "Mandarin and English on mobile",
+          "I check both versions side by side, from the names of your services to the instructions customers see after sending a request."
+        ],
+        [
+          "Local Google Search & Maps alignment",
+          "Fast mobile performance, clean suburb and service headings, accessible markup, and honest Schema.org metadata designed to support your Google Business Profile."
+        ]
+      ],
+      "plans_heading": "Starting prices",
+      "plans_intro": "Prices cover one language with copy and images supplied by you. I quote after reviewing your content.",
+      "plans_note": "Hosting, subscriptions and applicable taxes are itemised separately. Translation, payments, stock and live scheduling require a separate quote.",
+      "plans": [
+        {
+          "name": "Landing page",
+          "price": "A$1,200",
+          "price_numeric": "1200",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": false,
+          "summary": "Up to six sections, calls, directions and a booking link. One revision round.",
+          "cta": "Enquire about a landing page"
+        },
+        {
+          "name": "Enquiry website",
+          "price": "A$2,900",
+          "price_numeric": "2900",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": true,
+          "summary": "Five pages, one enquiry form, a booking link and click tracking. Two revision rounds and handover.",
+          "cta": "Enquire about a five-page site"
+        },
+        {
+          "name": "Monthly care",
+          "price": "A$249",
+          "price_numeric": "249",
+          "cadence": "per month",
+          "recurring": true,
+          "featured": false,
+          "summary": "Monthly form checks, a traffic summary and two hours of content updates.",
+          "cta": "Ask about monthly care"
+        }
+      ],
+      "process_heading": "How we work",
+      "process_intro": "Agree on scope and cost, test a preview on mobile, then review the final build together before handover.",
+      "work_heading": "Related work",
+      "work_intro": "Explore requests at a motorcycle shop and reservations at a hostel.",
+      "cases": [
+        "rebuild_motor_studio_ecommerce",
+        "ann-hostel-ayutthaya"
+      ],
+      "faq_heading": "Common questions",
+      "faqs": [
+        [
+          "Do we need a new booking engine?",
+          "Keep your current booking link. Your existing system still manages availability and reservations."
+        ],
+        [
+          "What should I prepare?",
+          "Packages or room types, photos and your booking link."
+        ]
+      ],
+      "closing_heading": "Where do your customers get stuck?",
+      "closing_body": "To get started, share your packages or room types, photos and your booking link."
+    },
+    "zh": {
+      "title": "澳洲布里斯本網站設計開發｜汽車美容、旅宿與華英雙語店家 | Henry Tsai",
+      "description": "專為布里斯本與昆士蘭在地汽車美容工作室、特色旅宿與華英雙語店家打造的質感官網，在地直接溝通、自然澳洲英文與中文雙語實作，透明澳幣報價。",
+      "kicker": "澳洲・布里斯本與東南昆士蘭",
+      "h1": "布里斯本店家的手機詢價與訂房網站",
+      "lead": "汽車美容客人能先比較鍍膜方案，旅客能直接查房型，雙語店家也能讓顧客選擇慣用語言。",
+      "location_note": "我住在布里斯本，提供中英文遠端服務。通話時段另行確認。",
+      "cta_primary": "說明需求",
+      "area_served": "澳洲布里斯本與東南昆士蘭",
+      "service_name": "布里斯本在地店家與雙語網站設計開發",
+      "service_type": "在地商業網站與華英雙語網站開發",
+      "scope_heading": "如何改善",
+      "scope_intro": "依照店家需要的資訊，決定該問哪些問題、哪裡可以直接連到現有工具。",
+      "scope_items": [
+        [
+          "貼合行業的詢價與預約動線",
+          "依行業設計表單欄位：汽車美容可先蒐集車款與需求項目，旅宿可銜接直接訂房或入住日期詢問，雙語店家則讓客人自由選擇習慣語系。"
+        ],
+        [
+          "中英文手機版逐頁檢查",
+          "從方案名稱到送出詢問後的說明，逐頁核對兩個版本，確認顧客都能找到相同資訊。"
+        ],
+        [
+          "強化 Google 地圖與本地搜尋表現",
+          "行動優先排版、清楚的區域與服務關鍵字結構、無障礙標記與誠實的結構化資料，讓 Google 商家檔案導入的點擊順利轉成詢問。"
+        ]
+      ],
+      "plans_heading": "方案與起價",
+      "plans_intro": "單語網站，由你提供文字與圖片。確認頁數與素材後提供報價。",
+      "plans_note": "主機、平台和適用稅費另列。翻譯、金流、庫存或即時排程串接另估。",
+      "plans": [
+        {
+          "name": "開店單頁",
+          "price": "A$1,200",
+          "price_numeric": "1200",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": false,
+          "summary": "最多六個區塊、電話、地圖與預約連結。一輪修改。",
+          "cta": "諮詢單頁形象頁"
+        },
+        {
+          "name": "商家詢價官網",
+          "price": "A$2,900",
+          "price_numeric": "2900",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": true,
+          "summary": "五頁、一份詢價表、預約連結和點擊追蹤。兩輪修改與交接。",
+          "cta": "諮詢五頁官網方案"
+        },
+        {
+          "name": "每月維護",
+          "price": "A$249",
+          "price_numeric": "249",
+          "cadence": "起・每月",
+          "recurring": true,
+          "featured": false,
+          "summary": "每月檢查表單、整理流量摘要，含兩小時內容更新。",
+          "cta": "詢問每月維運方案"
+        }
+      ],
+      "process_heading": "合作流程",
+      "process_intro": "先確認需求與費用，再以手機測試預覽版，最後驗收並交接。",
+      "work_heading": "相關案例",
+      "work_intro": "看看機車行與青旅各自如何處理預約。",
+      "cases": [
+        "rebuild_motor_studio_ecommerce",
+        "ann-hostel-ayutthaya"
+      ],
+      "faq_heading": "常見問題",
+      "faqs": [
+        [
+          "旅宿需要換訂房系統嗎？",
+          "可以保留既有系統。網站會連到訂房頁，房況和訂單仍由原系統處理。"
+        ],
+        [
+          "需要先準備什麼？",
+          "一份方案或房型清單、照片和現有預約網址。"
+        ]
+      ],
+      "closing_heading": "想改善哪一個步驟？",
+      "closing_body": "請附上能分享的資料，例如一份方案或房型清單、照片和現有預約網址。"
+    }
+  },
+  {
+    "code": "us",
+    "currency": "USD",
+    "en": {
+      "title": "US West Coast Bilingual Web Development & White-Label Partner | Henry Tsai",
+      "description": "Clean, fast websites for US West Coast bilingual small companies and dependable white-label front-end execution for design agencies. Transparent USD pricing.",
+      "kicker": "US West Coast · Bilingual SMEs & White-Label Agency Builds",
+      "h1": "Bilingual sites and white-label builds for the US West Coast",
+      "lead": "Keep English and Chinese service pages in sync, or hand off an approved agency design for development and testing.",
+      "location_note": "Based in Brisbane, Australia. I work remotely in English and Mandarin. Calls by arrangement.",
+      "cta_primary": "Start an enquiry",
+      "area_served": "US West Coast (California, Oregon, Washington)",
+      "service_name": "Bilingual Web Development & White-Label Front-End Engineering",
+      "service_type": "Bilingual business websites and white-label front-end development",
+      "scope_heading": "How the site helps",
+      "scope_intro": "Start with an approved design and check each screen size.",
+      "scope_items": [
+        [
+          "Figma-faithful front-end craft",
+          "Exact typography, spacing rhythm, hover states, and responsive breakpoints translated into lean HTML, CSS, and vanilla JavaScript with accessible keyboard and screen-reader semantics."
+        ],
+        [
+          "Unified English & Chinese site architecture",
+          "Proper hreflang, canonical links, clean URL structure, and natural Traditional/Simplified Chinese paired with idiomatic US English so both versions feel intentional."
+        ],
+        [
+          "White-label development",
+          "I can work in your repository and send a pull request with a preview. Your agency handles client communication."
+        ]
+      ],
+      "plans_heading": "Starting prices",
+      "plans_intro": "Prices cover one language with copy and images supplied by you. I quote after reviewing your content.",
+      "plans_note": "Hosting, subscriptions and applicable taxes are itemised separately. Translation, payments, stock and live scheduling require a separate quote.",
+      "plans": [
+        {
+          "name": "Landing page",
+          "price": "US$1,400",
+          "price_numeric": "1400",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": false,
+          "summary": "Up to six sections, calls, directions and a booking link. One revision round.",
+          "cta": "Enquire about a landing page"
+        },
+        {
+          "name": "Enquiry website",
+          "price": "US$2,900",
+          "price_numeric": "2900",
+          "cadence": "one-off build",
+          "recurring": false,
+          "featured": true,
+          "summary": "Five pages, one enquiry form, a booking link and click tracking. Two revision rounds and handover.",
+          "cta": "Enquire about a five-page site"
+        },
+        {
+          "name": "Monthly care",
+          "price": "US$299",
+          "price_numeric": "299",
+          "cadence": "per month",
+          "recurring": true,
+          "featured": false,
+          "summary": "Monthly form checks, a traffic summary and two hours of content updates.",
+          "cta": "Ask about monthly care"
+        }
+      ],
+      "process_heading": "How we work",
+      "process_intro": "Agree on scope and cost, test a preview on mobile, then review the final build together before handover.",
+      "work_heading": "Related work",
+      "work_intro": "See how two interactive tools handle user input.",
+      "cases": [
+        "gradland",
+        "business-card-generator"
+      ],
+      "faq_heading": "Common questions",
+      "faqs": [
+        [
+          "Can an agency supply the designs?",
+          "Yes. Send a sample layout and interaction notes. We agree on delivery format, confidentiality and revisions before starting."
+        ],
+        [
+          "What should I prepare?",
+          "Your current site, brand guidelines and target languages."
+        ]
+      ],
+      "closing_heading": "Where do your customers get stuck?",
+      "closing_body": "To get started, share your your current site, brand guidelines and target languages."
+    },
+    "zh": {
+      "title": "美國西岸雙語企業網站與代理商白標開發合作 | Henry Tsai",
+      "description": "為美西華英雙語中小企業打造結構一致的品牌官網，並提供設計與行銷代理商可靠的前端白標開發服務。透明美元報價。",
+      "kicker": "美國西岸・雙語中小企業與代理商白標合作",
+      "h1": "美西雙語網站與代理商白標開發",
+      "lead": "讓中英文服務內容同步更新。設計團隊也可以提供定稿，由我完成手機排版、互動與交接。",
+      "location_note": "我住在布里斯本，提供中英文遠端服務。通話時段另行確認。",
+      "cta_primary": "說明需求",
+      "area_served": "美國西岸（加州、奧勒岡州、華盛頓州）",
+      "service_name": "美西雙語中小企業網站與代理商白標前端開發",
+      "service_type": "雙語商業網站與代理商白標前端開發",
+      "scope_heading": "如何改善",
+      "scope_intro": "從一份定稿開始，逐頁對照桌機與手機版。",
+      "scope_items": [
+        [
+          "高還原度 Figma 切版與介面手感",
+          "精準落實字體層級、間距節奏、互動狀態與各尺寸斷點，以輕量語意 HTML、CSS 與 JavaScript 實作，並兼顧鍵盤與螢幕閱讀器無障礙體驗。"
+        ],
+        [
+          "一致且可擴充的中英雙語架構",
+          "正確配置 hreflang、canonical、雙語網址結構與自然的美式英文／繁簡中文排版，讓兩種語言版本維持一致的品牌質感。"
+        ],
+        [
+          "代理商白標開發",
+          "可在貴公司的程式庫中開發，提交變更及預覽連結供審查，由代理商負責對客戶溝通。"
+        ]
+      ],
+      "plans_heading": "方案與起價",
+      "plans_intro": "單語網站，由你提供文字與圖片。確認頁數與素材後提供報價。",
+      "plans_note": "主機、平台和適用稅費另列。翻譯、金流、庫存或即時排程串接另估。",
+      "plans": [
+        {
+          "name": "開店單頁",
+          "price": "US$1,400",
+          "price_numeric": "1400",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": false,
+          "summary": "最多六個區塊、電話、地圖與預約連結。一輪修改。",
+          "cta": "諮詢單頁方案"
+        },
+        {
+          "name": "商家詢價官網",
+          "price": "US$2,900",
+          "price_numeric": "2900",
+          "cadence": "起・一次性建置",
+          "recurring": false,
+          "featured": true,
+          "summary": "五頁、一份詢價表、預約連結和點擊追蹤。兩輪修改與交接。",
+          "cta": "諮詢五頁官網方案"
+        },
+        {
+          "name": "每月維護",
+          "price": "US$299",
+          "price_numeric": "299",
+          "cadence": "起・每月",
+          "recurring": true,
+          "featured": false,
+          "summary": "每月檢查表單、整理流量摘要，含兩小時內容更新。",
+          "cta": "詢問每月維運方案"
+        }
+      ],
+      "process_heading": "合作流程",
+      "process_intro": "先確認需求與費用，再以手機測試預覽版，最後驗收並交接。",
+      "work_heading": "相關案例",
+      "work_intro": "看看互動工具如何處理資料與使用者輸入。",
+      "cases": [
+        "gradland",
+        "business-card-generator"
+      ],
+      "faq_heading": "常見問題",
+      "faqs": [
+        [
+          "代理商可以只委託切版嗎？",
+          "可以。先提供一頁定稿和互動規格，雙方確認交付格式、保密條件與修改範圍後再開工。"
+        ],
+        [
+          "需要先準備什麼？",
+          "現有網址、品牌規範，以及預計上線的語言版本。"
+        ]
+      ],
+      "closing_heading": "想改善哪一個步驟？",
+      "closing_body": "請附上能分享的資料，例如現有網址、品牌規範，以及預計上線的語言版本。"
+    }
+  }
+]

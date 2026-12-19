@@ -2,6 +2,7 @@
 featured project, in English (/) and Traditional Chinese (/zh/). Every page is plain HTML that reads
 fully without JavaScript; assets/site.js and assets/hero.js only add motion and the 3D hero."""
 import json
+import markets
 from html import escape
 from pathlib import Path
 
@@ -14,6 +15,10 @@ ORIGIN = 'https://byhenrytsai.com/'
 e = lambda s: escape(str(s), quote=True)
 
 
+def canon(path):
+    return ORIGIN + path.removesuffix('index.html')
+
+
 def page(lang, path, title, description, body, home=False):
     """Wrap a page body. path is the page's own path from the site root, e.g. 'zh/work/x.html'."""
     c = site[lang]
@@ -21,16 +26,16 @@ def page(lang, path, title, description, body, home=False):
     twin = path[3:] if lang == 'zh' else 'zh/' + path
     twin_href = base + twin
     home_href = base + ('zh/index.html' if lang == 'zh' else 'index.html')
-    canon = lambda p: ORIGIN + p.replace('index.html', '')
     en_path, zh_path = (twin, path) if lang == 'zh' else (path, twin)
     nav = c['nav']
+    extra = f'<link rel="stylesheet" href="{base}assets/markets.css">' if "services/" in path else ""
     hero = f'<script type="module" src="{base}assets/hero.js"></script>' if home else ''
     return f'''<!doctype html>
 <html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(description)}">
 <link rel="canonical" href="{canon(path)}"><link rel="alternate" hreflang="en" href="{canon(en_path)}"><link rel="alternate" hreflang="zh-Hant" href="{canon(zh_path)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:image" content="{ORIGIN}assets/hero.jpg">
-<meta name="theme-color" content="#0e1114"><link rel="icon" href="{base}assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="{base}assets/site.css">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="{base}assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="{base}assets/site.css">{extra}
 <script>document.documentElement.classList.add('js')</script><script type="module" src="{base}assets/site.js"></script>{hero}</head>
 <body><a class="skip" href="#main">{'跳到內容' if lang == 'zh' else 'Skip to content'}</a>
 <header class="top"><a class="brand" href="{home_href}"><img src="{base}assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
@@ -107,7 +112,7 @@ def services(lang):
             fee = money + amount + (tr('/mo','／月') if en == 'Monthly care' else '')
             rows.append(f'<div><h3>{name}</h3><strong>{fee}</strong><p>{tr(desc,detail)}</p><a href="{url}">{tr("Email about this service","來信詢價")} ↗</a></div>')
         opened = ' open' if market == tr('AU','TW') else ''
-        sections.append(f'<details name="region"{opened}><summary>{label} · {money}</summary><div class="plans">{"".join(rows)}</div></details>')
+        sections.append(f'<details name="region"{opened}><summary>{label} · {money}</summary><div class="plans">{"".join(rows)}</div><a class="region-link" href="services/{market.lower()}.html">{label} · {tr("Scope, examples and FAQ","服務範圍、案例與常見問題")} →</a></details>')
     return f"""<section class="services" id="services">
 <div class="head"><h2>{tr("Work with me","委託與服務")}</h2><p>{tr("Select your market for starting prices. Remote work in English and Mandarin.","選擇地區查看起價。提供中英文遠端合作。")}</p></div>
 {''.join(sections)}
@@ -164,9 +169,15 @@ def case(lang, i):
     return path, page(lang, path, f"{p['title']} · Henry Tsai", k['outcome'], body)
 
 
+pages = list(markets.generate(page, dict(site, projects=projects)))
 for lang in ('en', 'zh'):
-    pages = [home(lang)] + [case(lang, i) for i in range(len(featured))]
-    for path, html in pages:
-        out = root / path
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html)
+    pages.append(home(lang))
+    pages.extend(case(lang, i) for i in range(len(featured)))
+for path, html in pages:
+    out = root / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+
+urls = ''.join(f'<url><loc>{canon(path)}</loc></url>\n' for path, _ in pages)
+(root / 'sitemap.xml').write_text(
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')

@@ -1,0 +1,218 @@
+.mkt-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.mkt-switch a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--mute);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.mkt-switch a:hover,
+.mkt-switch a:focus-visible {
+  color: var(--ink);
+  border-color: var(--acc);
+}
+.mkt-switch a[aria-current="page"] {
+  color: var(--ink);
+  border-color: var(--acc);
+  background: var(--bg2);
+}
+.mkt-kicker {
+  margin: 0 0 0.75rem;
+  color: var(--acc);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mkt-location {
+  margin: 1rem 0 0;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--acc);
+  color: var(--mute);
+  font-size: 0.95rem;
+  max-width: 62ch;
+}
+.mkt-section {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+.mkt-section-head {
+  max-width: 64ch;
+  margin-bottom: 1.75rem;
+}
+.mkt-section-head h2 {
+  margin: 0 0 0.65rem;
+  color: var(--ink);
+}
+.mkt-section-head p {
+  margin: 0;
+  color: var(--mute);
+}
+.mkt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+}
+.mkt-card {
+  padding: 1.35rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.mkt-card h3 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+.mkt-card p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.mkt-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+}
+.mkt-plan-featured {
+  border-color: var(--acc);
+}
+.mkt-plan h3 {
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+}
+.mkt-price {
+  margin: 0.35rem 0 0.25rem;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mkt-cadence {
+  margin: 0 0 1rem;
+  color: var(--acc);
+  font-size: 0.85rem;
+}
+.mkt-plan-summary {
+  margin: 0 0 1rem;
+  color: var(--mute);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.mkt-plan-foot {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+.mkt-note {
+  margin: 1.25rem 0 0;
+  color: var(--mute);
+  font-size: 0.9rem;
+  max-width: 68ch;
+}
+.mkt-case-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.9rem;
+}
+.mkt-case-tag {
+  color: var(--acc);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.mkt-case-body h3 {
+  margin: 0;
+  color: var(--ink);
+}
+.mkt-case-body p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+.mkt-case-more {
+  margin-top: 0.35rem;
+  color: var(--acc);
+  font-size: 0.9rem;
+}
+.mkt-faq {
+  display: grid;
+  gap: 0.85rem;
+}
+.mkt-faq-item {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+.mkt-faq-item summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.mkt-faq-item[open] summary {
+  color: var(--acc);
+}
+.mkt-faq-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  line-height: 1.7;
+}
+.mkt-faq-body p {
+  margin: 0;
+}
+.mkt-cta {
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+.mkt-cta h2 {
+  margin: 0 0 0.65rem;
+  color: var(--ink);
+}
+.mkt-cta p {
+  margin: 0 0 1.25rem;
+  color: var(--mute);
+  max-width: 60ch;
+  line-height: 1.65;
+}
+.mkt-fallback {
+  margin: 1rem 0 0;
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+.mkt-fallback a {
+  color: var(--ink);
+  text-decoration-color: var(--acc);
+}
+.mkt-head{display:block;padding-top:3rem;border-bottom:none;margin-bottom:0}
+.mkt-head h1{font-size:clamp(2.1rem,5vw,4.4rem);max-width:23ch;text-wrap:balance;margin:1rem 0}
+.mkt-head p{max-width:64ch}
+.mkt-head .lead{color:var(--ink)}
+.mkt-head .mkt-location{margin-top:1rem}
+.mkt-head .mkt-kicker{color:var(--glow)}
+.mkt-section h2{font-size:clamp(1.7rem,3vw,2.5rem)}
+.mkt-case{display:block;text-decoration:none}
+.mkt-case:hover h3{text-decoration:underline}
+.mkt-section{overflow-wrap:anywhere;margin-top:2rem}
+.mkt-cta .mkt-fallback{margin:1rem 0 0}
+.mkt-plan{padding:clamp(1rem,2vw,1.5rem)}
+.mkt-switch a{min-height:44px}
