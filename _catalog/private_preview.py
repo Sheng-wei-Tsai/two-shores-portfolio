@@ -77,13 +77,24 @@ def eligible(r):
             and r['owner']['login'].lower() == 'sheng-wei-tsai')
 
 
-def categories(rows):
+def categories(rows, curated=None):
     # Deduplicate before leaving the Mac. No counts, languages, repository IDs or fallback cards.
-    return sorted({classify(r) for r in rows if eligible(r)} - {len(FLOWS)-1})
+    curated = curated or {}
+    if any(type(code) is not int or not 10 <= code < 16 for code in curated.values()):
+        raise ValueError('Unrecognized illustration')
+    codes = set()
+    for r in rows:
+        if eligible(r):
+            code = curated.get(r['id'])
+            if code is not None:
+                codes.add(code)
+            elif (category := classify(r)) != len(FLOWS)-1:
+                codes.add(category)
+    return sorted(codes)
 
 
 def publish(codes):
-    if any(type(i) is not int or not 0 <= i < 10 for i in codes):
+    if any(type(i) is not int or not 0 <= i < 16 for i in codes):
         raise ValueError('Unknown category')
     repo = 'Sheng-wei-Tsai/two-shores-portfolio'
     payload = json.dumps(codes, separators=(',', ':'))
@@ -131,7 +142,8 @@ if __name__ == '__main__':
         raise SystemExit('Incomplete private inventory')
     print('Local anonymous previews:',scan(rows))
 
-    codes = categories(rows)
+    selections = FOLDER / 'curated.json'
+    codes = categories(rows, json.loads(selections.read_text()) if selections.exists() else {})
     if '--publish' in sys.argv:
         publish(codes)
     elif '--categories' in sys.argv:

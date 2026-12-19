@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="204" viewBox="0 0 480 204" font-family="Arial, sans-serif">
+<rect width="480" height="204" rx="12" fill="#141a1e"/>
+<g>
+<circle cx="32" cy="34" r="5" fill="#95dfcb"/>
+<path d="M48 29 A7 7 0 1 1 46 39" fill="none" stroke="#95dfcb" stroke-width="1.8"/>
+<text x="64" y="40" font-size="17" fill="#95dfcb">SYNCED</text>
+<rect x="364" y="18" width="96" height="30" rx="15" fill="#1c242a" stroke="#2f3b44" stroke-width="1"/>
+<text x="380" y="39" font-size="17" fill="#becbd4">EN / ZH</text>
+<rect x="20" y="64" width="440" height="56" rx="8" fill="#1c242a" stroke="#2f3b44" stroke-width="1"/>
+<rect x="20" y="64" width="4" height="56" rx="2" fill="#ff9949"/>
+<text x="40" y="98" font-size="18" fill="#fff3df">Account security</text>
+<rect x="368" y="78" width="76" height="28" rx="14" fill="#26201a" stroke="#ff9949" stroke-width="1"/>
+<text x="384" y="98" font-size="17" fill="#ff9949">HIGH</text>
+<rect x="20" y="132" width="440" height="56" rx="8" fill="#1c242a" stroke="#2f3b44" stroke-width="1"/>
+<rect x="20" y="132" width="4" height="56" rx="2" fill="#95dfcb"/>
+<text x="40" y="166" font-size="18" fill="#fff3df">Service notice</text>
+<rect x="368" y="146" width="76" height="28" rx="14" fill="#182826" stroke="#95dfcb" stroke-width="1"/>
+<text x="387" y="166" font-size="17" fill="#95dfcb">INFO</text>
+</g>
+</svg>
