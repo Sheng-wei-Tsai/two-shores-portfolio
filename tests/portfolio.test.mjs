@@ -38,3 +38,44 @@ test('both languages expose all public studies once and regional enquiry drafts'
     }
   }
 })
+
+test('each market has a unique bilingual landing page with canonical links and valid structured data', () => {
+  const origin='https://byhenrytsai.com/'
+  const sitemap=readFileSync('sitemap.xml','utf8')
+  const titles=new Set(), descriptions=new Set()
+  for (const prefix of ['', 'zh/']) {
+    const home=readFileSync(prefix+'index.html','utf8')
+    for(const [region,price] of Object.entries({tw:'28,000',au:'1,200',us:'1,400'})){
+      const path='services/'+region+'.html'
+      const html=readFileSync(prefix+path,'utf8')
+      assert.ok(home.includes('href="'+path+'"'))
+      assert.ok(sitemap.includes('<loc>'+origin+prefix+path+'</loc>'))
+      assert.ok(html.includes('rel="canonical" href="'+origin+prefix+path+'"'))
+      for(const [lang,dir] of [['en',''],['zh-Hant','zh/']])
+        assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+dir+path+'"'))
+      assert.equal(html.match(/<h1\b/g)?.length,1)
+      titles.add(html.match(/<title>(.*?)<\/title>/)[1])
+      descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
+      assert.ok(html.includes(price))
+      assert.equal(html.match(/href="\.\.\/work\//g)?.length,2)
+      const data=JSON.parse(html.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+      assert.equal(data['@graph'][0]['@type'],'Service')
+    }
+  }
+  assert.equal(titles.size,6)
+  assert.equal(descriptions.size,6)
+})
+
+test('regional CTAs reach a localised POST form with no owner or leaderboard connection',()=>{
+  for(const prefix of ['','zh/']){
+    const html=readFileSync(prefix+'enquire.html','utf8')
+    assert.match(html,/<form [^>]*hidden method="post"/)
+    assert.ok(html.includes("form-action 'none'"))
+    assert.match(html,/name="consent" type="checkbox" required/)
+    assert.doesNotMatch(html,/OWNER_TOKEN|Authorization|\/api\/times|localStorage|sessionStorage|inbox\.sqlite/)
+    for(const code of ['tw','au','us']){
+      const market=readFileSync(prefix+'services/'+code+'.html','utf8')
+      assert.equal(market.split('href="../enquire.html?market='+code+'"').length,6)
+    }
+  }
+})

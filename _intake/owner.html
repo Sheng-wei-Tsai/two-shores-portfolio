@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>私人詢價收件匣</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#101418;color:#f3e9d6;max-width:900px;margin:5vh auto;padding:0 5vw}
+article{background:#192026;padding:20px;border-radius:14px;margin-bottom:24px;overflow-wrap:anywhere}
+label,textarea{display:block;width:100%}p{white-space:pre-wrap}input,select,button,textarea{font:inherit;color:inherit;background:#101418;padding:9px;border:1px solid #767c81;border-radius:8px;margin:6px 0;max-width:100%;color-scheme:dark}
+button{cursor:pointer}button:hover,:focus-visible{outline:2px solid #f8b376}
+strong,small,#status{color:#ffc78b}.primary{background:#ffc78b;color:#14100d}#status{position:sticky;top:0;background:#101418;padding:8px 0}
+</style>
+<h1>私人詢價收件匣</h1>
+<div id="login"><label>管理金鑰 <input type="password" id="token" autocomplete="off"></label>
+<button class="primary" id="unlock">開啟收件匣</button></div>
+<div id="desk" hidden>
+<button id="lock">鎖定</button> <button id="reload">重新整理</button>
+<details><summary>轉到本機接案工作台</summary>
+<p>先備份現有清單，在此選取備份，合併時保留既有案件。僅加入新代號、日期、市場、時區及進度，聯絡資料留在收件匣。新案件的金額為 0，匯率、工時與時薪為暫填值 1。請先重新設定。</p>
+<label>舊備份（全新清單可略過）<input type="file" id="backup" accept=".json"></label>
+<button id="download">下載工作台還原檔</button></details>
+<p>依跟進日期排列。諮詢時間僅為申請，請核對日曆並另行回覆。收件後 90 天刪除。</p></div>
+<div role="status" id="status"></div><main></main>
+<template><article>
+<strong></strong><p></p>
+<label>進度 <select></select></label>
+<label>跟進日（台北） <input type="date"></label>
+<label>下一步 / 紀錄<textarea rows="3" maxlength="2000"></textarea></label>
+<button class="primary">儲存</button> <button class="delete">刪除</button>
+</article></template>
+<script>
+const $=s=>document.querySelector(s), statusBox=$('#status')
+let key='', timer
+function clearDesk(){
+  key=''
+  $('#token').value=''
+  $('#backup').value=''
+  $('main').replaceChildren()
+  $('#desk').hidden=true
+  $('#login').hidden=false
+  statusBox.textContent=''
+}
+function lock(){clearDesk();location.reload()}
+addEventListener('pagehide',clearDesk)
+function renew(){clearTimeout(timer);timer=setTimeout(lock,900000)}
+async function request(path,data={}){
+  const r=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+key,
+    'Content-Type':'application/json'},body:JSON.stringify(data),redirect:'error'})
+  if(!r.ok)throw Error(r.status)
+  renew()
+  return r.json()
+}
+async function run(action){
+  try{await action()}catch{statusBox.textContent='操作未完成。請檢查金鑰、資料或連線。若案件已變更，請重新整理。'}
+}
+const time=(iso,timeZone)=>new Date(iso).toLocaleString('zh-TW',{timeZone,dateStyle:'medium',timeStyle:'short'})
+async function load(){
+  const {items,stages}=await request('/list')
+  $('#login').hidden=true
+  $('#desk').hidden=false
+  $('main').replaceChildren()
+  statusBox.textContent='共 '+items.length+' 筆'
+  for(const item of items){
+    const card=$('template').content.firstElementChild.cloneNode(true)
+    const field=s=>card.querySelector(s), d=item.data
+    const ref={id:item.id,revision:item.revision}
+    field('strong').textContent='Web '+item.id.slice(0,10)+' · '+d.market.toUpperCase()+' · '+d.lang+' · '+d.name
+    field('p').textContent=[
+      '主動詢價同意回覆（台北） '+time(item.created*1000,'Asia/Taipei'),
+      d.email+' · '+d.timezone, d.website, d.goal,
+      '預算 '+(d.budget||'—')+' · 目標 '+(d.target||'—'),
+      d.slot?'申請 '+time(d.slot,d.timezone)+' 客戶當地 / '+time(d.slot,'Asia/Taipei')+' 台北':'未申請時段'
+    ].filter(Boolean).join('\n')
+    for(const stage of stages)field('select').add(new Option(stage,stage))
+    field('select').value=item.stage
+    field('input').value=item.due
+    field('textarea').value=item.notes
+    field('button').onclick=()=>run(async()=>{
+      await request('/update',{...ref,stage:field('select').value,due:field('input').value,notes:field('textarea').value})
+      ref.revision++
+      statusBox.textContent='已儲存 '+item.id.slice(0,10)
+    })
+    field('.delete').onclick=()=>run(async()=>{
+      if(!confirm('永久刪除此筆詢價？'))return
+      await request('/delete',ref)
+      card.remove()
+      statusBox.textContent='已刪除'
+    })
+    $('main').append(card)
+  }
+}
+$('#unlock').onclick=()=>run(()=>{
+  key=$('#token').value
+  $('#token').value=''
+  return load()
+})
+$('#lock').onclick=lock
+$('#reload').onclick=()=>run(load)
+$('#download').onclick=()=>run(async()=>{
+  const file=$('#backup').files[0]
+  if(!file&&!confirm('確定工作台沒有既有資料？還原會取代整份清單。'))return
+  const old=file?JSON.parse(await file.text()):[]
+  const ids=new Set(old.map(x=>x.id))
+  if(ids.size!==old.length||!old.every(x=>typeof x.id==='string'&&typeof x.client==='string'))throw Error()
+  const fresh=(await request('/export')).filter(x=>!ids.has(x.id))
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify([...old,...fresh])],{type:'application/json'}))
+  a.download='workbench-merged.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+})
+</script></html>

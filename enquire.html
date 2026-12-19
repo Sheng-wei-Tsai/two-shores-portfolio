@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project enquiries and consultations · Henry Tsai</title><meta name="description" content="Share a brief or request a 20-minute call. Henry confirms by email.">
+<link rel="canonical" href="https://byhenrytsai.com/enquire.html"><link rel="alternate" hreflang="en" href="https://byhenrytsai.com/enquire.html"><link rel="alternate" hreflang="zh-Hant" href="https://byhenrytsai.com/zh/enquire.html">
+<meta property="og:title" content="Project enquiries and consultations · Henry Tsai"><meta property="og:description" content="Share a brief or request a 20-minute call. Henry confirms by email."><meta property="og:image" content="https://byhenrytsai.com/assets/hero.jpg">
+<meta name="theme-color" content="#0e1114"><link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/site.css"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'">
+<script>document.documentElement.classList.add('js')</script><script type="module" src="assets/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="15" height="28"><span>Henry Tsai</span></a>
+<nav aria-label="Main"><a href="index.html#work">Work</a><a href="index.html#about">About</a><a href="ride.html">3D ride</a><a href="index.html#contact">Contact</a>
+<a class="lang" href="zh/enquire.html" hreflang="zh-Hant" lang="zh-Hant">中文</a></nav></header>
+<main id="main"><section class="intake-wrap" aria-labelledby="intake-heading" data-lang="en" data-endpoint="" data-email="henrytsaiqut@gmail.com">
+<style>
+.intake-wrap {
+  --_ink: var(--ink, #231f1b);
+  --_mute: var(--mute, #635a52);
+  --_acc: var(--acc, #b96b18);
+  --_bg2: var(--bg2, #f7f2ea);
+  --_line: #606972;
+  --_card: var(--bg);
+  color-scheme: dark;
+  padding-top: clamp(2rem,5vw,4rem);
+  --_err: #ffa49c;
+  --_ok: #83dfae;
+  color: var(--_ink);
+  max-width: 46rem;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+.intake-wrap .head {
+  display:block;
+  margin-bottom: 1.5rem;
+}
+:where(.intake-wrap .head h1) {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--_ink);
+}
+.intake-wrap .head .lead {
+  max-width:65ch;
+  margin: 0;
+  color: var(--_mute);
+  font-size: 1.02rem;
+}
+.intake-wrap .intake-card {
+  background: var(--_bg2);
+  border: 1px solid var(--_line);
+  border-radius: 0.9rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.intake-wrap .intake-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.15rem;
+}
+.intake-wrap .intake-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.intake-wrap .intake-grid .intake-field {
+  margin-bottom: 0;
+}
+.intake-wrap .intake-span {
+  grid-column: 1 / -1;
+}
+.intake-wrap label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--_ink);
+}
+.intake-wrap .intake-req {
+  color: var(--_acc);
+  margin-left: 0.2rem;
+}
+.intake-wrap input[type="text"],
+.intake-wrap input[type="email"],
+.intake-wrap input[type="url"],
+.intake-wrap input[type="date"],
+.intake-wrap select,
+.intake-wrap textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--_ink);
+  background: var(--_card);
+  border: 1px solid var(--_line);
+  border-radius: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.intake-wrap textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+.intake-wrap input:focus-visible,
+.intake-wrap select:focus-visible,
+.intake-wrap textarea:focus-visible,
+.intake-wrap button:focus-visible,
+.intake-wrap a:focus-visible {
+  outline: 2px solid var(--_acc);
+  outline-offset: 2px;
+}
+.intake-wrap .intake-hint {
+  font-size: 0.84rem;
+  color: var(--_mute);
+  margin: 0;
+}
+.intake-wrap .intake-slots-box {
+  min-width:0;
+  margin: 1.25rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--_line);
+  border-radius: 0.7rem;
+  background: var(--_card);
+}
+.intake-wrap .intake-slots-box legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0 0.35rem;
+}
+.intake-wrap .intake-slot-list {
+  max-height:19rem;overflow:auto;padding:4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+.intake-wrap .intake-slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--_ink);
+  background: var(--_bg2);
+  border: 1px solid var(--_line);
+  border-radius: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.intake-wrap .intake-slot-btn:hover {
+  border-color: var(--_acc);
+}
+.intake-wrap .intake-slot-btn[aria-pressed="true"] {
+  border-color: var(--_acc);
+  box-shadow: inset 0 0 0 1px var(--_acc);
+  background: color-mix(in srgb, var(--_acc) 12%, var(--_card));
+}
+.intake-wrap .intake-slot-main {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.intake-wrap .intake-slot-sub {
+  font-size: 0.8rem;
+  color: var(--_mute);
+}
+.intake-wrap .intake-slot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.86rem;
+  color: var(--_mute);
+}
+.intake-wrap .intake-link-btn {
+  background: none;
+  border: none;
+  padding: 0.15rem 0.25rem;
+  font: inherit;
+  color: var(--_acc);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.intake-wrap .intake-privacy {
+  margin: 1.25rem 0 1rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--_acc);
+  background: var(--_card);
+  border-radius: 0 0.55rem 0.55rem 0;
+  font-size: 0.88rem;
+  color: var(--_mute);
+}
+.intake-wrap .intake-privacy strong {
+  display: block;
+  color: var(--_ink);
+  margin-bottom: 0.25rem;
+}
+.intake-wrap .intake-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.92rem;
+}
+.intake-wrap .intake-consent input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  accent-color: var(--_acc);
+  flex: 0 0 auto;
+}
+.intake-wrap .intake-consent label {
+  font-weight: 500;
+}
+.intake-wrap .intake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+:where(.intake-wrap .btn.primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: 600;
+  color: #fffdf9;
+  background: var(--_acc);
+  border: 1px solid var(--_acc);
+  border-radius: 0.55rem;
+  padding: 0.72rem 1.35rem;
+  cursor: pointer;
+}
+.intake-wrap .intake-submit[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.intake-wrap .intake-status,
+.intake-wrap .intake-fallback {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.92rem;
+  border: 1px solid var(--_line);
+  background: var(--_card);
+}
+.intake-wrap .intake-status[data-tone="error"] {
+  border-color: var(--_err);
+  color: var(--_err);
+}
+.intake-wrap .intake-status[data-tone="ok"] {
+  border-color: var(--_ok);
+  color: var(--_ok);
+}
+.intake-wrap .intake-mailto {
+  color: var(--_acc);
+  font-weight: 600;
+  word-break: break-word;
+}
+.intake-wrap .intake-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .intake-wrap .intake-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+</style>
+<header class="head">
+  <h1 id="intake-heading">Project Enquiry &amp; Consultation</h1>
+  <p class="lead">Share your project goals below. You can send an enquiry without booking a call, or request a 20-minute consultation slot (manual email confirmation only—no instant reservations).</p>
+</header>
+<div class="intake-card">
+  <div class="intake-fallback" role="status">Online form submission is currently offline. Please email directly: <a class="intake-mailto" href="mailto:henrytsaiqut@gmail.com">henrytsaiqut@gmail.com</a></div>
+  <noscript><div class="intake-fallback" role="status">JavaScript is required to submit this form safely without placing details in the URL. Please email directly: <a class="intake-mailto" href="mailto:henrytsaiqut@gmail.com">henrytsaiqut@gmail.com</a></div></noscript>
+  <form class="intake-form" hidden method="post" novalidate>
+    <div class="intake-hp" aria-hidden="true">
+      <label for="intake-company">Company</label>
+      <input id="intake-company" name="company" type="text" tabindex="-1" autocomplete="off" value="">
+    </div>
+    <div class="intake-grid">
+      <div class="intake-field">
+        <label for="intake-name">Name<span class="intake-req" aria-hidden="true">*</span></label>
+        <input id="intake-name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Your name">
+      </div>
+      <div class="intake-field">
+        <label for="intake-email">Email<span class="intake-req" aria-hidden="true">*</span></label>
+        <input id="intake-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="intake-field">
+        <label for="intake-market">Market<span class="intake-req" aria-hidden="true">*</span></label>
+        <select id="intake-market" name="market" required>
+<option value="tw">Taiwan (TW)</option>
+<option value="au" selected>Australia (AU)</option>
+<option value="us">United States (US)</option>
+        </select>
+      </div>
+      <div class="intake-field">
+        <label for="intake-timezone">City / Timezone<span class="intake-req" aria-hidden="true">*</span></label>
+        <select id="intake-timezone" name="timezone" required>
+<option value="Asia/Taipei">Taipei (Asia/Taipei)</option>
+<option value="Australia/Brisbane" selected>Brisbane (Australia/Brisbane)</option>
+<option value="Australia/Sydney">Sydney (Australia/Sydney)</option>
+<option value="America/Los_Angeles">Los Angeles (America/Los_Angeles)</option>
+<option value="America/New_York">New York (America/New_York)</option>
+        </select>
+      </div>
+      <div class="intake-field">
+        <label for="intake-website">Website (optional)</label>
+        <input id="intake-website" name="website" type="url" maxlength="500" autocomplete="url" aria-describedby="intake-website-hint" placeholder="https://example.com">
+        <p id="intake-website-hint" class="intake-hint">Public https:// page only, without query parameters or fragments.</p>
+      </div>
+      <div class="intake-field">
+        <label for="intake-budget">Budget range (optional)</label>
+        <input id="intake-budget" name="budget" type="text" maxlength="80" placeholder="e.g. USD 5,000–10,000">
+      </div>
+      <div class="intake-field">
+        <label for="intake-target">Target date (optional)</label>
+        <input id="intake-target" name="target" type="date">
+      </div>
+      <div class="intake-field intake-span">
+        <label for="intake-goal">Project goal<span class="intake-req" aria-hidden="true">*</span></label>
+        <textarea id="intake-goal" name="goal" required maxlength="2000" placeholder="Briefly describe what you are building, timeline, and key outcomes."></textarea>
+      </div>
+    </div>
+    <fieldset class="intake-slots-box">
+      <legend>Optional 20-minute consultation request</legend>
+      <p class="intake-hint">No slot is required. Selecting a time sends a preference only; no calendar slot is reserved until confirmed manually by email. Dates and times are shown in your selected city and Taipei.</p>
+      <p class="intake-hint intake-slot-msg" aria-live="polite" hidden></p>
+      <div class="intake-slot-list" role="group" aria-label="Optional 20-minute consultation request"></div>
+      <div class="intake-slot-bar">
+        <span class="intake-slot-summary" aria-live="polite">No call requested — email reply only.</span>
+        <button type="button" class="intake-link-btn intake-slot-clear" hidden>Clear selected time</button>
+      </div>
+    </fieldset>
+    <div class="intake-privacy">
+      <strong>Privacy &amp; data handling</strong>
+      <span>Details submitted here are used solely to reply to this enquiry—never for marketing or third-party sharing—and expire after 90 days. Do not include sensitive data, passwords, government IDs, or confidential credentials.</span>       For deletion requests, contact <a class="intake-mailto" href="mailto:henrytsaiqut@gmail.com">henrytsaiqut@gmail.com</a>
+    </div>
+    <div class="intake-consent">
+      <input id="intake-consent" name="consent" type="checkbox" required>
+      <label for="intake-consent">I consent to using these details solely to reply to this enquiry (90-day retention limit; no marketing).<span class="intake-req" aria-hidden="true">*</span></label>
+    </div>
+    <div class="intake-actions">
+      <button type="submit" class="btn primary intake-submit" disabled>Send enquiry</button>
+    </div>
+    <div id="intake-status" class="intake-status" role="alert" aria-live="polite" hidden></div>
+  </form>
+</div>
+<script type="application/json" class="intake-config">{"locale":"en-US","cities":{"Asia/Taipei":"Taipei","Australia/Brisbane":"Brisbane","Australia/Sydney":"Sydney","America/Los_Angeles":"Los Angeles","America/New_York":"New York"},"slot_none":"No call requested — email reply only.","slot_loading":"Loading upcoming times…","slot_empty":"No consultation times are open right now. You can still submit your enquiry above.","slot_error":"Could not load consultation times. You can still submit your enquiry without a slot, or email directly:","slot_selected_prefix":"Requested preference (manual confirmation): ","taipei_prefix":"Taipei: ","taipei_same":"Taipei (UTC+8) · 20 min","submit":"Send enquiry","submitting":"Sending…","err_required":"Please complete all required fields and confirm consent.","err_email":"Please enter a valid email address.","err_website":"Use a public https:// URL without query parameters or fragments.","err_target":"Target date must be a valid YYYY-MM-DD date.","err_422":"Please check your entries (required fields, valid https:// website, date format, consent, or whether the chosen time is still available).","err_429":"Too many requests right now. Please wait a moment or email directly:","err_503":"The intake service is temporarily unavailable. Please try again later or email directly:","err_network":"Could not reach the intake service. Please try again or email directly:","ok_message":"Thank you—your enquiry has been sent. I will reply by email. If you requested a consultation time, it will be confirmed manually by email."}</script>
+<script>
+(function () {
+  var script = document.currentScript;
+  var root = script ? script.closest(".intake-wrap") : document.querySelector(".intake-wrap");
+  if (!root) return;
+
+  var cfgEl = root.querySelector(".intake-config");
+  if (!cfgEl) return;
+  var i18n;
+  try {
+    i18n = JSON.parse(cfgEl.textContent || "{}");
+  } catch (_) {
+    return;
+  }
+
+  var lang = root.dataset.lang || "en";
+  var endpoint = root.dataset.endpoint || "";
+  var emailAddr = root.dataset.email || "";
+
+  var form = root.querySelector(".intake-form");
+  var marketEl = root.querySelector("[name='market']");
+  var tzEl = root.querySelector("[name='timezone']");
+  var nameEl = root.querySelector("[name='name']");
+  var emailEl = root.querySelector("[name='email']");
+  var websiteEl = root.querySelector("[name='website']");
+  var budgetEl = root.querySelector("[name='budget']");
+  var targetEl = root.querySelector("[name='target']");
+  var goalEl = root.querySelector("[name='goal']");
+  var consentEl = root.querySelector("[name='consent']");
+  var companyEl = root.querySelector("[name='company']");
+  var submitBtn = root.querySelector(".intake-submit");
+  var statusEl = root.querySelector(".intake-status");
+  var slotListEl = root.querySelector(".intake-slot-list");
+  var slotMsgEl = root.querySelector(".intake-slot-msg");
+  var slotSummaryEl = root.querySelector(".intake-slot-summary");
+  var slotClearBtn = root.querySelector(".intake-slot-clear");
+
+  var loadedSlots = [];
+  var selectedSlot = "";
+  var submitting = false;
+
+  var marketDefaultTz = {
+    tw: "Asia/Taipei",
+    au: "Australia/Brisbane",
+    us: "America/Los_Angeles"
+  };
+
+  function makeMailtoLink() {
+    var a = document.createElement("a");
+    a.className = "intake-mailto";
+    a.href = "mailto:" + emailAddr;
+    a.textContent = emailAddr;
+    return a;
+  }
+
+  function showStatus(tone, text, includeMailto) {
+    statusEl.hidden = false;
+    statusEl.dataset.tone = tone;
+    statusEl.textContent = "";
+    statusEl.appendChild(document.createTextNode(text));
+    if (includeMailto && emailAddr) {
+      statusEl.appendChild(document.createTextNode(" "));
+      statusEl.appendChild(makeMailtoLink());
+    }
+  }
+
+  function clearStatus() {
+    statusEl.hidden = true;
+    statusEl.textContent = "";
+    delete statusEl.dataset.tone;
+  }
+
+  function formatInZone(iso, tz) {
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return iso;
+    var fmt = new Intl.DateTimeFormat(i18n.locale || "en-US", {
+      timeZone: tz,
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    });
+    return fmt.format(dt);
+  }
+
+  function updateSlotSummary() {
+    if (!selectedSlot) {
+      slotSummaryEl.textContent = i18n.slot_none;
+      slotClearBtn.hidden = true;
+      return;
+    }
+    var tz = tzEl.value;
+    var cityLabel = (i18n.cities && i18n.cities[tz]) || tz;
+    var localStr = formatInZone(selectedSlot, tz);
+    var summary = i18n.slot_selected_prefix + localStr + " (" + cityLabel + ")";
+    if (tz !== "Asia/Taipei") {
+      summary += " · " + i18n.taipei_prefix + formatInZone(selectedSlot, "Asia/Taipei");
+    }
+    slotSummaryEl.textContent = summary;
+    slotClearBtn.hidden = false;
+  }
+
+  function renderSlots() {
+    slotListEl.textContent = "";
+    if (!loadedSlots.length) {
+      updateSlotSummary();
+      return;
+    }
+    var tz = tzEl.value;
+    var cityLabel = (i18n.cities && i18n.cities[tz]) || tz;
+    for (var i = 0; i < loadedSlots.length; i++) {
+      var iso = loadedSlots[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "intake-slot-btn";
+      btn.dataset.slot = iso;
+      btn.setAttribute("aria-pressed", selectedSlot === iso ? "true" : "false");
+
+      var main = document.createElement("span");
+      main.className = "intake-slot-main";
+      main.textContent = formatInZone(iso, tz) + " (" + cityLabel + ")";
+
+      var sub = document.createElement("span");
+      sub.className = "intake-slot-sub";
+      if (tz === "Asia/Taipei") {
+        sub.textContent = i18n.taipei_same;
+      } else {
+        sub.textContent = i18n.taipei_prefix + formatInZone(iso, "Asia/Taipei");
+      }
+
+      btn.appendChild(main);
+      btn.appendChild(sub);
+      btn.addEventListener("click", (function (val) {
+        return function () {
+          selectedSlot = selectedSlot === val ? "" : val;
+          slotListEl.querySelectorAll("button").forEach(function (option) {
+            option.setAttribute("aria-pressed", String(option.dataset.slot === selectedSlot));
+          });
+          updateSlotSummary();
+        };
+      })(iso));
+      slotListEl.appendChild(btn);
+    }
+    updateSlotSummary();
+  }
+
+  function setSlotMessage(text, includeMailto) {
+    slotMsgEl.hidden = !text;
+    slotMsgEl.textContent = "";
+    if (!text) return;
+    slotMsgEl.appendChild(document.createTextNode(text));
+    if (includeMailto && emailAddr) {
+      slotMsgEl.appendChild(document.createTextNode(" "));
+      slotMsgEl.appendChild(makeMailtoLink());
+    }
+  }
+
+  function fetchSlots() {
+    if (!endpoint) return;
+    setSlotMessage(i18n.slot_loading, false);
+    fetch(endpoint + "/slots", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+      redirect: "error",
+      signal: window.AbortSignal && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined,
+      cache: "no-store"
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("slots");
+        return res.json();
+      })
+      .then(function (body) {
+        if (!body || !Array.isArray(body.slots)) throw new Error("slots");
+        loadedSlots = body.slots.filter(function (s) {
+          return typeof s === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s);
+        });
+        if (selectedSlot && loadedSlots.indexOf(selectedSlot) === -1) {
+          selectedSlot = "";
+        }
+        if (!loadedSlots.length) {
+          setSlotMessage(i18n.slot_empty, false);
+        } else {
+          setSlotMessage("", false);
+        }
+        renderSlots();
+      })
+      .catch(function () {
+        loadedSlots = [];
+        selectedSlot = "";
+        renderSlots();
+        setSlotMessage(i18n.slot_error, true);
+      });
+  }
+
+  // Read only market from the query string.
+  var qMarket = (new URLSearchParams(window.location.search).get("market") || "").trim().toLowerCase();
+  if (qMarket === "tw" || qMarket === "au" || qMarket === "us") {
+    marketEl.value = qMarket;
+    if (marketDefaultTz[qMarket]) {
+      tzEl.value = marketDefaultTz[qMarket];
+    }
+  }
+
+  tzEl.addEventListener("change", function () {
+    renderSlots();
+  });
+
+  slotClearBtn.addEventListener("click", function () {
+    selectedSlot = "";
+    renderSlots();
+  });
+
+  var twin = document.querySelector("a.lang");
+  function updateTwin() {
+    budgetEl.placeholder = {tw:"NT$ 28,000–58,000",au:"A$ 1,200–2,900",us:"US$ 1,400–2,900"}[marketEl.value];
+    if (twin) twin.search = "?market=" + marketEl.value;
+  }
+  updateTwin();
+  marketEl.addEventListener("change", function () {
+    tzEl.value = marketDefaultTz[marketEl.value];
+    selectedSlot = "";
+    renderSlots();
+    updateTwin();
+  });
+  if (!endpoint || !window.fetch) {
+    submitBtn.disabled = true;
+    setSlotMessage("", false);
+    return;
+  }
+
+  var fallback = root.querySelector(".intake-fallback");
+  if (fallback) fallback.hidden = true;
+  form.hidden = false;
+  submitBtn.disabled = false;
+  fetchSlots();
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (submitting || !endpoint) return;
+    clearStatus();
+
+    var nameVal = nameEl.value.trim();
+    var emailVal = emailEl.value.trim();
+    var goalVal = goalEl.value.trim();
+    var websiteVal = websiteEl.value.trim();
+    var budgetVal = budgetEl.value.trim();
+    var targetVal = targetEl.value.trim();
+
+    if (!nameVal || !emailVal || !goalVal || !consentEl.checked) {
+      showStatus("error", i18n.err_required, false);
+      if (!nameVal) nameEl.focus();
+      else if (!emailVal) emailEl.focus();
+      else if (!goalVal) goalEl.focus();
+      else consentEl.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)) {
+      showStatus("error", i18n.err_email, false);
+      emailEl.focus();
+      return;
+    }
+    if (websiteVal && !/^https:\/\/[^\s?#]+$/i.test(websiteVal)) {
+      showStatus("error", i18n.err_website, false);
+      websiteEl.focus();
+      return;
+    }
+    if (targetVal && !/^\d{4}-\d{2}-\d{2}$/.test(targetVal)) {
+      showStatus("error", i18n.err_target, false);
+      targetEl.focus();
+      return;
+    }
+
+    var payload = {
+      lang: lang,
+      market: marketEl.value,
+      name: nameVal,
+      email: emailVal,
+      goal: goalVal,
+      website: websiteVal,
+      budget: budgetVal,
+      target: targetVal,
+      timezone: tzEl.value,
+      slot: selectedSlot,
+      consent: consentEl.checked === true,
+      company: companyEl.value
+    };
+
+    submitting = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = i18n.submitting;
+    form.inert = true;
+
+    fetch(endpoint + "/leads", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      credentials: "omit",
+      redirect: "error",
+      signal: window.AbortSignal && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(12000) : undefined,
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        if (res.status === 200 || res.status === 201) {
+          return res.json().then(function (body) {
+            if (!body || body.ok !== true) throw new Error("bad_ok");
+            form.reset();
+            if (qMarket === "tw" || qMarket === "au" || qMarket === "us") {
+              marketEl.value = qMarket;
+              if (marketDefaultTz[qMarket]) tzEl.value = marketDefaultTz[qMarket];
+            }
+            selectedSlot = "";
+            updateTwin();
+            renderSlots();
+            showStatus("ok", i18n.ok_message, false);
+          });
+        }
+        if (res.status === 422) {
+          showStatus("error", i18n.err_422, false);
+          if (selectedSlot) fetchSlots();
+          return;
+        }
+        if (res.status === 429) {
+          showStatus("error", i18n.err_429, true);
+          return;
+        }
+        if (res.status === 503) {
+          showStatus("error", i18n.err_503, true);
+          return;
+        }
+        showStatus("error", i18n.err_503, true);
+      })
+      .catch(function () {
+        showStatus("error", i18n.err_network, true);
+      })
+      .finally(function () {
+        form.inert = false;
+        if (!statusEl.hidden) statusEl.scrollIntoView({block:"nearest"});
+        submitting = false;
+        submitBtn.disabled = !endpoint;
+        submitBtn.textContent = i18n.submit;
+      });
+  });
+})();
+</script>
+</section></main>
+<footer class="foot"><span>Designed and built by Henry Tsai.</span><span>© 2026</span></footer></body></html>
