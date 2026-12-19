@@ -8,3 +8,9 @@
 ## 本機維護
 
 launchd 任務 com.byhenrytsai.portfolio-weekly 使用 Mac 本地時間及登入者的 gh 權限。報告存放在 ~/Library/Application Support/TwoShores/，首次回溯 30 天，之後從上次成功時間計算。更新 scripts/weekly-audit.py 後需同步到該資料夾。若 GitHub 驗證失效，檢查 errors.log 和報告日期。掃描檢查帳號下的 GitHub 專案可見性與 main 精選素材檔名，外部展示站與影片內容仍需人工驗收。
+
+## Phase 2–4 · International enquiries
+- Add bilingual product pages using real demo screenshots. Keep the eight existing case studies and ride controls.
+- Inventory private projects locally outside the public Git tree. Record suitability, risks and demo requirements, without publishing names or links.
+- Group the remaining public work and show an analytics UI study. Add bilingual enquiry paths for Taiwan, Australia and the US. Keep lead data, pricing assumptions and operations documents off the website.
+- Check regenerated output, links, mobile and desktop views, privacy, existing tests and ride interactions before approval.
