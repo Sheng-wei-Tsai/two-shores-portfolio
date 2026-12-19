@@ -3,10 +3,15 @@ featured project, in English (/) and Traditional Chinese (/zh/). Every page is p
 fully without JavaScript; assets/site.js and assets/hero.js only add motion and the 3D hero."""
 import json
 import markets
+import os
+import sys
 from html import escape
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / '_intake'))
+from intake import render
+
 projects = json.loads((root / 'src/projects.json').read_text())
 site = json.loads((root / 'src/site.json').read_text())
 featured = sorted((p for p in projects if p.get('featured')), key=lambda p: p['featured'])
@@ -30,6 +35,8 @@ def page(lang, path, title, description, body, home=False):
     nav = c['nav']
     extra = f'<link rel="stylesheet" href="{base}assets/markets.css">' if "services/" in path else ""
     hero = f'<script type="module" src="{base}assets/hero.js"></script>' if home else ''
+    if path.endswith('enquire.html'):
+        extra += """<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'">"""
     return f'''<!doctype html>
 <html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(description)}">
@@ -143,6 +150,7 @@ def home(lang):
 <section id="about" class="about" data-reveal><h2>{e(c['about'])}</h2><div class="text">{about}</div>
 <div class="skills"><h3>{e(c['skills'])}</h3><ul>{skills}</ul></div></section>
 <section id="contact" class="contact" data-reveal><h2>{e(c['contact'])}</h2><p>{e(c['contactText'])}</p>
+<p><a class="btn primary" href="enquire.html">{'專案洽詢與諮詢申請' if lang == 'zh' else 'Enquire or request a call'} →</a></p>
 <p class="links"><a class="mail" href="mailto:{e(site['email'])}">{e(site['email'])}</a><a href="{e(site['linkedin'])}">LinkedIn ↗</a><a href="{e(site['github'])}">GitHub ↗</a></p></section>'''
     return path, page(lang, path, c['title'], c['description'], body, home=True)
 
@@ -172,6 +180,12 @@ def case(lang, i):
 pages = list(markets.generate(page, dict(site, projects=projects)))
 for lang in ('en', 'zh'):
     pages.append(home(lang))
+    path = ('zh/' if lang == 'zh' else '') + 'enquire.html'
+    title, desc = (('專案洽詢與諮詢申請', '說明需求或提出 20 分鐘諮詢申請，由 Henry 回信確認。')
+                   if lang == 'zh' else ('Project enquiries and consultations',
+                   'Share a brief or request a 20-minute call. Henry confirms by email.'))
+    form = render(lang, os.getenv('INTAKE_ORIGIN', ''), site['email'])
+    pages.append((path, page(lang, path, title+' · Henry Tsai', desc, form)))
     pages.extend(case(lang, i) for i in range(len(featured)))
 for path, html in pages:
     out = root / path

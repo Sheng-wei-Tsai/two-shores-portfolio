@@ -5,7 +5,7 @@ import {mkdirSync, readFileSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 
-const proof='docs/proof/phase5'
+const proof=process.env.PROOF_DIR||'docs/proof/phase5'
 mkdirSync(proof,{recursive:true})
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','ignore']})
 const base='http://127.0.0.1:'+String((await once(server.stdout,'data'))[0]).match(/port (\d+)/)[1]
@@ -43,11 +43,13 @@ try {
   await page.goto(base+'/ride.html?debug&api=')
   await page.locator('#begin').click({timeout:60000})
   await page.waitForSelector('body:not(.intro)')
+  await page.waitForSelector('#intro',{state:'hidden'})
   await page.keyboard.down('w')
   await page.waitForFunction(()=>Math.abs(window.ride.speed)>0.1)
   await page.keyboard.up('w')
   await page.click('#mapbtn')
   await page.waitForSelector('#mapcanvas')
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
   await page.screenshot({path:proof+'/map.png'})
   await page.keyboard.press('Escape')
   await page.evaluate(()=>window.ride.moveTo(-26,9))
