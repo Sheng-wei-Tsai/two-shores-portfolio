@@ -181,3 +181,10 @@ workflow dispatch. The payload contains sorted fixed category numbers only.
 The public build renders illustrative SVGs from a fixed bilingual vocabulary.
 Matching projects share a diagram. Unknown projects stay local. A Mac with
 a signed-in gh session is needed for this scan, not for public discovery.
+
+Six reviewed anonymous concepts use synthetic examples. Their fixed artwork is in
+`assets/work/concepts`. Codes 10 through 15 are selected using a private
+`curated.json` file beside the local preview inventory. Keep this map on the Mac.
+A reviewed project that is archived, deleted or no longer private drops out
+of the anonymous section on the next successful Mac scan. Never add repository
+names, credentials, external assets or live data to these templates.
