@@ -12,15 +12,7 @@
 <main id="main"><article class="case"><a class="back" href="../index.html#work">← All work</a>
 <header class="case-head"><p class="meta"><span class="num">08</span><span class="kick">Developer tools · Neovim plugin</span></p><h1>NeoQuest</h1>
 <p class="lead">Learn Neovim through 12 chapters of missions that check real edits in your own editor, with your own plugins.</p><p class="actions"><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim">Source ↗</a><a class="btn" href="https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua">Evidence ↗</a></p></header>
-<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>github.com</em></div><pre class="term" aria-label="NeoQuest in a terminal"><span class="dim">~/work/api</span> <b>nvim</b> server.lua
-<span class="dim">:</span>NeoQuest start
-<span class="acc">⚔  Chapter 07 · Macros</span>
-   50 repetitive edits in a CSV.
-   Do it in under 5 keystrokes.
-<span class="dim">   ──────────────────────────────</span>
-   <span class="ok">✓</span> buffer matches goal   <span class="acc">+120 XP</span>
-   keystrokes 4 · anti-patterns 0
-<span class="dim">   [r] resume  [c] chapters  [s] stats</span></pre></figure>
+<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>github.com</em></div><video controls playsinline preload="none" style="display:block;width:100%" poster="../assets/work/neoquest.nvim.png" aria-label="NeoQuest walkthrough" src="../assets/work/neoquest.mp4"></video></figure>
 <div class="rows"><section data-reveal><h2>The problem</h2><div><p>Vim tutorials run in a sandbox, so the skills don&#x27;t carry over to your own config and plugins.</p></div></section>
 <section data-reveal><h2>What I built</h2><div><ol><li>12 chapters, from survival mode to LSP and Git workflows, with missions that adapt to the plugins you have installed.</li><li>Validation on the live buffer: custom checks or line diffs against a goal, run as you edit.</li><li>Keystroke scoring with eight anti-pattern detectors, run once when the mission ends.</li><li>An optional AI coach on local Ollama or any OpenAI-compatible endpoint, called in the background.</li></ol></div></section>
 <section data-reveal><h2>Key decisions</h2><div><ul><li>Real buffers, not a sandbox: missions run in your own Neovim.</li><li>Keep keystroke tracking cheap: the key callback only appends to an array, under 1 ms.</li><li>Local-first progress in a versioned JSON file, with no account and no telemetry. 151 specs run on Neovim 0.9.5 and stable.</li></ul></div></section>

@@ -42,25 +42,15 @@ def page(lang, path, title, description, body, home=False):
 
 
 def shot(p, base, lang, eager=False):
-    """The card and case visual: a live-site screenshot in a browser frame, or a styled snippet."""
-    alt = (f'{p["title"]} 的首頁截圖' if lang == 'zh' else f'Screenshot of the {p["title"]} home page')
-    if p.get('image'):
-        load = '' if eager else ' loading="lazy"'
-        inner = f'<img src="{base}assets/work/{e(p["image"])}" alt="{e(alt)}" width="1200" height="750"{load} decoding="async">'
-    elif p.get('snippet') == 'terminal':
-        inner = '''<pre class="term" aria-label="NeoQuest in a terminal"><span class="dim">~/work/api</span> <b>nvim</b> server.lua
-<span class="dim">:</span>NeoQuest start
-<span class="acc">⚔  Chapter 07 · Macros</span>
-   50 repetitive edits in a CSV.
-   Do it in under 5 keystrokes.
-<span class="dim">   ──────────────────────────────</span>
-   <span class="ok">✓</span> buffer matches goal   <span class="acc">+120 XP</span>
-   keystrokes 4 · anti-patterns 0
-<span class="dim">   [r] resume  [c] chapters  [s] stats</span></pre>'''
+    alt = p.get('alt', {}).get(lang) or (f'{p["title"]} 的首頁截圖' if lang == 'zh' else f'Screenshot of the {p["title"]} home page')
+    src = f'{base}assets/work/{e(p["image"])}'
+    if eager and p.get('video'):
+        label = 'NeoQuest 操作示範' if lang == 'zh' else 'NeoQuest walkthrough'
+        inner = f'<video controls playsinline preload="none" style="display:block;width:100%" poster="{src}" aria-label="{label}" src="{base}assets/work/{e(p["video"])}"></video>'
     else:
-        dots = ''.join(f'<i style="left:{x}%;top:{y}%"></i>' for x, y in
-                       [(22, 58), (31, 41), (38, 66), (47, 35), (55, 52), (61, 70), (66, 30), (72, 47), (78, 62), (43, 50), (58, 38), (27, 72), (69, 56), (35, 28)])
-        inner = f'''<div class="mapsnip" aria-label="Vector tiles of mineral deposits"><svg viewBox="0 0 400 250" aria-hidden="true"><path d="M70 120 C90 70 150 55 190 62 C215 40 250 48 262 70 C300 64 330 90 335 120 C350 150 320 190 280 196 C250 215 205 205 180 214 C140 222 100 200 85 175 C60 160 60 140 70 120Z"/></svg>{dots}<code>GET /tiles/deposits/{{z}}/{{x}}/{{y}}.pbf?commodity=AU</code></div>'''
+        load = '' if eager else ' loading="lazy"'
+        fit = ' style="object-fit:contain"' if p.get('alt') else ''
+        inner = f'<img src="{src}" alt="{e(alt)}" width="1200" height="750"{load} decoding="async"{fit}>'
     host = (p.get('links', {}).get('live') or p['repository']).split('//')[1].split('/')[0]
     return f'<figure class="frame"><div class="bar"><span></span><span></span><span></span><em>{e(host)}</em></div>{inner}</figure>'
 
