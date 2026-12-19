@@ -1,0 +1,57 @@
+name: Refresh public project screenshots
+on:
+  schedule:
+    # Monday and Thursday, 08:37 Taipei / 10:37 Brisbane
+    - cron: '37 0 * * 1,4'
+  workflow_dispatch:
+
+concurrency: showcase-screenshots
+permissions:
+  contents: write
+  pages: write
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Ensure Chinese text renders
+        run: |
+          if ! fc-list :lang=zh | grep . >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fonts-noto-cjk
+          fi
+      - name: Capture approved public pages
+        id: capture
+        continue-on-error: true
+        timeout-minutes: 8
+        run: npm run boards
+      - run: npm test
+      - name: Publish changed images only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -u -- 'assets/work/*.jpg' 'assets/boards/*.webp'
+          if git diff --cached --quiet; then
+            echo "No visual changes" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --cached --name-only >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public project screenshots"
+          gh auth setup-git
+          git push origin HEAD:main
+          # GITHUB_TOKEN pushes don't automatically start the branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Flag failed sources without replacing their last known good images
+        if: steps.capture.outcome == 'failure'
+        run: exit 1
