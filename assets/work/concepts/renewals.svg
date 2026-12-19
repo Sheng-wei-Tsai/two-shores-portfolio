@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="204" viewBox="0 0 480 204" font-family="Arial, sans-serif">
+<rect width="480" height="204" rx="12" fill="#141a1e"/>
+<g>
+<text x="24" y="42" font-size="18" fill="#fff3df">Cloud Storage Plan</text>
+<text x="456" y="42" text-anchor="end" font-size="18" fill="#95dfcb">$12 / mo</text>
+<line x1="36" y1="102" x2="444" y2="102" stroke="#2f3b44" stroke-width="3"/>
+<line x1="36" y1="102" x2="328" y2="102" stroke="#95dfcb" stroke-width="3"/>
+<circle cx="36" cy="102" r="6" fill="#95dfcb"/>
+<text x="36" y="132" font-size="17" fill="#becbd4">Start</text>
+<circle cx="328" cy="102" r="8" fill="#141a1e" stroke="#ff9949" stroke-width="3"/>
+<text x="328" y="78" text-anchor="middle" font-size="17" fill="#ff9949">Today</text>
+<circle cx="444" cy="102" r="6" fill="#ff9949"/>
+<text x="444" y="132" text-anchor="end" font-size="17" fill="#fff3df">Renewal</text>
+<rect x="24" y="150" width="432" height="38" rx="8" fill="#1c242a" stroke="#2f3b44" stroke-width="1"/>
+<circle cx="44" cy="169" r="4" fill="#ff9949"/>
+<text x="60" y="175" font-size="17" fill="#becbd4">Renewal in 7 days</text>
+</g>
+</svg>

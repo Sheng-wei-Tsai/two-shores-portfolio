@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="204" viewBox="0 0 480 204" font-family="Arial, sans-serif">
+<rect width="480" height="204" rx="12" fill="#141a1e"/>
+<g>
+<rect x="20" y="18" width="440" height="42" rx="8" fill="#1c242a" stroke="#95dfcb" stroke-width="1"/>
+<circle cx="42" cy="38" r="7" fill="none" stroke="#95dfcb" stroke-width="1.8"/>
+<line x1="47" y1="43" x2="53" y2="49" stroke="#95dfcb" stroke-width="1.8"/>
+<text x="66" y="45" font-size="18" fill="#fff3df">kettlebell swing</text>
+<rect x="20" y="74" width="200" height="112" rx="8" fill="#1c242a" stroke="#2f3b44" stroke-width="1"/>
+<polyline points="36,158 76,126 118,142 162,104 202,118" fill="none" stroke="#2f3b44" stroke-width="2"/>
+<circle cx="120" cy="130" r="22" fill="#141a1e" stroke="#ff9949" stroke-width="2"/>
+<path d="M114 120 L132 130 L114 140 Z" fill="#ff9949"/>
+<rect x="156" y="156" width="54" height="22" rx="4" fill="#141a1e"/>
+<text x="164" y="173" font-size="17" fill="#fff3df">1:45</text>
+<text x="238" y="102" font-size="18" fill="#fff3df">Hip Hinge Form</text>
+<text x="238" y="132" font-size="17" fill="#becbd4">Hip movement</text>
+<rect x="238" y="150" width="118" height="30" rx="15" fill="#182826" stroke="#95dfcb" stroke-width="1"/>
+<text x="256" y="171" font-size="17" fill="#95dfcb">Kettlebell</text>
+</g>
+</svg>
