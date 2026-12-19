@@ -174,3 +174,4 @@ section{padding:clamp(64px,10vw,128px) 0 0}
 .collections{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .collections h3{color:var(--ink)}.collections ul{columns:1;overflow-wrap:anywhere}
 @media(max-width:860px){.plans,.collections{grid-template-columns:1fr}.plans{gap:12px}}
+.region-link{display:inline-flex;margin-bottom:20px;color:var(--glow);text-underline-offset:4px}
