@@ -6,6 +6,8 @@ import os
 import re
 import subprocess
 import uuid
+import sys
+import base64
 
 FOLDER = Path.home() / 'Library/Application Support/TwoShores/Private previews'
 # Fixed copy only. Never interpolate repo data in the exported vector image.
@@ -70,14 +72,37 @@ def graphic(i, languages=()):
 </g></svg>'''
 
 
+def eligible(r):
+    return (r['visibility'] == 'PRIVATE' and not (r['isArchived'] or r['isFork'] or r['isEmpty'])
+            and r['owner']['login'].lower() == 'sheng-wei-tsai')
+
+
+def categories(rows):
+    # Deduplicate before leaving the Mac. No counts, languages, repository IDs or fallback cards.
+    return sorted({classify(r) for r in rows if eligible(r)} - {len(FLOWS)-1})
+
+
+def publish(codes):
+    if any(type(i) is not int or not 0 <= i < 10 for i in codes):
+        raise ValueError('Unknown category')
+    repo = 'Sheng-wei-Tsai/two-shores-portfolio'
+    payload = json.dumps(codes, separators=(',', ':'))
+    remote = subprocess.check_output(['gh','api',f'repos/{repo}/contents/src/anonymous.json?ref=main',
+                                       '--jq','.content'],timeout=45)
+    if json.loads(base64.b64decode(remote)) == codes:
+        print('Anonymous categories unchanged')
+        return
+    subprocess.run(['gh','workflow','run','showcase.yml','--repo',repo,'--ref','main',
+                    '-f','categories='+payload],check=True,timeout=45)
+
+
 def scan(repos, folder=FOLDER):
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     state = folder / 'inventory.json'
     mapping = json.loads(state.read_text()) if state.exists() else {}
     cards = []
     for r in repos:
-        if (r['visibility'] != 'PRIVATE' or r['isArchived'] or r['isFork'] or r['isEmpty']
-                or r['owner']['login'].lower() != 'sheng-wei-tsai'):
+        if not eligible(r):
             continue
         token = mapping.setdefault(r['id'], uuid.uuid4().hex)
         i = classify(r)
@@ -105,3 +130,9 @@ if __name__ == '__main__':
     if not rows or len(rows)>=1000:
         raise SystemExit('Incomplete private inventory')
     print('Local anonymous previews:',scan(rows))
+
+    codes = categories(rows)
+    if '--publish' in sys.argv:
+        publish(codes)
+    elif '--categories' in sys.argv:
+        print(json.dumps(codes))
