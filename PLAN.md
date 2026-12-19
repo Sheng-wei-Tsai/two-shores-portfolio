@@ -14,3 +14,10 @@ launchd 任務 com.byhenrytsai.portfolio-weekly 使用 Mac 本地時間及登入
 - Inventory private projects locally outside the public Git tree. Record suitability, risks and demo requirements, without publishing names or links.
 - Group the remaining public work and show an analytics UI study. Add bilingual enquiry paths for Taiwan, Australia and the US. Keep lead data, pricing assumptions and operations documents off the website.
 - Check regenerated output, links, mobile and desktop views, privacy, existing tests and ride interactions before approval.
+
+## Phase 5 · Regional services
+- Audit the six Neon pages against existing prices, cases and location. Integrate home links, language twins, structured data and sitemap. Verify local links and responsive screenshots.
+
+## Phase 6 · Enquiries and consultation requests
+- Audit Neon's bilingual form, validation and Taipei schedule. Integrate a separate private store and owner workflow. Test delivery, time zones, consent, retries, failures, expiry and offline workbench compatibility with synthetic data.
+- Run the site and ride regressions, document deployment dependencies and register both commits for review. No production changes.
