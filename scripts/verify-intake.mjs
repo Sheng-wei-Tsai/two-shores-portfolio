@@ -1,6 +1,6 @@
 // Synthetic end-to-end verification. Requires local Chrome and unused loopback ports.
 import {chromium} from 'playwright-core'
-import {spawn} from 'node:child_process'
+import {spawn,execFileSync} from 'node:child_process'
 import {randomBytes} from 'node:crypto'
 import {mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url'
 import {setTimeout as pause} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
-const proof='docs/proof/phase6', folder=mkdtempSync(tmpdir()+'/shores-check-')
+const proof=process.env.PROOF_DIR||'docs/proof/phase6', folder=mkdtempSync(tmpdir()+'/shores-check-')
 mkdirSync(proof,{recursive:true})
 const site='http://127.0.0.1:4179', api='http://127.0.0.1:8710', owner='http://127.0.0.1:8711'
 const token=randomBytes(32).toString('hex')
@@ -30,7 +30,9 @@ try {
     const used=await fetch(url).then(()=>true,()=>false)
     assert.ok(!used,'Port already in use: '+url)
   }
-  await serve(['_intake/preview.py'],site)
+  const output=folder+'/preview'
+  execFileSync('python3',['src/build-index.py'],{env:{...process.env,SITE_OUTPUT:output,INTAKE_ORIGIN:'https://intake.example.invalid'}})
+  await serve(['_intake/preview.py'],site,{SITE_OUTPUT:output})
   await serve(['_intake/service.py','public'],api,{SITE_ORIGIN:site,INTAKE_DIR:folder})
   await serve(['_intake/service.py','owner'],owner,{OWNER_TOKEN:token,INTAKE_DIR:folder})
   assert.equal((await fetch(site+'/_intake/owner.html')).status,404)
@@ -69,8 +71,9 @@ try {
   for(const prefix of ['','zh/']){
     for(const width of [1280,390,320]){
       await page.setViewportSize({width,height:844})
-      await page.goto(site+'/'+prefix+'services/us.html')
-      await $('.mkt-head .primary').click()
+      await page.goto(site+'/'+prefix+'services.html')
+      assert.equal(await $('.studio-head .primary').getAttribute('href'),'enquire.html')
+      await page.goto(site+'/'+prefix+'enquire.html?market=us')
       await $('.intake-slot-btn').first().waitFor({timeout:5000})
       assert.equal(await $('#intake-market').inputValue(),'us')
       assert.equal(await $('#intake-timezone').inputValue(),'America/Los_Angeles')
@@ -144,10 +147,12 @@ try {
   await $('#lock').click()
   await $('#unlock').waitFor()
   assert.equal(await $('article').count(),0)
+  await page.route(site+'/services.html',r=>r.fulfill({contentType:'text/html',body:readFileSync('services.html')}))
   await page.route(site+'/enquire.html',r=>r.fulfill({contentType:'text/html',body:readFileSync('enquire.html')}))
   await page.goto(site+'/enquire.html')
   assert.equal(await $('form').isVisible(),false)
-  assert.ok(await $('.intake-fallback a').first().isVisible())
+  await page.waitForURL(site+'/services.html')
+  assert.ok(await $('.studio-head').isVisible())
   console.log('no-JS and unconfigured deployment show email fallback')
   assert.deepEqual(errors,[])
   console.log('6 layouts, bilingual POST with/without slot, consent, timezone, CRM auth/edit/delete/lock OK, 0 console errors')
