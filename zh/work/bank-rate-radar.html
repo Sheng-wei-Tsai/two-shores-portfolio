@@ -17,5 +17,6 @@
 <section data-reveal><h2>我做了什麼</h2><div><ol><li>每天讀取 CDR 名冊上全部 115 家銀行（約 22,700 筆利率），處理版本協商、分頁、重試，而且每家銀行互不影響。</li><li>正規化程式會分類貸款成數和存款餘額級距、分開排名存款與貸款利率、略過不可能的利率，每種情況都用存下來的真實銀行回應測試。</li><li>FastAPI 服務：依貸款類型和成數找最低利率、本週利率變動（基點）、單一利率的歷史，加上不用框架的網頁。</li><li>45 個測試，CI 在 SQLite 和 Postgres 上各跑一次。</li></ol></div></section>
 <section data-reveal><h2>關鍵決定</h2><div><ul><li>只存變動，不存快照：利率有變才寫一筆歷史。</li><li>用 S3 裡的一個 SQLite 檔取代資料庫伺服器，因為一天只有一次寫入。不需要 RDS、NAT gateway 或負載平衡器；API 是免費的 Lambda function URL。</li><li>只讀到一部分時絕不下架利率；一家銀行失敗不會影響其他銀行。</li></ul></div></section>
 <section data-reveal><h2>技術</h2><div><ul class="chips"><li>Python</li><li>FastAPI</li><li>SQLite and Postgres</li><li>AWS Lambda</li><li>S3</li><li>CloudFormation</li></ul></div></section></div>
+<p class="actions"><a class="btn primary" href="../index.html#services">想做類似的專案？查看服務 →</a></p>
 <nav class="pager" aria-label="精選作品"><a href="rebuild_motor_studio_ecommerce.html"><small>← 上一個</small>Haofada Motor Studio</a><a href="learnforge.html"><small>下一個 →</small>LearnForge</a></nav></article></main>
 <footer class="foot"><span>由 Henry Tsai 設計與製作。</span><span>© 2026</span></footer></body></html>
