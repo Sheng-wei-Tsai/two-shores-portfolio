@@ -65,3 +65,17 @@ test('each market has a unique bilingual landing page with canonical links and v
   assert.equal(titles.size,6)
   assert.equal(descriptions.size,6)
 })
+
+test('regional CTAs reach a localised POST form with no owner or leaderboard connection',()=>{
+  for(const prefix of ['','zh/']){
+    const html=readFileSync(prefix+'enquire.html','utf8')
+    assert.match(html,/<form [^>]*hidden method="post"/)
+    assert.ok(html.includes("form-action 'none'"))
+    assert.match(html,/name="consent" type="checkbox" required/)
+    assert.doesNotMatch(html,/OWNER_TOKEN|Authorization|\/api\/times|localStorage|sessionStorage|inbox\.sqlite/)
+    for(const code of ['tw','au','us']){
+      const market=readFileSync(prefix+'services/'+code+'.html','utf8')
+      assert.equal(market.split('href="../enquire.html?market='+code+'"').length,6)
+    }
+  }
+})

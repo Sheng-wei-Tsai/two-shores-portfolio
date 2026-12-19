@@ -143,7 +143,7 @@ def _render_body(
     code = market["code"]
     ui = _UI[lang]
     asset_prefix = "../" * path.count("/")
-    enquire_href = f"mailto:{email}"
+    enquire_href = f"../enquire.html?market={code}"
     switch_items = "\n".join(
         (
             f'    <a href="{_esc(target)}.html" aria-current="page">{_esc(label)}</a>'
