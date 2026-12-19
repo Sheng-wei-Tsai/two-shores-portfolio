@@ -44,6 +44,10 @@ def page(lang, path, title, description, body, home=False):
 def shot(p, base, lang, eager=False):
     alt = p.get('alt', {}).get(lang) or (f'{p["title"]} 的首頁截圖' if lang == 'zh' else f'Screenshot of the {p["title"]} home page')
     src = f'{base}assets/work/{e(p["image"])}'
+    if p.get('secondary'):
+        other = '拉花互動示範' if lang == 'zh' else 'Latte art simulator'
+        return (f'<figure class="frame pair"><img src="{src}" alt="{e(alt)}" loading="lazy">'
+                f'<img src="{base}assets/work/{e(p["secondary"])}" alt="{other}" loading="lazy"></figure>')
     if eager and p.get('video'):
         label = 'NeoQuest 操作示範' if lang == 'zh' else 'NeoQuest walkthrough'
         inner = f'<video controls playsinline preload="none" style="display:block;width:100%" poster="{src}" aria-label="{label}" src="{base}assets/work/{e(p["video"])}"></video>'

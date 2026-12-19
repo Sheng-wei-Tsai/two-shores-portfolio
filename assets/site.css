@@ -156,3 +156,6 @@ section{padding:clamp(64px,10vw,128px) 0 0}
  .pager{grid-template-columns:1fr}.pager a:last-child{text-align:left}
  .foot{flex-direction:column}
 }
+
+.frame.pair{display:flex;justify-content:center;gap:4%;aspect-ratio:16/10;background:#362419;padding:2%}
+.frame.pair img{height:100%;width:auto;aspect-ratio:440/865;border-radius:5%}

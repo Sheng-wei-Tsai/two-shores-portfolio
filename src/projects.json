@@ -505,5 +505,93 @@
     "id": "webflyx",
     "title": "webflyx",
     "repository": "https://github.com/Sheng-wei-Tsai/webflyx"
+  },
+  {
+    "id": "business-card-generator",
+    "title": "Business Card Generator",
+    "repository": "https://github.com/Sheng-wei-Tsai/business-card-generator",
+    "featured": 9,
+    "image": "business-card-generator.jpg",
+    "alt": {
+      "en": "Digital identity · Card editor",
+      "zh": "數位識別 · 名片編輯器"
+    },
+    "case_stack": "Next.js · TypeScript · QR · vCard",
+    "links": {
+      "live": "https://business-card-generator-lemon.vercel.app",
+      "source": "https://github.com/Sheng-wei-Tsai/business-card-generator"
+    },
+    "case": {
+      "en": {
+        "kicker": "Digital identity · Card editor",
+        "outcome": "Design a digital business card, then share a QR code or save the contact directly to a phone.",
+        "problem": "After a meeting, copying a name, role and email from a photo creates needless work. Could one set of details support several ways to share?",
+        "built": [
+          "Preview a contact in 16 visual styles, grouped into four collections.",
+          "Switch to the QR side, export an image or download a contact file."
+        ],
+        "decisions": [
+          "Keep the contact in the browser so a visitor can try the editor without signing up.",
+          "A shared link encodes contact details. Use only information intended for recipients. The preview uses fictional data."
+        ]
+      },
+      "zh": {
+        "kicker": "數位識別 · 名片編輯器",
+        "outcome": "填寫一次聯絡資料，切換 16 種名片風格，再讓對方掃 QR 碼或直接存進手機通訊錄。",
+        "problem": "交換紙本名片後，客戶往往得照著照片重打姓名、職稱與信箱。如何讓同一份資料適用於不同分享情境？",
+        "built": [
+          "將四組共 16 種設計接到同一個即時預覽。",
+          "翻到 QR 碼、匯出圖片或下載通訊錄檔案。"
+        ],
+        "decisions": [
+          "直接在瀏覽器編輯，試用時無須註冊。",
+          "分享連結包含可還原的聯絡資訊，只填想分享的欄位。畫面使用虛構資料。"
+        ]
+      }
+    }
+  },
+  {
+    "id": "coffee-encyclopedia",
+    "title": "Coffee Encyclopedia",
+    "repository": "https://github.com/Sheng-wei-Tsai/coffee-encyclopedia",
+    "featured": 10,
+    "image": "coffee-encyclopedia.jpg",
+    "alt": {
+      "en": "Interactive learning · Mobile prototype",
+      "zh": "互動學習 · 行動版原型"
+    },
+    "case_stack": "React Native · Expo · Skia",
+    "links": {
+      "source": "https://github.com/Sheng-wei-Tsai/coffee-encyclopedia"
+    },
+    "case": {
+      "en": {
+        "kicker": "Interactive learning · Mobile prototype",
+        "outcome": "Trace coffee’s journey on a map, then practise pouring milk with a fingertip.",
+        "problem": "A timeline describes a route. A recipe describes a motion. Both are easier to explore when the learner can control the pace.",
+        "built": [
+          "Play or scrub a route from Kaffa through Mocha to Istanbul.",
+          "Adjust pitcher height and flow, then drag over the cup to draw in the foam."
+        ],
+        "decisions": [
+          "Use a time slider to connect a place with a bilingual note.",
+          "The web prototype demonstrates interaction. Historical notes are drafts and the simulation is for illustration."
+        ]
+      },
+      "zh": {
+        "kicker": "互動學習 · 行動版原型",
+        "outcome": "沿著時間軸看咖啡如何從衣索比亞傳到伊斯坦堡，再用手指試著拉一杯花。",
+        "problem": "讀者可以從文字理解地名與年代，卻不易想像路線。沖煮教學也有類似困難，文字很難表現動作。",
+        "built": [
+          "讓讀者播放或拖曳時間軸，沿地圖探索 Kaffa、Mocha 與伊斯坦堡。",
+          "調整奶缸高度與流量，在杯面拖曳形成奶泡圖案。"
+        ],
+        "decisions": [
+          "將地點與雙語說明放在同一畫面，讓讀者自行控制速度。",
+          "這是網頁版互動原型。史料仍待考證，拉花模擬用來展示操作。"
+        ]
+      }
+    },
+    "secondary": "latte.jpg"
   }
 ]
