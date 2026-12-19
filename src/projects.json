@@ -122,13 +122,12 @@
     "x": 31,
     "stop": "Milk bar",
     "featured": 8,
-    "image": null,
     "links": {
       "source": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
       "evidence": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua"
     },
     "case_stack": "Lua · Neovim · plenary.nvim tests",
-    "snippet": "terminal",
+    "image": "neoquest.nvim.png", "video": "neoquest.mp4", "alt": {"zh": "NeoQuest 的 Vim 任務與章節進度", "en": "NeoQuest Vim missions and chapter progress"},
     "case": {
       "en": {
         "kicker": "Developer tools · Neovim plugin",
@@ -442,12 +441,11 @@
     "title": "OzExplore",
     "repository": "https://github.com/Sheng-wei-Tsai/ozexplore",
     "featured": 6,
-    "image": null,
     "links": {
       "source": "https://github.com/Sheng-wei-Tsai/ozexplore"
     },
     "case_stack": "Go · PostGIS · Vector tiles · Docker",
-    "snippet": "map",
+    "image": "ozexplore.png", "alt": {"zh": "OzExplore 昆士蘭銅礦分布與 Ernest Henry 礦場資訊", "en": "OzExplore copper deposits in Queensland and Ernest Henry mine details"},
     "case": {
       "en": {
         "kicker": "Geospatial · Go API, backend milestone 1",
