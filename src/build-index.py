@@ -3,6 +3,7 @@ featured project, in English (/) and Traditional Chinese (/zh/). Every page is p
 fully without JavaScript; assets/site.js and assets/hero.js only add motion and the 3D hero."""
 import json
 from services import render_services, redirect
+import anonymous
 import os
 import sys
 from html import escape
@@ -97,6 +98,25 @@ def collection(lang, base):
             f'<figcaption>{label}</figcaption></figure><div class="collections">{"".join(result)}</div>')
 
 
+def recent(lang):
+    rows = json.loads((root / 'src/recent.json').read_text())
+    if not rows:
+        return ''
+    cards = []
+    for p in rows:
+        name = e(p['name'])
+        meta = ' · '.join(filter(None, [e(p['created']), e(p['language'])]))
+        desc = f"<p>{e(p['description'])}</p>" if p['description'] else ''
+        cards.append(f'<li><a href="https://github.com/Sheng-wei-Tsai/{name}">'
+                     f'<span class="kick">{meta}</span><h4>{name} ↗</h4>{desc}</a></li>')
+    title = '最新專案' if lang == 'zh' else 'Latest projects'
+    more = ''
+    if len(cards) > 6:
+        label = '更多專案' if lang == 'zh' else 'More projects'
+        more = f'<details><summary>{label}</summary><ul>{"".join(cards[6:])}</ul></details>'
+    return f'<div class="recent"><h3>{title}</h3><ul>{"".join(cards[:6])}</ul>{more}</div>'
+
+
 def home(lang):
     c = site[lang]
     path = 'zh/index.html' if lang == 'zh' else 'index.html'
@@ -116,6 +136,7 @@ def home(lang):
 <p class="actions"><a class="btn primary" href="services.html">{'開放接案 · 查看服務' if lang == 'zh' else 'Available for projects'} →</a><a class="btn" href="{base}ride.html">{e(c['ride'])} <b aria-hidden="true">→</b></a><a class="btn" href="#work">{e(c['see'])} <b aria-hidden="true">↓</b></a></p></div>
 <figure class="stage" id="hero"><img src="{base}assets/hero.jpg" alt="{'Henry 騎著機車，在發光的台灣輪廓上' if lang == 'zh' else 'Henry on his motorbike, riding along a glowing outline of Taiwan'}" width="900" height="900" fetchpriority="high"><figcaption>{e(c['drag'])}</figcaption></figure></section>
 <section id="work" class="work"><div class="head"><h2>{e(c['work'])}</h2><p>{e(c['workNote'])}</p></div><div class="grid">{''.join(cards)}</div>
+{recent(lang)}{anonymous.render(lang)}
 <details class="archive"><summary>{e(c['more'])}</summary>{more}</details></section>
 <section id="about" class="about" data-reveal><h2>{e(c['about'])}</h2><div class="text">{about}</div>
 <div class="skills"><h3>{e(c['skills'])}</h3><ul>{skills}</ul></div></section>
