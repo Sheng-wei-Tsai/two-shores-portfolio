@@ -18,7 +18,7 @@ test('featured media exists and is rendered in both languages', () => {
   }
 })
 
-test('both languages expose all public studies once and regional enquiry drafts', () => {
+test('both languages expose all public studies once and one services tab', () => {
   const projects = JSON.parse(readFileSync('src/projects.json','utf8'))
   for (const base of ['', 'zh/']) {
     const home = readFileSync(base+'index.html','utf8')
@@ -29,53 +29,43 @@ test('both languages expose all public studies once and regional enquiry drafts'
       assert.ok(statSync('assets/work/'+p.secondary).size>0)
       assert.ok(home.includes('assets/work/'+p.secondary))
     }
-    for (const market of ['TW','AU','US']) {
-      const drafts = [...home.matchAll(/href="(mailto:[^"]+\?subject=[^"]+)"/g)]
-        .map(m => new URL(m[1].replaceAll('&amp;','&')).searchParams)
-        .filter(params => params.get('subject').startsWith('['+market+']'))
-      assert.equal(drafts.length,3)
-      assert.ok(drafts.every(params => params.get('body').split('\n').length===6))
+    assert.equal(home.match(/class="services-tab"/g)?.length,1)
+    assert.doesNotMatch(home,/name="region"|market=|services\/(au|tw|us)/)
+  }
+})
+
+test('services page contains offers, real work, language switch and direct contact',()=>{
+  const map=readFileSync('sitemap.xml','utf8')
+  assert.doesNotMatch(map,/services\/(au|tw|us)/)
+  for (const base of ['', 'zh/']) {
+    const html=readFileSync(base+'services.html','utf8')
+    const canonical='https://byhenrytsai.com/'+base+'services.html'
+    assert.ok(map.includes(canonical))
+    assert.ok(html.includes('rel="canonical" href="'+canonical+'"'))
+    assert.equal(html.match(/<h1>/g)?.length,1)
+    assert.equal(html.match(/class="offer"/g)?.length,3)
+    assert.match(html,/class="services-tab"[^>]+aria-current="page"/)
+    assert.equal(JSON.parse(html.match(/type="application\/ld\+json">(.*?)<\/script>/)[1]).serviceType.length,3)
+    assert.ok(html.includes('hreflang="en"') && html.includes('hreflang="zh-Hant"'))
+    assert.doesNotMatch(html,/market=|OWNER_TOKEN|inbox.sqlite|A\$|US\$|NT\$/)
+    if (!process.env.INTAKE_ORIGIN) {
+      const href=html.match(/class="btn primary" href="([^"]+)"/)[1]
+      const email=new URL(href.replaceAll('&amp;','&'))
+      assert.equal(email.protocol,'mailto:')
+      assert.ok(email.searchParams.get('body').length>20)
     }
   }
 })
 
-test('each market has a unique bilingual landing page with canonical links and valid structured data', () => {
-  const origin='https://byhenrytsai.com/'
-  const sitemap=readFileSync('sitemap.xml','utf8')
-  const titles=new Set(), descriptions=new Set()
-  for (const prefix of ['', 'zh/']) {
-    const home=readFileSync(prefix+'index.html','utf8')
-    for(const [region,price] of Object.entries({tw:'28,000',au:'1,200',us:'1,400'})){
-      const path='services/'+region+'.html'
-      const html=readFileSync(prefix+path,'utf8')
-      assert.ok(home.includes('href="'+path+'"'))
-      assert.ok(sitemap.includes('<loc>'+origin+prefix+path+'</loc>'))
-      assert.ok(html.includes('rel="canonical" href="'+origin+prefix+path+'"'))
-      for(const [lang,dir] of [['en',''],['zh-Hant','zh/']])
-        assert.ok(html.includes('hreflang="'+lang+'" href="'+origin+dir+path+'"'))
-      assert.equal(html.match(/<h1\b/g)?.length,1)
-      titles.add(html.match(/<title>(.*?)<\/title>/)[1])
-      descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
-      assert.ok(html.includes(price))
-      assert.equal(html.match(/href="\.\.\/work\//g)?.length,2)
-      const data=JSON.parse(html.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
-      assert.equal(data['@graph'][0]['@type'],'Service')
-    }
-  }
-  assert.equal(titles.size,6)
-  assert.equal(descriptions.size,6)
-})
-
-test('regional CTAs reach a localised POST form with no owner or leaderboard connection',()=>{
-  for(const prefix of ['','zh/']){
-    const html=readFileSync(prefix+'enquire.html','utf8')
-    assert.match(html,/<form [^>]*hidden method="post"/)
-    assert.ok(html.includes("form-action 'none'"))
-    assert.match(html,/name="consent" type="checkbox" required/)
-    assert.doesNotMatch(html,/OWNER_TOKEN|Authorization|\/api\/times|localStorage|sessionStorage|inbox\.sqlite/)
-    for(const code of ['tw','au','us']){
-      const market=readFileSync(prefix+'services/'+code+'.html','utf8')
-      assert.equal(market.split('href="../enquire.html?market='+code+'"').length,6)
+test('legacy routes redirect to the matching language with no market query',()=>{
+  for (const base of ['', 'zh/']) {
+    const routes=['services/tw.html','services/au.html','services/us.html']
+    if(!process.env.INTAKE_ORIGIN) routes.push('enquire.html')
+    for(const path of routes){
+      const html=readFileSync(base+path,'utf8')
+      const link=html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)[1]
+      assert.equal(new URL(link,'https://byhenrytsai.com/'+base+path).pathname,'/'+base+'services.html')
+      assert.doesNotMatch(html,/market=|<form/)
     }
   }
 })

@@ -1,11 +1,11 @@
 // Run after build. Only loopback requests are permitted, including in the ride.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync, readFileSync} from 'node:fs'
+import {mkdirSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 
-const proof=process.env.PROOF_DIR||'docs/proof/phase5'
+const proof=process.env.PROOF_DIR||'docs/proof/services'
 mkdirSync(proof,{recursive:true})
 const server=spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1'],{stdio:['ignore','pipe','ignore']})
 const base='http://127.0.0.1:'+String((await once(server.stdout,'data'))[0]).match(/port (\d+)/)[1]
@@ -19,25 +19,31 @@ try {
   await page.route('**/*', r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
   const links=new Set()
   for(const prefix of ['', 'zh/']){
-    for(const market of ['tw','au','us']){
-      const path=prefix+'services/'+market+'.html'
-      const url=base+'/'+path
-      assert.equal(await (await page.request.get(url)).text(),readFileSync(path,'utf8'))
-      for(const width of [1280,390,320]){
-        await page.setViewportSize({width,height:844})
-        await page.goto(url)
-        await page.evaluate(()=>Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()})))
-        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,path)
-        for(const link of await page.locator('a').evaluateAll(as=>as.map(a=>a.href)))
-          if(link.startsWith(base+'/')) links.add(link)
-        if(width!==320) await page.screenshot({path:proof+'/'+(prefix?'zh':'en')+'-'+market+width+'.png',fullPage:true})
-      }
-      await page.click('a.lang')
-      assert.equal(new URL(page.url()).pathname,(prefix?'/':'/zh/')+'services/'+market+'.html')
+    const path=prefix+'services.html'
+    await page.setViewportSize({width:320,height:844})
+    await page.goto(base+'/'+prefix+'index.html')
+    assert.ok(await page.locator('.services-tab').isVisible())
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320,'home '+prefix)
+    await page.click('.services-tab')
+    assert.equal(new URL(page.url()).pathname,'/'+path)
+    for(const width of [1280,390,320]){
+      await page.setViewportSize({width,height:844})
+      await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())))
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,path)
+      for(const link of await page.locator('a').evaluateAll(as=>as.map(a=>a.href)))
+        if(link.startsWith(base+'/')) links.add(link)
+      if(width!==320)await page.screenshot({path:proof+'/'+(prefix?'zh':'en')+width+'.png',fullPage:true})
+    }
+    await page.click('a.lang')
+    assert.equal(new URL(page.url()).pathname,(prefix?'/':'/zh/')+'services.html')
+    for (const old of ['services/au.html','services/tw.html','services/us.html','enquire.html']){
+      if(old==='enquire.html'&&process.env.INTAKE_ORIGIN)continue
+      await page.goto(base+'/'+prefix+old+'?market=us')
+      await page.waitForURL(base+'/'+path)
     }
   }
   for(const link of links) assert.ok((await page.request.get(link)).ok(),link)
-  console.log('18 layouts, 6 language switches, '+links.size+' local links')
+  console.log('6 layouts, 2 language switches, '+links.size+' local links')
   await page.setViewportSize({width:1024,height:700})
   await page.route(base+'/api/leaderboard**',r=>r.fulfill({json:{top:[],country:'XX'}}))
   await page.goto(base+'/ride.html?debug&api=')
