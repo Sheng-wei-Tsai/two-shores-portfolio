@@ -63,6 +63,57 @@ def chips(stack):
     return '<ul class="chips">' + ''.join(f'<li>{e(s.strip())}</li>' for s in stack.split('·')) + '</ul>'
 
 
+def collection(lang, base):
+    zh = lang == 'zh'
+    groups = [
+        ('商務與內容工具', 'Business & publishing', ['AI-powered-application-tracking-system','lunchbox','bookthing_jetbrain','personal_blog_with_markdown','obsidian-blogs','todos']),
+        ('介面、行動與遊戲', 'Interfaces, mobile & games', ['agentic-frontend-dev-with-codex','mobile_movie_app','filmpire_henry','my-irv6-project','citr-v9-project','python-asteroids-game']),
+        ('AI 與開發工具', 'AI & developer tools', ['henryClaw','learn-ai-coding-starter','build-an-ai-agent-in-python','practical-prompt-engineering-code-exercise','my-zmk-config-sofle']),
+        ('程式基礎與課程練習', 'Foundations & coursework', ['bookbot','build-static-site-generator','frontendmasters_c-_basics','webflyx'])]
+    by_id = {p['id']: p for p in archive}
+    grouped = {i for _, _, ids in groups for i in ids}
+    if set(by_id) - grouped:
+        groups.append(('其他練習', 'Other studies', sorted(set(by_id) - grouped)))
+    result = []
+    for tw, en, ids in groups:
+        items = ''.join(f'<li><a href="{e(by_id[i]["repository"])}">{e(by_id[i]["title"])}</a></li>' for i in ids if i in by_id)
+        result.append(f'<div><h3>{tw if zh else en}</h3><ul>{items}</ul></div>')
+    label = '分析儀表板練習 · 示範數據' if zh else 'Analytics interface study · Sample data'
+    return (f'<figure class="study"><img loading="lazy" src="{base}assets/work/insights.jpg" alt="{label}">'
+            f'<figcaption>{label}</figcaption></figure><div class="collections">{"".join(result)}</div>')
+
+
+def services(lang):
+    from urllib.parse import quote
+    def tr(en, zh):
+        return zh if lang == 'zh' else en
+    plans = [
+        ('Landing page','開店單頁','Up to six sections, phone and map links, one revision round.','最多六個區塊、電話和地圖連結，一輪修改。'),
+        ('Enquiry website','商家詢價官網','Five pages, one enquiry form, booking link, click tracking, two revision rounds and handover.','五頁官網、一份詢價表、既有預約連結、點擊追蹤、兩輪修改與交接。'),
+        ('Monthly care','每月維護','Form checks, a traffic summary and two hours of content changes each month.','每月檢查表單、整理流量摘要，含兩小時內容修改。')]
+    sections = []
+    for market, label, money, prices in [
+        ('TW',tr('Taiwan','台灣'),'NT$',('28,000','58,000','3,800')),
+        ('AU',tr('Australia','澳洲'),'A$',('1,200','2,900','249')),
+        ('US',tr('United States','美國'),'US$',('1,400','2,900','299'))]:
+        rows = []
+        for (en,zh,desc,detail), amount in zip(plans,prices):
+            name = tr(en,zh)
+            subject = quote(f'[{market}] {name}')
+            prompts = tr('Business and website / City and time zone / What should a visitor do? / Current booking tool / Budget range / Target launch',
+                         '商家與網址 / 城市與時區 / 希望顧客完成的動作 / 目前的預約工具 / 預算範圍 / 預計上線日期')
+            body = quote('\n'.join(q + ' — ' for q in prompts.split(' / ')))
+            url = f'mailto:{site["email"]}?subject={subject}&amp;body={body}'
+            fee = money + amount + (tr('/mo','／月') if en == 'Monthly care' else '')
+            rows.append(f'<div><h3>{name}</h3><strong>{fee}</strong><p>{tr(desc,detail)}</p><a href="{url}">{tr("Email about this service","來信詢價")} ↗</a></div>')
+        opened = ' open' if market == tr('AU','TW') else ''
+        sections.append(f'<details name="region"{opened}><summary>{label} · {money}</summary><div class="plans">{"".join(rows)}</div></details>')
+    return f"""<section class="services" id="services">
+<div class="head"><h2>{tr("Work with me","委託與服務")}</h2><p>{tr("Select your market for starting prices. Remote work in English and Mandarin.","選擇地區查看起價。提供中英文遠端合作。")}</p></div>
+{''.join(sections)}
+<p>{tr("One language, with copy and images supplied by you. Hosting, subscriptions and applicable taxes are itemised separately. I quote custom scheduling, inventory and AI workflows after a process review.","以上為單語方案，文圖由你提供。主機、平台與適用稅費另列。客製排程、庫存或 AI 自動化會先確認流程，再單獨估價。")}</p></section>"""
+
+
 def home(lang):
     c = site[lang]
     path = 'zh/index.html' if lang == 'zh' else 'index.html'
@@ -74,15 +125,16 @@ def home(lang):
         cards.append(f'''<article class="card" id="{e(p['id'])}" data-reveal><a href="{base}{w}{e(p['id'])}.html" aria-label="{e(p['title'])}: {e(c['read'])}">
 {shot(p, base, lang)}<div class="meta"><span class="num">{i + 1:02d}</span><span class="kick">{e(k['kicker'])}</span></div>
 <h3>{e(p['title'])}</h3><p>{e(k['outcome'])}</p>{chips(p['case_stack'])}<span class="more">{e(c['read'])} <b aria-hidden="true">→</b></span></a></article>''')
-    more = ''.join(f'<li><a href="{e(p["repository"])}">{e(p["title"])}</a></li>' for p in archive)
+    more = collection(lang, base)
     skills = ''.join(f'<li>{e(s)}</li>' for s in site['skills'])
     about = ''.join(f'<p>{e(t)}</p>' for t in c['aboutText'])
     body = f'''<section class="hero"><div class="copy"><p class="eyebrow"><span>Taipei</span><b aria-hidden="true">→</b><span>Brisbane</span></p>
 <h1>{e(c['headline'])}</h1><p class="role">Henry Tsai · {e(c['role'])}</p><p class="lead">{e(c['intro'])}</p>
-<p class="actions"><a class="btn primary" href="{base}ride.html">{e(c['ride'])} <b aria-hidden="true">→</b></a><a class="btn" href="#work">{e(c['see'])} <b aria-hidden="true">↓</b></a></p></div>
+<p class="actions"><a class="btn primary" href="#services">{'服務與報價' if lang == 'zh' else 'Services & pricing'} →</a><a class="btn" href="{base}ride.html">{e(c['ride'])} <b aria-hidden="true">→</b></a><a class="btn" href="#work">{e(c['see'])} <b aria-hidden="true">↓</b></a></p></div>
 <figure class="stage" id="hero"><img src="{base}assets/hero.jpg" alt="{'Henry 騎著機車，在發光的台灣輪廓上' if lang == 'zh' else 'Henry on his motorbike, riding along a glowing outline of Taiwan'}" width="900" height="900" fetchpriority="high"><figcaption>{e(c['drag'])}</figcaption></figure></section>
+{services(lang)}
 <section id="work" class="work"><div class="head"><h2>{e(c['work'])}</h2><p>{e(c['workNote'])}</p></div><div class="grid">{''.join(cards)}</div>
-<details class="archive"><summary>{e(c['more'])}</summary><ul>{more}</ul></details></section>
+<details class="archive"><summary>{e(c['more'])}</summary>{more}</details></section>
 <section id="about" class="about" data-reveal><h2>{e(c['about'])}</h2><div class="text">{about}</div>
 <div class="skills"><h3>{e(c['skills'])}</h3><ul>{skills}</ul></div></section>
 <section id="contact" class="contact" data-reveal><h2>{e(c['contact'])}</h2><p>{e(c['contactText'])}</p>
@@ -107,6 +159,7 @@ def case(lang, i):
 <section data-reveal><h2>{e(c['built'])}</h2><div><ol>{li(k['built'])}</ol></div></section>
 <section data-reveal><h2>{e(c['decisions'])}</h2><div><ul>{li(k['decisions'])}</ul></div></section>
 <section data-reveal><h2>{e(c['stack'])}</h2><div>{chips(p['case_stack'])}</div></section></div>
+<p class="actions"><a class="btn primary" href="../index.html#services">{'想做類似的專案？查看服務' if lang == 'zh' else 'Plan a similar project'} →</a></p>
 <nav class="pager" aria-label="{e(c['work'])}"><a href="{e(prev['id'])}.html"><small>← {e(c['prev'])}</small>{e(prev['title'])}</a><a href="{e(nxt['id'])}.html"><small>{e(c['next'])} →</small>{e(nxt['title'])}</a></nav></article>'''
     return path, page(lang, path, f"{p['title']} · Henry Tsai", k['outcome'], body)
 
