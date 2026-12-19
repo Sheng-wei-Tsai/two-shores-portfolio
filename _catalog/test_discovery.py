@@ -54,3 +54,28 @@ class Catalog(unittest.TestCase):
             self.assertIn('Booking',svg)
             for raw in ['client-xyz','someone@','secret-id','github.com','href=','<script']:
                 self.assertNotIn(raw,svg)
+
+    def test_anonymous_boundary(self):
+        import private_preview
+        sys.path.insert(0,str(Path('src').resolve()))
+        import anonymous
+        from unittest.mock import patch
+        import base64
+        self.assertEqual([f[1:3] for f in private_preview.FLOWS[:-1]],
+                         [f[:2] for f in anonymous.FLOWS])
+        item=dict(visibility='PRIVATE',owner={'login':OWNER},id='secret-id',name='client-xyz-booking',
+                  description='someone@example.org',isArchived=False,isFork=False,isEmpty=False)
+        codes=private_preview.categories([item,item,dict(item,name='unmatched'),dict(item,name='ai',isFork=True)])
+        self.assertEqual(codes,[0])
+        with patch('subprocess.check_output',return_value=base64.b64encode(b'[]')),patch('subprocess.run') as run:
+            private_preview.publish(codes)
+            self.assertEqual(run.call_args.args[0][-1],'categories=[0]')
+        for value in [['secret'],[0,0],[0,10],[-1],[1,0],[False],{'client':1}]:
+            with self.assertRaises(ValueError):
+                anonymous.validate(value)
+        with patch.object(Path,'read_text',return_value=json.dumps(list(range(10)))):
+            for lang in ['zh','en']:
+                html=anonymous.render(lang)
+                self.assertEqual(html.count('<svg'),10)
+                for raw in ['href=', 'src=', 'github.com', 'client-xyz', 'secret-id','someone@','<script']:
+                    self.assertNotIn(raw,html)

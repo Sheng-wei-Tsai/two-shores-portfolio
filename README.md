@@ -174,3 +174,10 @@ Use `python3 -m unittest discover -s _catalog` for the catalog regression tests.
 The separate Mac job runs `_catalog/private_preview.py` outside the website.
 Its HTML index and inventory are private. Never publish that folder.
 The SVGs are templates based on metadata, not product screenshots.
+
+The Mac LaunchAgent passes `--publish` to its local copy of the preview script.
+Only changes in the set of recognized workflow categories trigger a GitHub
+workflow dispatch. The payload contains sorted fixed category numbers only.
+The public build renders illustrative SVGs from a fixed bilingual vocabulary.
+Matching projects share a diagram. Unknown projects stay local. A Mac with
+a signed-in gh session is needed for this scan, not for public discovery.
