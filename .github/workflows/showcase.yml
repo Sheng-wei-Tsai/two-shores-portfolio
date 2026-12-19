@@ -4,6 +4,11 @@ on:
     # Monday and Thursday, 08:37 Taipei / 10:37 Brisbane
     - cron: '37 0 * * 1,4'
   workflow_dispatch:
+    inputs:
+      categories:
+        description: Optional sorted list of anonymous workflow category numbers
+        type: string
+        required: false
 
 concurrency: showcase-screenshots
 permissions:
@@ -33,21 +38,32 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: npm run boards
+      - name: Discover new public repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/discover.py
+      - name: Validate anonymous categories
+        if: inputs.categories != ''
+        env:
+          FLOW_CODES: ${{ inputs.categories }}
+        run: python3 src/anonymous.py
+      - run: python3 src/build-index.py
+      - run: python3 -m unittest discover -s _catalog
       - run: npm test
-      - name: Publish changed images only
+      - name: Publish verified images and public listings
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git add -u -- 'assets/work/*.jpg' 'assets/boards/*.webp'
+          git add -u -- src/anonymous.json src/recent.json index.html zh/index.html 'assets/work/*.jpg' 'assets/boards/*.webp'
           if git diff --cached --quiet; then
-            echo "No visual changes" >> "$GITHUB_STEP_SUMMARY"
+            echo "No changes" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git diff --cached --name-only >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh public project screenshots"
+          git commit -m "Refresh public project screenshots and listings"
           gh auth setup-git
           git push origin HEAD:main
           # GITHUB_TOKEN pushes don't automatically start the branch-based Pages build.

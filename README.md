@@ -158,3 +158,26 @@ Minor pixel noise is ignored. A failed capture keeps that project's images and
 marks the run failed. Other passing updates can still publish after tests.
 Review the job summary for filenames. Disable the workflow and revert its image
 commit to roll back an incorrect capture.
+
+### New projects
+
+The Monday/Thursday workflow re-lists public owner projects created from
+2026-12-19 UTC. Empty repositories, forks, archived or disabled projects,
+duplicates and projects tagged `portfolio-hide` are excluded. The next scan
+removes automatically listed entries that are no longer eligible. Previous
+public Git history cannot be recalled. The curated collection remains manual.
+The latest list uses a public name, creation date, language and short description.
+A live URL never enrolls an unknown site into the screenshot job.
+
+Run `python3 scripts/discover.py` with gh signed in, then `npm run build`.
+Use `python3 -m unittest discover -s _catalog` for the catalog regression tests.
+The separate Mac job runs `_catalog/private_preview.py` outside the website.
+Its HTML index and inventory are private. Never publish that folder.
+The SVGs are templates based on metadata, not product screenshots.
+
+The Mac LaunchAgent passes `--publish` to its local copy of the preview script.
+Only changes in the set of recognized workflow categories trigger a GitHub
+workflow dispatch. The payload contains sorted fixed category numbers only.
+The public build renders illustrative SVGs from a fixed bilingual vocabulary.
+Matching projects share a diagram. Unknown projects stay local. A Mac with
+a signed-in gh session is needed for this scan, not for public discovery.
