@@ -141,3 +141,20 @@ GitHub Pages serves the `main` branch at https://byhenrytsai.com (`CNAME`). DNS 
 The leaderboard API runs on Vercel as the `two-shores-leaderboard` project (root directory `server`, Go preset) at https://api.byhenrytsai.com, a Porkbun CNAME to Vercel. Its Upstash Redis database (free plan) is connected through the Vercel Marketplace, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Production refuses to start without them. Pushes to `main` redeploy it; to deploy by hand, run `vercel deploy --prod` from the repository root.
 
 Three.js licensing is in `assets/THREE-LICENSE.txt`.
+
+### Public project screenshots
+
+The [showcase workflow](.github/workflows/showcase.yml) runs on Monday and Thursday
+at 00:37 UTC, or manually via Actions on main. It uses a fresh signed-out Chrome
+context per project. Only the reviewed sites in `scripts/showcase-policy.mjs`
+with a matching public URL in both JSON lists are eligible. Never add authenticated
+pages, personal photos, private dashboards or examples with real customer data.
+The business card example, Coffee Encyclopedia, NeoQuest and OzExplore remain curated.
+
+Run `DRY_RUN=1 npm run boards` to check without writing, or
+`npm run boards -- gradland` to refresh one cover and its scrolling 3D board.
+The same cover is used in the gallery, service examples and case studies.
+Minor pixel noise is ignored. A failed capture keeps that project's images and
+marks the run failed. Other passing updates can still publish after tests.
+Review the job summary for filenames. Disable the workflow and revert its image
+commit to roll back an incorrect capture.
