@@ -1,5 +1,11 @@
 [
   {
+    "name": "HengentOS",
+    "language": "Rust",
+    "description": "A local-first macOS command center for projects, system health and AI subscriptions. Built with Rust, Tauri and React. Try the interactive demo with sample data.",
+    "created": "2026-12-26"
+  },
+  {
     "name": "tseng-you-ren-photography",
     "language": "CSS",
     "description": "Minimalist monochrome photography portfolio for Tseng You Ren (曾佑任)",
