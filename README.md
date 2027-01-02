@@ -16,7 +16,6 @@ Each project has a case study on the site (`work/<id>.html`, and `zh/work/<id>.h
 | Bank Rate Radar | [work/bank-rate-radar.html](work/bank-rate-radar.html) |
 | LearnForge | [work/learnforge.html](work/learnforge.html) |
 | OzExplore | [work/ozexplore.html](work/ozexplore.html) |
-| Devfolio Advisor | [work/devfolio-advisor.html](work/devfolio-advisor.html) |
 | NeoQuest | [work/neoquest.nvim.html](work/neoquest.nvim.html) |
 
 Based in Brisbane, Australia. [Contact Henry](mailto:henrytsaiqut@gmail.com).
@@ -98,7 +97,7 @@ Then open http://127.0.0.1:4173/ride.html?api=http://127.0.0.1:3007. Tests: `cd 
 
 ## Edit and build
 
-- **Projects:** update `src/projects.json`. Entries with `featured` (1–8, the order on the home page) get a card and a case study from `case.en` and `case.zh`; `image` names a screenshot in `assets/work/`. Street stops (`stop`, `x`) are used by the ride. Site copy in both languages lives in `src/site.json`.
+- **Projects:** update `src/projects.json`. Entries with `featured` (1–9, the order on the home page) get a card and a case study from `case.en` and `case.zh`; `image` names a screenshot in `assets/work/`. Street stops (`stop`, `x`) are used by the ride. Site copy in both languages lives in `src/site.json`.
 - **World layout:** `src/world.json` holds both islands: the Taiwan outline (`land`), the central range (`spine`), areas kept flat (`flat`), the ring road (`track`), buildings, roads, the airports and the project squares (`pads`). The Blender scripts and the ride both read it.
 - **Build:** run `npm ci` once, then `npm run build`. `src/build-index.py` writes `index.html`, `zh/index.html` and every `work/` and `zh/work/` page, and esbuild bundles `src/ride.js`, `src/site.js` and `src/hero.js` into `assets/`. `src/void.js` (the dark floor and the drop) is shared by the ride's opening and the hero. Commit the generated files alongside their sources.
 

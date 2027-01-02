@@ -186,6 +186,13 @@ section{padding:clamp(64px,10vw,128px) 0 0}
 @media(max-width:950px){.studio-head,.studio-end{grid-template-columns:1fr;gap:20px}.studio h1{max-width:18ch}.studio:lang(zh-Hant) h1{max-width:100%}.address{padding-left:0;display:block}.offer{grid-template-columns:1fr 30%;gap:22px}.index-no{display:none}}
 @media(max-width:620px){.offer{grid-template-columns:1fr}.offer img{grid-row:1;max-width:380px}.top nav{gap:11px}.top{gap:8px}.top nav a[href$="ride.html"]{display:none}.studio-head{padding:40px 0}.studio h1{font-size:42px}.studio:lang(zh-Hant) h1{font-size:clamp(30px,8.5vw,42px)}}
 
+.freelance ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));list-style:none;margin:0;padding:0;gap:12px clamp(24px,3vw,44px)}
+.freelance li>*{display:block;height:100%;padding:18px 0 22px;text-decoration:none}
+.freelance .kick{color:var(--mute);font-size:.82rem}
+.freelance h3{margin:10px 0;font-size:1.4rem}
+.freelance a:hover h3{color:var(--glow)}
+.freelance li p{margin:0;font-size:.96rem;color:#c9c1b2;max-width:60ch}
+
 .recent{margin-top:56px}
 .recent h3{font-size:clamp(28px,3vw,38px)}
 .recent ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));list-style:none;padding:0;gap:20px 32px}

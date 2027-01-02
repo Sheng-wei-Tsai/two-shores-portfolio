@@ -4,7 +4,6 @@ export const approved = {
   'ann-hostel-ayutthaya': [/UNIT 2/i, 5000],
   rebuild_motor_studio_ecommerce: [/好發達車業/, 1450],
   'bank-rate-radar': [/Bank Rate Radar/i, 3000],
-  'devfolio-advisor': [/Devfolio Advisor/i, 2300],
   learnforge: [/LearnForge/i, 2100],
 }
 

@@ -69,3 +69,16 @@ test('legacy routes redirect to the matching language with no market query',()=>
     }
   }
 })
+
+test('freelance work is listed in both languages and removed studies redirect',()=>{
+  const site=JSON.parse(readFileSync('src/site.json','utf8'))
+  for (const [lang,base] of [['en',''],['zh','zh/']]) {
+    const html=readFileSync(base+'index.html','utf8')
+    const section=html.split('<section id="freelance"')[1].split('</section>')[0]
+    assert.equal(section.match(/<li>/g)?.length,site[lang].freelance.jobs.length)
+    for (const [,href] of section.matchAll(/href="(?!https:)([^"]+)"/g)) assert.ok(statSync(base+href).size>0,href)
+    const old=readFileSync(base+'work/devfolio-advisor.html','utf8')
+    assert.match(old,/content="0; url=\.\.\/index\.html#work"/)
+    for (const file of [html,readFileSync('sitemap.xml','utf8')]) assert.doesNotMatch(file,/devfolio/i)
+  }
+})
