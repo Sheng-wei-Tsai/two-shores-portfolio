@@ -84,7 +84,8 @@
       "title": "LearnForge",
       "blurb": "A native macOS learning agent with an anti-slop wiki, spaced-repetition reviews and its own MCP server.",
       "stack": "Rust · Tauri v2 · MCP",
-      "url": "https://github.com/Sheng-wei-Tsai/learnforge",
+      "url": "https://learnforge-alpha.vercel.app/?lang=en",
+      "link": "Live site",
       "colour": "#d1653c",
       "x": -73.4,
       "z": 15.4

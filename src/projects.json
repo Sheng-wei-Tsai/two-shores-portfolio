@@ -28,7 +28,7 @@
           "An AI résumé analyser, interview mentor, visa tracker, live Australian job search and market insights, in English and Traditional Chinese.",
           "One guarded path for every model call: a same-origin check, session and plan checks, a daily cap per endpoint kept in Postgres, user text wrapped as data, and output validated before it reaches the browser.",
           "Subscriptions driven only by signed, idempotent Stripe webhooks.",
-          "21 GitHub Actions workflows, including a daily job scraper and a weekly dependency fix that opens its own tested pull request. 80 Vitest test files gate every deploy."
+          "25 GitHub Actions workflows, including a daily job scraper and a weekly dependency fix that opens its own tested pull request. More than 160 Vitest test files run on every pull request. Vercel deploys the main branch without waiting for them."
         ],
         "decisions": [
           "Score the résumé analyser against 12 labelled cases on every pull request that touches its prompt. The first run caught a token-limit bug failing 34 of 36 runs; the fix took the pass rate from 6% to 83% at 95% lower cost.",
@@ -44,7 +44,7 @@
           "AI 履歷分析、面試導師、簽證追蹤、即時澳洲職缺搜尋和市場分析，提供英文與繁體中文。",
           "所有模型呼叫都走同一條防護路線：同源檢查、登入與方案檢查、每個端點在 Postgres 裡的每日上限、使用者文字當成資料包起來，輸出驗證過才送到瀏覽器。",
           "訂閱狀態只由簽章驗證、可重放的 Stripe webhook 決定。",
-          "21 個 GitHub Actions 工作流程，包括每日職缺爬蟲，以及每週自動修相依套件、自己開測試過的 PR。每次部署前要過 80 個 Vitest 測試檔。"
+          "25 個 GitHub Actions 工作流程，包括每日職缺爬蟲，以及每週自動修相依套件、自己開測試過的 PR。每個 PR 都會跑 160 多個 Vitest 測試檔，但 Vercel 部署主分支時不會等測試跑完。"
         ],
         "decisions": [
           "每個動到提示詞的 PR 都用 12 個標註案例評分履歷分析。第一次跑就抓到一個 token 上限的 bug，36 次裡失敗 34 次；修好後通過率從 6% 升到 83%，成本少 95%。",
@@ -232,13 +232,13 @@
     "case": {
       "en": {
         "kicker": "Data engineering · AWS for about $0 a month",
-        "outcome": "Every Australian bank's home-loan and savings rates from the Consumer Data Right APIs, refreshed daily, with every rate change kept.",
+        "outcome": "Checks the published home-loan and savings rates of 115 Australian bank brands every day through the Consumer Data Right APIs, and keeps every rate change.",
         "problem": "Every Australian bank publishes its products and rates through public Consumer Data Right (CDR) APIs. They are free but hard to use across banks: each supports different API versions, names the same things differently and mixes rates that look comparable but aren't.",
         "built": [
-          "A daily ingest of all 115 banks in the CDR Register (about 22,700 rates) with version negotiation, paging, retries and per-bank isolation.",
+          "A daily job that checks the 115 brands in the CDR Register, with version negotiation, paging, retries and per-bank isolation. Some banks' feeds fail on a given day, so a status page shows each bank's last read and any error.",
           "A normaliser that classifies LVR and balance tiers, ranks deposit and lending rates separately and skips impossible rates, each case tested on saved real bank responses.",
           "A FastAPI service for the cheapest rates by loan type and LVR, this week's rate changes in basis points and each rate's history, plus a framework-free web page.",
-          "45 tests, run in CI on both SQLite and Postgres."
+          "60+ tests, run in CI on both SQLite and Postgres."
         ],
         "decisions": [
           "Store changes, not snapshots: a history row is written only when a rate moves.",
@@ -248,13 +248,13 @@
       },
       "zh": {
         "kicker": "資料工程 · 每月約 0 美元的 AWS",
-        "outcome": "從消費者資料權（CDR）API 抓下全澳洲銀行的房貸和存款利率，每天更新，每一次利率變動都保留。",
+        "outcome": "透過消費者資料權（CDR）API，每天檢查 115 個澳洲銀行品牌公布的房貸和存款利率，每一次利率變動都保留。",
         "problem": "澳洲每家銀行都要透過公開的消費者資料權（CDR）API 公布產品和利率。這些 API 免費，但跨銀行很難用：每家支援的 API 版本不同，同一件事叫法不同，看起來能比較的利率其實不能比。",
         "built": [
-          "每天讀取 CDR 名冊上全部 115 家銀行（約 22,700 筆利率），處理版本協商、分頁、重試，而且每家銀行互不影響。",
+          "每天檢查 CDR 名冊上的 115 個品牌，處理版本協商、分頁、重試，而且每家銀行互不影響。有些銀行的資料當天會讀取失敗，所以狀態頁會列出每家銀行上次讀取的時間和錯誤。",
           "正規化程式會分類貸款成數和存款餘額級距、分開排名存款與貸款利率、略過不可能的利率，每種情況都用存下來的真實銀行回應測試。",
           "FastAPI 服務：依貸款類型和成數找最低利率、本週利率變動（基點）、單一利率的歷史，加上不用框架的網頁。",
-          "45 個測試，CI 在 SQLite 和 Postgres 上各跑一次。"
+          "60 多個測試，CI 在 SQLite 和 Postgres 上各跑一次。"
         ],
         "decisions": [
           "只存變動，不存快照：利率有變才寫一筆歷史。",
@@ -300,11 +300,6 @@
     "repository": "https://github.com/Sheng-wei-Tsai/citr-v9-project"
   },
   {
-    "id": "filmpire_henry",
-    "title": "filmpire_henry",
-    "repository": "https://github.com/Sheng-wei-Tsai/filmpire_henry"
-  },
-  {
     "id": "frontendmasters_c-_basics",
     "title": "frontendmasters_c-_basics",
     "repository": "https://github.com/Sheng-wei-Tsai/frontendmasters_c-_basics"
@@ -326,8 +321,7 @@
     "featured": 5,
     "image": "learnforge.jpg",
     "links": {
-      "live": "https://learnforge-alpha.vercel.app/?lang=en",
-      "source": "https://github.com/Sheng-wei-Tsai/learnforge"
+      "live": "https://learnforge-alpha.vercel.app/?lang=en"
     },
     "case_stack": "Rust · Tauri v2 · SQLite FTS5 · TypeScript · Gemini · Ollama",
     "case": {

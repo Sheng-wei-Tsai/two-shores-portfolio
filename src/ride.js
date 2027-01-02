@@ -690,7 +690,7 @@ function update(now){
  let s=pad?{pad,name:'↗ '+pad.title}:stops.find(s=>Math.abs(x-s.x)<2.25&&z-s.z<3.25&&z-s.z>-1)
  const [gx,gz]=parked(gateLocal)
  if(!s&&Math.hypot(x-gx,z-gz)<2.4)s={gate:true,name:'✈ '+tr(['Fly to Taiwan','Fly to Brisbane'][1-planeAt]+' (E)','飛往'+world.islands[1-planeAt].name+'（E）')}
- if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+' on GitHub (Enter)','↗ 在 GitHub 打開 '+s.pad.title+'（Enter）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
+ if(s?.name!==nearBy?.name){nearBy=s;el('visit').hidden=!s;if(s)el('visit').textContent=s.gate?s.name:s.pad?tr('↗ Open '+s.pad.title+(s.pad.link?'':' on GitHub')+' (Enter)',(s.pad.link?'↗ 打開 ':'↗ 在 GitHub 打開 ')+s.pad.title+'（Enter）'):tr('Explore '+s.name+'  ↗','逛逛 '+s.name+'  ↗')}
  const isl=world.islands[islandAt(z)],xs=isl.land.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs)
  el('district').textContent=tr(['Taiwan','Brisbane'][islandAt(z)],isl.name);el('district').lang=lang==='zh'?'zh-Hant':'en'
  el('meter').style.setProperty('--progress',T.MathUtils.clamp((x-x0)/(x1-x0)*100,0,100)+'%')
