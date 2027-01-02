@@ -14,6 +14,7 @@ Each project has a case study on the site (`work/<id>.html`, and `zh/work/<id>.h
 | UNIT 2 Hostel | [work/ann-hostel-ayutthaya.html](work/ann-hostel-ayutthaya.html) |
 | Haofada Motor Studio | [work/rebuild_motor_studio_ecommerce.html](work/rebuild_motor_studio_ecommerce.html) |
 | Bank Rate Radar | [work/bank-rate-radar.html](work/bank-rate-radar.html) |
+| AI Quota Hub | [work/ai-quota-hub.html](work/ai-quota-hub.html) |
 | LearnForge | [work/learnforge.html](work/learnforge.html) |
 | OzExplore | [work/ozexplore.html](work/ozexplore.html) |
 | NeoQuest | [work/neoquest.nvim.html](work/neoquest.nvim.html) |
