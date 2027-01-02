@@ -1,5 +1,5 @@
 // Project squares: a board about the project and a glowing square in front of it. Stop the bike in
-// the square and the board comes alive (src/board-player.js); the ride opens GitHub only when asked.
+// the square and the board comes alive (src/board-player.js); the ride opens the project (GitHub, or its `link` in world.json) only when asked.
 import * as T from 'three'
 import { createBoardPlayer } from './board-player.js'
 
@@ -20,7 +20,7 @@ function boardTexture(p){
  g.fillStyle='#e2d8c6';g.font='50px "Helvetica Neue",Arial,sans-serif'
  wrap(g,p.blurb,910).slice(0,3).forEach((l,i)=>g.fillText(l,60,230+i*66))
  g.fillStyle=p.colour==='#2b2f33'?'#ffc98c':p.colour;g.font='bold 40px ui-monospace,Menlo,monospace';g.fillText(p.stack.toUpperCase(),60,480,920)
- g.fillStyle='#ffc98c';g.font='bold 36px "Helvetica Neue",Arial,sans-serif';g.fillText('GitHub ↗',60,552)
+ g.fillStyle='#ffc98c';g.font='bold 36px "Helvetica Neue",Arial,sans-serif';g.fillText((p.link||'GitHub')+' ↗',60,552)
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
 

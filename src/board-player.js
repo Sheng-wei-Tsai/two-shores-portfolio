@@ -41,14 +41,14 @@ export function createBoardPlayer(pad,cfg,{still,tr,lang,bike,world,projects}){
   const a=still?1:out(u/.5)
   g.globalAlpha=a;g.fillStyle='#9aa0a6';g.font=`bold 30px ${MONO}`;g.fillText(tr('BUILT WITH','使用技術'),60,150)
   g.fillStyle=accent;g.font=`bold 58px ${MONO}`;wrap(g,pad.stack.toUpperCase(),900).slice(0,2).forEach((l,i)=>g.fillText(l,60,230+i*72))
-  g.globalAlpha=still?1:out((u-.6)/.5);g.fillStyle='#ffc98c';g.font=`bold 64px ${FONT}`;g.fillText('GitHub ↗',60,430)
+  g.globalAlpha=still?1:out((u-.6)/.5);g.fillStyle='#ffc98c';g.font=`bold 64px ${FONT}`;g.fillText((pad.link||'GitHub')+' ↗',60,430)
   g.globalAlpha=1
  }
  function strip(){
   g.fillStyle='#14181a';g.fillRect(0,VIEW,W,STRIP)
   g.fillStyle=accent;g.fillRect(0,VIEW,W,4)
   g.fillStyle='#f3e9d6';g.font=`bold 32px ${FONT}`;g.textAlign='center'
-  g.fillText(tr('Enter / tap the board → GitHub ↗','Enter／點看板 → GitHub ↗'),W/2,VIEW+44);g.textAlign='left'
+  g.fillText(tr('Enter / tap the board → ','Enter／點看板 → ')+(pad.link||'GitHub')+' ↗',W/2,VIEW+44);g.textAlign='left'
  }
  function label(){ // the project's name stays in a corner while its screens play
   g.font=`bold 28px ${FONT}`;const w=g.measureText(pad.title).width+36

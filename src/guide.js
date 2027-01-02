@@ -61,7 +61,7 @@ export function createGuide({world,pads,stops,markers,player,travel,options}){
  for(const p of pads)list.append(h('li',{},h('span',{class:'dot',style:{background:p.colour}}),
   h('div',{},h('b',{},p.title),h('small',{},p.blurb)),
   Object.assign(h('button',{},...pair('Go','前往')),{onclick:()=>go(p.x,p.z+2.6,Math.PI/2)}),
-  h('a',{class:'btn',href:p.url,target:'_blank',rel:'noopener'},'GitHub ↗')))
+  h('a',{class:'btn',href:p.url,target:'_blank',rel:'noopener'},(p.link||'GitHub')+' ↗')))
  for(const s of stops)list.append(h('li',{},h('span',{class:'dot'}),
   h('div',{},h('b',{},s.title),h('small',{},...pair('On the street · ','街上的店 · '),h('span',{lang:'zh-Hant'},s.name))),
   Object.assign(h('button',{},...pair('Go','前往')),{onclick:()=>go(s.x,s.z+2.65,0)}),

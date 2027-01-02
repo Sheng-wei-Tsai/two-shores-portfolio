@@ -82,7 +82,7 @@ def collection(lang, base):
     zh = lang == 'zh'
     groups = [
         ('商務與內容工具', 'Business & publishing', ['AI-powered-application-tracking-system','lunchbox','bookthing_jetbrain','personal_blog_with_markdown','obsidian-blogs','todos']),
-        ('介面、行動與遊戲', 'Interfaces, mobile & games', ['agentic-frontend-dev-with-codex','mobile_movie_app','filmpire_henry','my-irv6-project','citr-v9-project','python-asteroids-game']),
+        ('介面、行動與遊戲', 'Interfaces, mobile & games', ['agentic-frontend-dev-with-codex','mobile_movie_app','my-irv6-project','citr-v9-project','python-asteroids-game']),
         ('AI 與開發工具', 'AI & developer tools', ['henryClaw','learn-ai-coding-starter','build-an-ai-agent-in-python','practical-prompt-engineering-code-exercise','my-zmk-config-sofle']),
         ('程式基礎與課程練習', 'Foundations & coursework', ['bookbot','build-static-site-generator','frontendmasters_c-_basics','webflyx'])]
     by_id = {p['id']: p for p in archive}
