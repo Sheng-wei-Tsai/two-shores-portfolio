@@ -76,9 +76,9 @@
     "case_stack": "Next.js · TypeScript · Postgres · Drizzle · next-intl · Vitest · Playwright",
     "case": {
       "en": {
-        "kicker": "Booking systems · a co-working hostel in Ayutthaya",
-        "outcome": "Guests book a dorm bed across several nights; a database constraint and a race test make sure the last bed goes to exactly one of them.",
-        "problem": "A small co-working hostel in Ayutthaya, Thailand, takes dorm bookings online in English, Thai and Chinese. Two guests must never get the same bed for the same night, even when they press Book at the same moment.",
+        "kicker": "Freelance work · a hostel in Ayutthaya",
+        "outcome": "A website in English, Thai and Chinese for an 8-bed hostel. Guests check which beds are free, then book by WhatsApp or phone. Online booking is built and tested, but switched off for now.",
+        "problem": "A small hostel and co-working space in Ayutthaya, Thailand, needed a site in English, Thai and Chinese, and a way to take dorm bookings online later. Two guests must never get the same bed for the same night, even when they press Book at the same moment.",
         "built": [
           "Multi-night bookings stored as one row per bed per night, with a pending state, owner approval or rejection, confirmation and cancellation, each with integration tests.",
           "Rules checked at booking time: valid dates, a real bed, an occupied bed refused, and male and female dorms kept separate.",
@@ -92,9 +92,9 @@
         ]
       },
       "zh": {
-        "kicker": "訂房系統 · 大城府的共享工作空間青旅",
-        "outcome": "房客可以連續訂好幾晚的床位；資料庫約束加上同時搶訂的測試，保證最後一張床只會給其中一個人。",
-        "problem": "泰國大城府一間小型共享工作空間青旅，用英文、泰文和中文在網路上接受床位預訂。兩個人絕對不能訂到同一晚的同一張床，就算他們同時按下預訂也一樣。",
+        "kicker": "接案作品 · 泰國大城府的青年旅館",
+        "outcome": "為一間 8 床的青年旅館做的英文、泰文和中文網站。房客先查空床，再用 WhatsApp 或電話訂房。線上訂房已經做好也測試過，目前先關著。",
+        "problem": "泰國大城府一間小型青年旅館兼共享工作空間，需要英文、泰文和中文的網站，之後也要能在網路上接受床位預訂。兩個人絕對不能訂到同一晚的同一張床，就算他們同時按下預訂也一樣。",
         "built": [
           "多晚預訂存成每張床每一晚一列，有待確認、店主核准或拒絕、確認和取消，每一步都有整合測試。",
           "訂房時檢查規則：日期合理、床位存在、已被訂走的床會被拒絕、男女宿舍分開。",
@@ -121,7 +121,7 @@
     "live": null,
     "x": 31,
     "stop": "Milk bar",
-    "featured": 8,
+    "featured": 7,
     "links": {
       "source": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
       "evidence": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua"
@@ -185,9 +185,9 @@
     "case_stack": "Next.js · TypeScript · Supabase · Playwright · Vercel",
     "case": {
       "en": {
-        "kicker": "Retail operations · a motorcycle shop in Taipei",
-        "outcome": "A mobile-first site for a Taipei motorcycle shop, rebuilt as a tested Next.js app with bookings and a parts inventory workflow.",
-        "problem": "A neighbourhood motorcycle service shop in Taipei needed a site that shows its services, used bikes and hours on a phone, takes booking enquiries, and keeps track of parts and stock behind the counter.",
+        "kicker": "Freelance work · a motorcycle workshop in Taipei",
+        "outcome": "A Chinese and English site for the Taipei workshop where I was a mechanic for three years. Riders who don't speak Chinese can pick a symptom and show the mechanic a note in Chinese.",
+        "problem": "A neighbourhood motorcycle service shop in Taipei needed a site that shows its services, used bikes and hours on a phone, and helps riders prepare a visit. Behind the counter, it also had to keep track of parts and stock.",
         "built": [
           "Seven pages: home, services (nine services with prices and durations), parts shop, used bikes with filters and a detail page, a four-step booking flow, about and contact.",
           "A move from the design prototype into a production Next.js and TypeScript app.",
@@ -201,9 +201,9 @@
         ]
       },
       "zh": {
-        "kicker": "零售營運 · 台北的機車行",
-        "outcome": "為台北一間機車行做的手機優先網站，重寫成有測試的 Next.js 應用，包含預約和零件庫存流程。",
-        "problem": "台北一間社區機車行需要一個網站：在手機上就看得到服務、二手車和營業時間，能接受預約，櫃檯後面還要管零件和庫存。",
+        "kicker": "接案作品 · 台北的機車行",
+        "outcome": "為我當過三年技師的台北機車行做的中英文網站。不會中文的騎士可以選車子的症狀，再把中文說明拿給技師看。",
+        "problem": "台北一間社區機車行需要一個網站：在手機上就看得到服務、二手車和營業時間，也能幫騎士準備到店要說明的內容，櫃檯後面還要管零件和庫存。",
         "built": [
           "七個頁面：首頁、服務（九項服務附價格與時間）、零件商店、可篩選的二手車和詳細頁、四步驟預約、關於我們、聯絡資訊。",
           "從設計原型搬到正式的 Next.js + TypeScript 應用。",
@@ -298,52 +298,6 @@
     "id": "citr-v9-project",
     "title": "citr-v9-project",
     "repository": "https://github.com/Sheng-wei-Tsai/citr-v9-project"
-  },
-  {
-    "id": "devfolio-advisor",
-    "title": "Devfolio Advisor",
-    "repository": "https://github.com/Sheng-wei-Tsai/devfolio-advisor",
-    "featured": 7,
-    "image": "devfolio-advisor.jpg",
-    "links": {
-      "live": "https://devfolio-advisor.vercel.app/demo",
-      "source": "https://github.com/Sheng-wei-Tsai/devfolio-advisor"
-    },
-    "case_stack": "Next.js 16 · React 19 · TypeScript · Claude · Supabase · Tailwind",
-    "case": {
-      "en": {
-        "kicker": "AI evaluation · Next.js",
-        "outcome": "Feedback on a GitHub portfolio from three AI advisors, with every review checked against the code it cites.",
-        "problem": "AI code reviews can cite files that don't exist. A portfolio reviewer is only useful if each piece of advice is grounded in the repository and survives the next run.",
-        "built": [
-          "GitHub sign-in that fetches up to 12 prioritised source files per repository within an 18,000-character budget.",
-          "Three advisors (frontend, backend and UX) with retries and backoff when the model is overloaded.",
-          "A public review workbench at /demo with no sign-in: run six output-contract checks and watch a review with made-up file paths fail.",
-          "A checklist that merges new advice without wiping finished tasks, saved in the browser and in Supabase."
-        ],
-        "decisions": [
-          "One shared evaluator for the browser workbench, 13 unit tests and a CI fixture runner that fails on regressions.",
-          "Non-streaming model calls with retries, for reliable serverless runs.",
-          "Protected routes require an HTTP-only token cookie; npm audit reports 0 vulnerabilities."
-        ]
-      },
-      "zh": {
-        "kicker": "AI 評估 · Next.js",
-        "outcome": "三位 AI 顧問檢視你的 GitHub 作品集，每一則建議都會對照它引用的程式碼檢查。",
-        "problem": "AI 程式碼審查可能引用根本不存在的檔案。作品集顧問要有用，每一條建議都得根據實際的程式庫，而且下次再跑還站得住。",
-        "built": [
-          "GitHub 登入後，每個程式庫最多抓 12 個優先檔案，總長度上限 18,000 字元。",
-          "前端、後端、UX 三位顧問，模型過載時會重試並退避。",
-          "公開的審查工作台 /demo，不用登入：跑六項輸出規格檢查，看一份捏造檔案路徑的審查怎麼被抓出來。",
-          "待辦清單會合併新建議，不會清掉已完成的項目，存在瀏覽器和 Supabase。"
-        ],
-        "decisions": [
-          "瀏覽器工作台、13 個單元測試和 CI 範例檢查共用同一個評估器，退步就失敗。",
-          "模型呼叫不用串流並加上重試，在 serverless 上更穩定。",
-          "受保護的路由需要 HTTP-only 權杖 cookie；npm audit 回報 0 個漏洞。"
-        ]
-      }
-    }
   },
   {
     "id": "filmpire_henry",
@@ -510,7 +464,7 @@
     "id": "business-card-generator",
     "title": "Business Card Generator",
     "repository": "https://github.com/Sheng-wei-Tsai/business-card-generator",
-    "featured": 9,
+    "featured": 8,
     "image": "business-card-generator.jpg",
     "alt": {
       "en": "Digital identity · Card editor",
@@ -554,7 +508,7 @@
     "id": "coffee-encyclopedia",
     "title": "Coffee Encyclopedia",
     "repository": "https://github.com/Sheng-wei-Tsai/coffee-encyclopedia",
-    "featured": 10,
+    "featured": 9,
     "image": "coffee-encyclopedia.jpg",
     "alt": {
       "en": "Interactive learning · Mobile prototype",

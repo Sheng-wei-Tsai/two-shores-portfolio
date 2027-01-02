@@ -117,6 +117,18 @@ def recent(lang):
     return f'<div class="recent"><h3>{title}</h3><ul>{"".join(cards[:6])}</ul>{more}</div>'
 
 
+def freelance(lang, base, w):
+    f = site[lang]['freelance']
+    jobs = []
+    for j in f['jobs']:
+        href = f"{base}{w}{j['case']}.html" if 'case' in j else j.get('url')
+        arrow = '' if not href else ' →' if 'case' in j else ' ↗'
+        inner = f'<span class="kick">{e(j["kicker"])}</span><h3>{e(j["name"])}{arrow}</h3><p>{e(j["text"])}</p>'
+        jobs.append(f'<li><a href="{e(href)}">{inner}</a></li>' if href else f'<li><div>{inner}</div></li>')
+    return (f'<section id="freelance" class="freelance"><div class="head"><h2>{e(f["title"])}</h2><p>{e(f["note"])}</p></div>'
+            f'<ul>{"".join(jobs)}</ul></section>')
+
+
 def home(lang):
     c = site[lang]
     path = 'zh/index.html' if lang == 'zh' else 'index.html'
@@ -135,6 +147,7 @@ def home(lang):
 <h1>{e(c['headline'])}</h1><p class="role">Henry Tsai · {e(c['role'])}</p><p class="lead">{e(c['intro'])}</p>
 <p class="actions"><a class="btn primary" href="services.html">{'開放接案 · 查看服務' if lang == 'zh' else 'Available for projects'} →</a><a class="btn" href="{base}ride.html">{e(c['ride'])} <b aria-hidden="true">→</b></a><a class="btn" href="#work">{e(c['see'])} <b aria-hidden="true">↓</b></a></p></div>
 <figure class="stage" id="hero"><img src="{base}assets/hero.jpg" alt="{'Henry 騎著機車，在發光的台灣輪廓上' if lang == 'zh' else 'Henry on his motorbike, riding along a glowing outline of Taiwan'}" width="900" height="900" fetchpriority="high"><figcaption>{e(c['drag'])}</figcaption></figure></section>
+{freelance(lang, base, w)}
 <section id="work" class="work"><div class="head"><h2>{e(c['work'])}</h2><p>{e(c['workNote'])}</p></div><div class="grid">{''.join(cards)}</div>
 {recent(lang)}{anonymous.render(lang)}
 <details class="archive"><summary>{e(c['more'])}</summary>{more}</details></section>
@@ -185,6 +198,9 @@ for lang in ('en', 'zh'):
         pages.append((path, page(lang, path, title+' · Henry Tsai', desc, form)))
     else:
         redirects.append((path, redirect(lang, 'services.html')))
+    # Removed case studies keep their old address and lead to the work list.
+    old = ('zh/' if lang == 'zh' else '') + 'work/devfolio-advisor.html'
+    redirects.append((old, redirect(lang, '../index.html#work', site[lang]['work'])))
     pages.extend(case(lang, i) for i in range(len(featured)))
 output = Path(os.getenv('SITE_OUTPUT') or root)
 for path, html in pages + redirects:

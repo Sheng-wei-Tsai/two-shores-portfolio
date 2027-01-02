@@ -11,8 +11,8 @@ def render_services(lang, site, projects, page, intake):
     path = ('zh/' if lang == 'zh' else '') + 'services.html'
     prefix = '../' if lang == 'zh' else ''
     heading = t('Websites & custom software', '網站設計與客製開發')
-    intro = t('I’m Henry. I build websites, booking systems and tools that cut down on manual work. I work remotely in English and Mandarin.',
-              '我是 Henry，提供品牌官網、預約系統與工作流程自動化服務。可用中英文遠端合作，從規劃、開發到上線後維護，都由我直接負責。')
+    intro = t('I’m Henry. I build websites, booking systems and tools that cut down on manual work. Since December 2024 I’ve built websites part time for clients in Taiwan and Thailand. I work remotely in English and Mandarin.',
+              '我是 Henry，提供品牌官網、預約系統與工作流程自動化服務。2024 年 12 月起，兼職為台灣和泰國的客戶做網站。可用中英文遠端合作，從規劃、開發到上線後維護，都由我直接負責。')
     offers = [
         ('rebuild_motor_studio_ecommerce', t('Business websites', '品牌與商家官網'),
          t('Help visitors compare services, see prices and get in touch from their phone. I build landing pages, bilingual sites and online stores.',
@@ -51,8 +51,8 @@ def render_services(lang, site, projects, page, intake):
     return path, page(lang, path, t('Services','接案服務')+' · Henry Tsai', intro, body)
 
 
-def redirect(lang, target):
-    label = '接案服務' if lang == 'zh' else 'Services'
+def redirect(lang, target, label=None):
+    label = label or ('接案服務' if lang == 'zh' else 'Services')
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={target}">
 <title>{label} · Henry Tsai</title></head><body><a href="{target}">{label}</a></body></html>'''
