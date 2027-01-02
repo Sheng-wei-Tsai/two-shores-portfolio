@@ -121,7 +121,7 @@
     "live": null,
     "x": 31,
     "stop": "Milk bar",
-    "featured": 7,
+    "featured": 8,
     "links": {
       "source": "https://github.com/Sheng-wei-Tsai/neoquest.nvim",
       "evidence": "https://github.com/Sheng-wei-Tsai/neoquest.nvim/blob/4fa8b20a59115714f78bc1e229fef03becd462f2/lua/neoquest/validator.lua"
@@ -315,10 +315,60 @@
     "repository": "https://github.com/Sheng-wei-Tsai/learn-ai-coding-starter"
   },
   {
+   "id": "ai-quota-hub",
+   "title": "AI Quota Hub",
+   "repository": "https://github.com/Sheng-wei-Tsai/ai-quota-hub",
+   "featured": 5,
+   "image": "ai-quota-hub.jpg",
+   "links": {
+    "source": "https://github.com/Sheng-wei-Tsai/ai-quota-hub",
+    "evidence": "https://github.com/Sheng-wei-Tsai/ai-quota-hub/blob/6be03ad/macos/Tests/AIQuotaHubTests/NativeCollectorTests.swift"
+   },
+   "case_stack": "Swift · SwiftUI · IOKit · Python · SQLite",
+   "alt": {
+    "en": "AI Quota Hub dashboard with sample data",
+    "zh": "AI Quota Hub 儀表板，畫面是示範數據"
+   },
+   "case": {
+    "en": {
+     "kicker": "AI tools · native macOS app",
+     "outcome": "A Mac menu bar app that shows how much of your Codex and Claude Code limits you've used and when they reset, next to live CPU, GPU and memory load.",
+     "problem": "If you use more than one AI coding tool, each one has its own limits and its own reset times. It's easy to run out halfway through a job, or to pay for a plan you barely use.",
+     "built": [
+      "A SwiftUI app for macOS 14 and later, with a menu bar view, a dashboard window, light and dark themes and 20 languages, including right-to-left Arabic.",
+      "A log reader in Swift. It works from the files Codex and Claude Code already keep on the Mac, and saves usage numbers and times, never prompts.",
+      "CPU, GPU and memory readings that come straight from macOS, with no admin password.",
+      "A separate Python dashboard that compares what each subscription costs with the price of the same usage through an API."
+     ],
+     "decisions": [
+      "Say what is exact and what isn't. Codex logs include the real limits. Claude Code logs only hold token counts, so that figure is an estimate until you connect Claude Code's status line.",
+      "Keep outside tools optional. Agents the app can't read by itself need a separate command-line tool, which is off by default.",
+      "Test with made-up sessions, never real ones, so nobody's usage ends up in the repository."
+     ]
+    },
+    "zh": {
+     "kicker": "AI 工具 · 原生 macOS 應用",
+     "outcome": "Mac 選單列 app，顯示 Codex 和 Claude Code 的額度用了多少、什麼時候重置，旁邊是即時的 CPU、GPU 和記憶體用量。",
+     "problem": "同時用好幾個 AI 寫程式工具時，每個工具的額度和重置時間都不一樣。很容易做到一半額度用完，或一直付錢給很少用的方案。",
+     "built": [
+      "用 SwiftUI 做的 app，支援 macOS 14 以上，有選單列畫面、儀表板視窗、深淺兩種主題和 20 種語言，包含由右到左的阿拉伯文。",
+      "用 Swift 寫的紀錄讀取器，直接用 Codex 和 Claude Code 留在 Mac 上的檔案，只存用量數字和時間，不存提示詞。",
+      "CPU、GPU 和記憶體數字直接向 macOS 讀取，不需要管理員密碼。",
+      "另外有一個 Python 儀表板，比較每個訂閱的費用和同樣用量走 API 的價格。"
+     ],
+     "decisions": [
+      "清楚分開準確值和估計值。Codex 的紀錄裡有真正的額度；Claude Code 的紀錄只有 token 數，所以在接上它的狀態列之前，顯示的是估計值。",
+      "外部工具只當選配。app 自己讀不到的 AI 工具，要另外裝命令列工具，預設關閉。",
+      "測試只用虛構的資料，不用真實紀錄，所以沒有人的用量會進到 repo。"
+     ]
+    }
+   }
+  },
+  {
     "id": "learnforge",
     "title": "LearnForge",
     "repository": "https://github.com/Sheng-wei-Tsai/learnforge",
-    "featured": 5,
+    "featured": 6,
     "image": "learnforge.jpg",
     "links": {
       "live": "https://learnforge-alpha.vercel.app/?lang=en"
@@ -388,7 +438,7 @@
     "id": "ozexplore",
     "title": "OzExplore",
     "repository": "https://github.com/Sheng-wei-Tsai/ozexplore",
-    "featured": 6,
+    "featured": 7,
     "links": {
       "source": "https://github.com/Sheng-wei-Tsai/ozexplore"
     },
@@ -458,7 +508,7 @@
     "id": "business-card-generator",
     "title": "Business Card Generator",
     "repository": "https://github.com/Sheng-wei-Tsai/business-card-generator",
-    "featured": 8,
+    "featured": 9,
     "image": "business-card-generator.jpg",
     "alt": {
       "en": "Digital identity · Card editor",
@@ -502,7 +552,7 @@
     "id": "coffee-encyclopedia",
     "title": "Coffee Encyclopedia",
     "repository": "https://github.com/Sheng-wei-Tsai/coffee-encyclopedia",
-    "featured": 9,
+    "featured": 10,
     "image": "coffee-encyclopedia.jpg",
     "alt": {
       "en": "Interactive learning · Mobile prototype",
